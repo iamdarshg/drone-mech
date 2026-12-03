@@ -20,8 +20,8 @@ Provenance legend: **[measured]** from this project's own geometry or a real ben
 | aero volume mesh | **done** | 307,169 tets / 106,757 points, 6.4 × 5.2 × 5.7 m far field — see `REPORT_AERO_MESH.md` |
 | rotor geometry | **done** | 9 blades × 17.1 mm chord, Ø92.2 mm, hub/tip 0.40, 42,110 rpm design point — see `edf3/` |
 | control surfaces | done, horns included | ailerons +20.07 %, flaps +20.04 % area, 4 horns 2.4 × 12.2 × 8.0 mm |
-| servos | **chosen** | 4 × Hitec D145SW at 7.4 V — see `controls/SERVO_SELECTION.md` |
-| servo bays / pushrods | **absent** | solid sections, 0 interior voids at all three servo stations |
+| servos | **chosen and placed** | 4 × Hitec D145SW at 7.4 V, stations measured from wing thickness — see `controls/SERVO_SELECTION.md` and `controls/SERVO_INTEGRATION.md` |
+| servo bays / pushrods | **absent from the CAD**, but a printable tray exists | solid sections, 0 interior voids; tray + lid built and watertight, 9.69 g each |
 | power/endurance | measured constants, revised design point | 288 km/h for 4 min on a 1.45 kg pack, AUW 3.98 kg, SM 12 % MAC |
 | 480 km/h | **unreachable with this fan** | 302 km/h ceiling at the calibrated η, 24.1 kW needed vs 6.0 kW largest real unit |
 
@@ -64,6 +64,10 @@ REPORT_480KMH_EDF_LIMIT.md       drag build-up, calibrated fan, ceilings, rotor 
 ROUND44_POWER_AND_CONTROLS.md    servo choice, corrected power budget, endurance, absent servo bays
 servo_bay_probe.json             the sectioning evidence that there are no cavities
 controls/SERVO_SELECTION.md      requirement vs three datasheets, lever ratios, mass and CG effect
+controls/SERVO_INTEGRATION.md    the tray, the measured stations, pushrod buckling, revised balance
+controls/servo_tray/             the built tray + lid STLs and their verified numbers
+controls/servo_placement.json    per-station thickness, tray margin, pushrod SF, balance
+controls/wing_thickness_scan.json  ray-cast thickness vs chord station (the placement evidence)
 controls/power_budget_corrected.json   every number with its provenance
 controls/budget_measured.py      the script that produces it (edit constants, rerun)
 controls/surfaces.json           measured hinge lines, plate walls, horn geometry
@@ -72,3 +76,14 @@ edf3/rotor_design.json           the design point
 edf3/rotor_blade.stl, rotor_assembly.stl   the built parts
 edf3/motor_research.md           the vendor/motor evidence behind every EDF figure
 ```
+## Servo integration (added after the first push)
+
+A printable tray and lid for the D145SW are built and verified watertight
+(`controls/servo_tray/`, 456 and 12 tris, 6.54 + 3.15 g PLA, 1.5 mm walls, 8 mm glue flanges, two
+M2 holes). Servo stations are now measured rather than assumed: the wing is thick forward
+(x 220–300 mm, up to 13.23 mm) and thin aft (x 440 mm → 7.28 mm) while every horn sits at
+x 462–475 mm, so a servo cannot sit beside its horn. Chosen stations x 360 mm (aileron, 115.8 mm
+pushrod) and x 420 mm (flap, 44.0 mm); local walls 12.08 and 12.05 mm clear the 11.9 mm tray by only
+0.15–0.18 mm. The pushrod must be **2.0 mm steel** — a 1.5 mm wire gives SF 1.20 at 18 N over the
+aileron run. Balance closes at AUW 4.022 kg with the 1.45 kg pack at x 1046 mm (12 % MAC).
+Details and the still-missing CAD integration are in `controls/SERVO_INTEGRATION.md`.

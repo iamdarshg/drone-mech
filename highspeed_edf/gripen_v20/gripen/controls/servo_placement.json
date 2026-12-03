@@ -1,0 +1,150 @@
+{
+  "provenance": {
+    "wing_thickness": "measured by ray casting the v20 solid (wing_thickness_scan.json)",
+    "horn_positions": "measured from gripen_surfaces_v20_cut.stl body centroids",
+    "pushrod_load": "18.0 N from controls/surfaces.json rollup",
+    "tray_height": "11.9 mm measured from the built tray STL"
+  },
+  "stations": {
+    "aileron_R": {
+      "servo_x_mm": 360.0,
+      "servo_z_mm": 344.0,
+      "horn_x_mm": 475.2,
+      "local_thickness_mm": 12.08,
+      "tray_fits": true,
+      "tray_margin_mm": 0.18,
+      "pushrod_run_mm": 115.8,
+      "buckling": {
+        "1.5 mm steel": {
+          "P_cr_N": 36.6,
+          "SF": 2.03,
+          "usable": true
+        },
+        "2.0 mm steel": {
+          "P_cr_N": 115.6,
+          "SF": 6.42,
+          "usable": true
+        },
+        "2.0 mm carbon": {
+          "P_cr_N": 40.4,
+          "SF": 2.25,
+          "usable": true
+        },
+        "2.5 mm carbon": {
+          "P_cr_N": 98.7,
+          "SF": 5.49,
+          "usable": true
+        }
+      },
+      "shortest_usable_rod": "1.5 mm steel"
+    },
+    "aileron_L": {
+      "servo_x_mm": 360.0,
+      "servo_z_mm": -344.0,
+      "horn_x_mm": 475.2,
+      "local_thickness_mm": 12.08,
+      "tray_fits": true,
+      "tray_margin_mm": 0.18,
+      "pushrod_run_mm": 115.8,
+      "buckling": {
+        "1.5 mm steel": {
+          "P_cr_N": 36.6,
+          "SF": 2.03,
+          "usable": true
+        },
+        "2.0 mm steel": {
+          "P_cr_N": 115.6,
+          "SF": 6.42,
+          "usable": true
+        },
+        "2.0 mm carbon": {
+          "P_cr_N": 40.4,
+          "SF": 2.25,
+          "usable": true
+        },
+        "2.5 mm carbon": {
+          "P_cr_N": 98.7,
+          "SF": 5.49,
+          "usable": true
+        }
+      },
+      "shortest_usable_rod": "1.5 mm steel"
+    },
+    "flap_R": {
+      "servo_x_mm": 420.0,
+      "servo_z_mm": 179.0,
+      "horn_x_mm": 462.3,
+      "local_thickness_mm": 12.05,
+      "tray_fits": true,
+      "tray_margin_mm": 0.15,
+      "pushrod_run_mm": 44.0,
+      "buckling": {
+        "1.5 mm steel": {
+          "P_cr_N": 253.7,
+          "SF": 14.1,
+          "usable": true
+        },
+        "2.0 mm steel": {
+          "P_cr_N": 801.9,
+          "SF": 44.55,
+          "usable": true
+        },
+        "2.0 mm carbon": {
+          "P_cr_N": 280.7,
+          "SF": 15.59,
+          "usable": true
+        },
+        "2.5 mm carbon": {
+          "P_cr_N": 685.2,
+          "SF": 38.07,
+          "usable": true
+        }
+      },
+      "shortest_usable_rod": "1.5 mm steel"
+    },
+    "flap_L": {
+      "servo_x_mm": 420.0,
+      "servo_z_mm": -179.0,
+      "horn_x_mm": 462.3,
+      "local_thickness_mm": 12.05,
+      "tray_fits": true,
+      "tray_margin_mm": 0.15,
+      "pushrod_run_mm": 44.0,
+      "buckling": {
+        "1.5 mm steel": {
+          "P_cr_N": 253.7,
+          "SF": 14.1,
+          "usable": true
+        },
+        "2.0 mm steel": {
+          "P_cr_N": 801.9,
+          "SF": 44.55,
+          "usable": true
+        },
+        "2.0 mm carbon": {
+          "P_cr_N": 280.7,
+          "SF": 15.59,
+          "usable": true
+        },
+        "2.5 mm carbon": {
+          "P_cr_N": 685.2,
+          "SF": 38.07,
+          "usable": true
+        }
+      },
+      "shortest_usable_rod": "1.5 mm steel"
+    }
+  },
+  "balance": {
+    "dry_mass_kg": 2.572,
+    "dry_cg_mm": 802.8,
+    "cg_target_mm_12pct": 890.7,
+    "pack_kg": 1.45,
+    "pack_x_mm": 1046.5,
+    "pack_fits_airframe": true,
+    "AUW_kg": 4.022,
+    "CG_mm": 890.7,
+    "static_margin_pct_MAC": 12.0,
+    "servo_mass_booked_g": 134.8
+  }
+}

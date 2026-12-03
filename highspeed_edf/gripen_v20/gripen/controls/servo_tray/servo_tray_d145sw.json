@@ -1,0 +1,98 @@
+{
+  "servo": "Hitec D145SW",
+  "servo_envelope_mm": [
+    37.0,
+    30.0,
+    10.0
+  ],
+  "provenance": {
+    "servo_envelope": "published datasheet 30.0 x 10.0 x 37.0 mm",
+    "wing_section_thickness": "measured 19.0 / 22.8 / 25.8 mm at 0.30 / 0.45 / 0.60 span",
+    "wall_and_clearance": "chosen, not measured"
+  },
+  "tray": {
+    "file": "servo_tray_d145sw_tray.stl",
+    "bytes": 22884,
+    "watertight": true,
+    "bodies": 1,
+    "triangles": 456,
+    "volume_mm3": 5270.31,
+    "mass_PLA_g": 6.54,
+    "mass_PA_CF_g": 6.22,
+    "extents_mm": [
+      40.8,
+      49.8,
+      11.9
+    ],
+    "bbox_mm": [
+      [
+        -20.4,
+        -24.9,
+        0.0
+      ],
+      [
+        20.4,
+        24.9,
+        11.9
+      ]
+    ]
+  },
+  "lid": {
+    "file": "servo_tray_d145sw_lid.stl",
+    "bytes": 684,
+    "watertight": true,
+    "bodies": 1,
+    "triangles": 12,
+    "volume_mm3": 2540.16,
+    "mass_PLA_g": 3.15,
+    "mass_PA_CF_g": 3.0,
+    "extents_mm": [
+      44.8,
+      37.8,
+      1.5
+    ],
+    "bbox_mm": [
+      [
+        -22.4,
+        -18.9,
+        0.0
+      ],
+      [
+        22.4,
+        18.9,
+        1.5
+      ]
+    ]
+  },
+  "fit_checks": [
+    {
+      "station": "0.30 span",
+      "wing_thickness_mm": 19.0,
+      "tray_height_mm": 11.9,
+      "fits": true,
+      "margin_mm": 7.1
+    },
+    {
+      "station": "0.45 span",
+      "wing_thickness_mm": 22.8,
+      "tray_height_mm": 11.9,
+      "fits": true,
+      "margin_mm": 10.9
+    },
+    {
+      "station": "0.60 span",
+      "wing_thickness_mm": 25.8,
+      "tray_height_mm": 11.9,
+      "fits": true,
+      "margin_mm": 13.9
+    }
+  ],
+  "assembly_four_servos_pla_g": 38.76,
+  "balance": {
+    "added_kg": 0.0388,
+    "AUW_kg": 2.894,
+    "CG_mm": 888.1,
+    "CG_shift_mm": -2.55,
+    "static_margin_pct_MAC": 12.63
+  }
+}
