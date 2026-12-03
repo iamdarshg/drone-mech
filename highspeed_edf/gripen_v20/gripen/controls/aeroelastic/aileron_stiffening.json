@@ -1,0 +1,36 @@
+{
+  "provenance": "analytical, corrected; integrated section compliance, box torsion, no FEA",
+  "hinge_moment_Nm": 0.737,
+  "baseline": {
+    "wall_mm": 0.877,
+    "depth_mm": 33.9,
+    "mass_kg": 0.864,
+    "J": 1.07099449808582e-06,
+    "V_div_kmh": 174.0,
+    "f_theta_Hz": 16.53
+  },
+  "stiffen_uniform_wall": {
+    "wall_mm": 3.74,
+    "V_div_kmh": 360.0,
+    "mass_kg": 7.815,
+    "added_kg": 6.952
+  },
+  "cheapest_closed_box_360": {
+    "t_mm": 0.8,
+    "d_mm": 80,
+    "V_div_kmh": 379.0,
+    "mass_kg": 1.799,
+    "added_kg": 0.935,
+    "J": 5.061956806952205e-06
+  },
+  "mass_budget_note": "added mass for ONE aileron; the aircraft is 2.80 kg, so the pair costs the figure below twice over and must be compared with the whole airframe.",
+  "pair_added_kg": 1.87,
+  "pair_share_of_auw_pct": 66.7,
+  "verdict": "The surface diverges at 95-141 km/h. The cheapest closed box that reaches 360 km/h costs the added mass above PER AILERON, which is a structural redesign of the wing trailing edge rather than a wall-thickness change. Until that is either paid or the design speed is lowered, the printed aileron has no flight envelope at 360 km/h.",
+  "unchanged_conclusions": [
+    "divergence 95-141 km/h vs 360 design point",
+    "horn bond SF 0.055 on the shear-lag bound",
+    "free play 2.87-4.30 deg leaves no torsional stiffness",
+    "flutter not closable in this environment"
+  ]
+}

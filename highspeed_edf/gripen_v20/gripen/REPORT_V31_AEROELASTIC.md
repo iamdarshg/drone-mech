@@ -105,3 +105,48 @@ The bond stresses were recomputed from `Z = W t^2 / 6` with no helper functions:
 31.6 MPa at W = 2.118 / 20 / 30 / 50 mm, giving SF 0.055 / 0.519 / 0.778 / 1.297 - identical.
 
 So the two failures are not artefacts of the method. They are what this geometry does at 360 km/h.
+## 6. Errata: three of my own numbers were wrong, and the conclusion survives them
+
+Re-deriving §1 from the measured 9-station table (rather than the uniform box I used) exposed three
+errors of mine. They are corrected here rather than quietly patched, because two of them made the
+surface look *better* than it is and one made the fix look *cheaper* than it is.
+
+1. **I_theta used the plate's radius of gyration about its own centre (c/4) instead of about the
+   hinge.** That understated the inertia 8.5x and overstated the torsion frequency 2.9x. The correct
+   baseline is **f_theta 16.5 Hz, not 38.3 Hz**.
+2. **The surface mass was 0.708 kg by assumption; the measured one-sided planform is
+   1.407 x 0.5644 = 0.7941 m2** (`planform_proj_m2_full` = 1.588 is the mirror double count), so the
+   0.877 mm shell is **0.864 kg**. Related trap: in the first re-derivation I used air density 1.2
+   where the shell density 1240 belongs and got 0.0017 kg and 305 Hz - a wrong answer that looks
+   plausible if you only read the frequency.
+3. **The "closed box costs +1.49 kg for the pair" table multiplied a skin area, not a perimeter**,
+   so the box masses were ~2.4x too low.
+
+Integrating the compliance `k = 1 / integral(dz/GJ)` over the measured chord and depth, with J bounded
+by the full measured section and by 0.35c x 0.06c:
+
+| model | k (N.m/rad) | f_theta | divergence |
+|---|---|---|---|
+| full measured chord x depth | 649.9 | 13.4 Hz | **141 km/h** |
+| 0.35c x 0.06c | 295.1 | 9.0 Hz | **95 km/h** |
+
+**So divergence is 95-141 km/h, not 98-150, and the conclusion is unchanged: the surface cannot be
+flown at 360 km/h.** What the corrected mass changes is the price:
+
+- thickening the wall alone to reach 360 km/h needs **3.74 mm** and takes the aileron from 0.864 to
+  **7.815 kg** (+6.95 kg) - obviously impossible.
+- the **cheapest closed box that clears 360 km/h is 0.8 mm skin x 80 mm deep at 1.799 kg per
+  aileron, i.e. +0.935 kg each, +1.87 kg for the pair - 66.7 % of a 2.804 kg airframe.**
+
+That is not a wall-thickness change. It is a structural redesign of the wing trailing edge, and its
+cost is comparable to the whole aircraft's mass budget. The alternative is to lower the design speed,
+and the aileron's own limit of **95-141 km/h** is far below the **~302 km/h** the propulsion study
+already found was the best this EDF class can do - so the two limits compound: the airframe's printed
+surfaces cap the aircraft *below* the speed the fan can reach.
+
+One more correction of the same kind: the torsion-to-wing frequency ratio in §3 was **17.15x** using
+the inflated 38.3 Hz. With the correct 16.5 Hz it is **10.5x** (against an estimated wing bending mode
+of 1.58 Hz). Still clear of the 1.4x criterion, but the smaller figure is the true one.
+
+See `controls/aileron_stiffening.json` and `controls/aileron_torsion_measured.json`; both produced by
+`aileron5.py` / `aileron6.py`.
