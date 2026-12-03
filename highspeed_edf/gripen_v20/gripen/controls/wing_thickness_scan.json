@@ -1,0 +1,109 @@
+{
+  "right_wing_span_mm": [
+    34.0,
+    425.0
+  ],
+  "chord_mm": [
+    -25.0,
+    540.7
+  ],
+  "tray_height_needed_mm": 11.9,
+  "thickness_scan": {
+    "20": {
+      "aileron": null,
+      "flap": null
+    },
+    "40": {
+      "aileron": null,
+      "flap": null
+    },
+    "60": {
+      "aileron": null,
+      "flap": null
+    },
+    "80": {
+      "aileron": null,
+      "flap": null
+    },
+    "100": {
+      "aileron": null,
+      "flap": 10.07
+    },
+    "120": {
+      "aileron": null,
+      "flap": 15.59
+    },
+    "140": {
+      "aileron": null,
+      "flap": 18.7
+    },
+    "160": {
+      "aileron": null,
+      "flap": 20.67
+    },
+    "180": {
+      "aileron": null,
+      "flap": 21.88
+    },
+    "200": {
+      "aileron": null,
+      "flap": 22.54
+    },
+    "220": {
+      "aileron": 3.7,
+      "flap": 22.79
+    },
+    "240": {
+      "aileron": 9.31,
+      "flap": 22.69
+    },
+    "260": {
+      "aileron": 11.64,
+      "flap": 22.19
+    },
+    "280": {
+      "aileron": 12.77,
+      "flap": 21.5
+    },
+    "300": {
+      "aileron": 13.23,
+      "flap": 20.63
+    },
+    "320": {
+      "aileron": 13.2,
+      "flap": 19.55
+    },
+    "340": {
+      "aileron": 12.79,
+      "flap": 18.29
+    },
+    "360": {
+      "aileron": 12.08,
+      "flap": 16.91
+    },
+    "380": {
+      "aileron": 11.13,
+      "flap": 15.42
+    },
+    "400": {
+      "aileron": 10.0,
+      "flap": 13.79
+    },
+    "420": {
+      "aileron": 8.71,
+      "flap": 12.05
+    },
+    "440": {
+      "aileron": 7.28,
+      "flap": 5.02
+    },
+    "460": {
+      "aileron": 0.5,
+      "flap": 3.46
+    },
+    "480": {
+      "aileron": null,
+      "flap": 1.76
+    }
+  }
+}
