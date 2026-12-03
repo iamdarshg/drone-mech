@@ -51,7 +51,7 @@ parts["servo_arm_r6"] = save(servo_arm, "servo_arm_r6")
 # --- horn arm: 12 mm blade on a bonding flange -----------------------------------------
 flange = cq.Workplane("XY").box(12.0, 10.0, 2.0)
 hblade = (cq.Workplane("XY").box(R_HORN + 2.0, 4.0, 2.6)
-          .translate(((R_HORN + 2.0)/2 - 1.0, 0, 2.0 + 1.3)))
+          .translate(((R_HORN + 2.0)/2 - 1.0, 0, 1.0 + 1.3)))
 hblade = hblade.edges("|Z").fillet(0.8)
 horn_arm = flange.union(hblade)
 horn_arm = horn_arm.cut(cq.Workplane("XY").workplane(offset=1.5).center(R_HORN, 0)

@@ -72,6 +72,18 @@ Two real defects were found and fixed by those checks: the horn blade floated 1.
 bonding flange (it must interpenetrate, or two touching solids print as two bodies), and the servo arm
 blade was centred on z = 0 while the hub spans 0..5.
 
+## Reproducibility, measured rather than claimed
+
+Three consecutive runs of the committed script give one STL hash, one volume and one face count, so the
+build is deterministic. Re-running it against the committed artefacts gives **all five STL files
+byte-identical** and a byte-identical `linkage_parts_r6_r12.json`; the five STEP files differ by exactly
+**one line each** - the `FILE_NAME(... '2026-12-03T17:47:20' ...)` timestamp that OpenCASCADE writes -
+with every other line matching (e.g. 2,230 of 2,231 lines identical for `servo_arm_r6.step`).
+
+That check found a real defect this round: the copy of the script committed alongside the parts was the
+**pre-fix** version, whose horn blade merely touched its flange (z-span 5.6 mm, 536 faces) instead of
+interpenetrating it (4.6 mm, 540 faces). The artefacts were correct and the script could not reproduce
+them. The script in this branch is the one that does.
 ## What is still not closed
 
 - **The 0.16 mm arm-plane margin from v29 is untouched.** The two arm planes are 7.95 mm apart against
