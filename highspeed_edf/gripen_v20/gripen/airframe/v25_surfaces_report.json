@@ -1,0 +1,112 @@
+{
+  "source": "gripen_surfaces_v20_cut.stl",
+  "engine": "manifold",
+  "bodies_in": 8,
+  "inverted_in_input": 8,
+  "horns": 4,
+  "plates": 4,
+  "attach": [
+    {
+      "plate_ext_mm": [
+        74.8,
+        6.3,
+        159.4
+      ],
+      "plate_z_mm": 339.1,
+      "horn_centroid": [
+        475.2,
+        -62.0,
+        344.0
+      ],
+      "centroid_gap_mm": 15.64,
+      "embed_move_mm": 15.94,
+      "surface_gap_mm": 0.265,
+      "fused": true,
+      "bodies_after": 1,
+      "volume_mm3_after": 2.9,
+      "plate_inboard_x_mm": 450.5,
+      "plate_outboard_x_mm": 525.3,
+      "plate_thickness_mm": 12.23
+    },
+    {
+      "plate_ext_mm": [
+        74.8,
+        6.3,
+        159.4
+      ],
+      "plate_z_mm": -339.1,
+      "horn_centroid": [
+        475.2,
+        -62.0,
+        -344.0
+      ],
+      "centroid_gap_mm": 15.64,
+      "embed_move_mm": 15.94,
+      "surface_gap_mm": 0.265,
+      "fused": true,
+      "bodies_after": 1,
+      "volume_mm3_after": 2.9,
+      "plate_inboard_x_mm": 450.5,
+      "plate_outboard_x_mm": 525.3,
+      "plate_thickness_mm": 12.23
+    },
+    {
+      "plate_ext_mm": [
+        109.2,
+        7.0,
+        169.9
+      ],
+      "plate_z_mm": 175.4,
+      "horn_centroid": [
+        462.3,
+        -61.8,
+        179.0
+      ],
+      "centroid_gap_mm": 21.42,
+      "embed_move_mm": 21.72,
+      "surface_gap_mm": 0.427,
+      "fused": true,
+      "bodies_after": 1,
+      "volume_mm3_after": 81.8,
+      "plate_inboard_x_mm": 427.5,
+      "plate_outboard_x_mm": 536.7,
+      "plate_thickness_mm": 12.23
+    },
+    {
+      "plate_ext_mm": [
+        109.2,
+        7.0,
+        169.9
+      ],
+      "plate_z_mm": -175.4,
+      "horn_centroid": [
+        462.3,
+        -61.8,
+        -179.0
+      ],
+      "centroid_gap_mm": 21.42,
+      "embed_move_mm": 21.72,
+      "surface_gap_mm": 0.427,
+      "fused": true,
+      "bodies_after": 1,
+      "volume_mm3_after": 81.6,
+      "plate_inboard_x_mm": 427.5,
+      "plate_outboard_x_mm": 536.7,
+      "plate_thickness_mm": 12.23
+    }
+  ],
+  "out": {
+    "file": "gripen_surfaces_v25_horns.stl",
+    "bytes": 188084,
+    "bodies": 4,
+    "watertight": true,
+    "all_positive": true,
+    "extents_mm": [
+      109.25,
+      13.11,
+      847.35
+    ],
+    "volume_mm3": 1535.6
+  },
+  "horns_attached": 4
+}

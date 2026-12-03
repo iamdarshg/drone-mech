@@ -1,0 +1,54 @@
+{
+  "horn_volume_mm3": 234.7,
+  "rows": [
+    {
+      "plate": 0,
+      "src_mm3": 55536.5,
+      "out_mm3": 55688.4,
+      "gain_mm3": 151.8,
+      "horn_mm3": 234.7,
+      "overlap_mm3": 82.9,
+      "fused": true,
+      "positive": true,
+      "watertight": true
+    },
+    {
+      "plate": 1,
+      "src_mm3": 55489.6,
+      "out_mm3": 55641.5,
+      "gain_mm3": 151.9,
+      "horn_mm3": 234.7,
+      "overlap_mm3": 82.9,
+      "fused": true,
+      "positive": true,
+      "watertight": true
+    },
+    {
+      "plate": 2,
+      "src_mm3": 18161.8,
+      "out_mm3": 18352.0,
+      "gain_mm3": 190.1,
+      "horn_mm3": 234.7,
+      "overlap_mm3": 44.6,
+      "fused": true,
+      "positive": true,
+      "watertight": true
+    },
+    {
+      "plate": 3,
+      "src_mm3": 18140.4,
+      "out_mm3": 18330.7,
+      "gain_mm3": 190.3,
+      "horn_mm3": 234.7,
+      "overlap_mm3": 44.5,
+      "fused": true,
+      "positive": true,
+      "watertight": true
+    }
+  ],
+  "bodies_in": 8,
+  "bodies_out": 4,
+  "all_fused": true,
+  "winding_fixed": true,
+  "out_watertight": true
+}
