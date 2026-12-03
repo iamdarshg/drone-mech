@@ -1,0 +1,49 @@
+{
+  "provenance": "analytical from measured inputs; no FEA. Interlayer shear modulus assumed 0.6 GPa.",
+  "load": {
+    "rod_force_N": 61.42,
+    "lever_m": 0.0033,
+    "peel_moment_Nmm": 202686.0
+  },
+  "skin_mm": 0.877,
+  "patch_averaged": [
+    {
+      "width_mm": 20.0,
+      "sigma_avg_MPa": 79.1,
+      "SF_avg": 0.52
+    },
+    {
+      "width_mm": 24.0,
+      "sigma_avg_MPa": 65.9,
+      "SF_avg": 0.62
+    },
+    {
+      "width_mm": 30.0,
+      "sigma_avg_MPa": 52.7,
+      "SF_avg": 0.78
+    },
+    {
+      "width_mm": 40.0,
+      "sigma_avg_MPa": 39.5,
+      "SF_avg": 1.04
+    },
+    {
+      "width_mm": 50.0,
+      "sigma_avg_MPa": 31.6,
+      "SF_avg": 1.3
+    }
+  ],
+  "shear_lag": {
+    "lag_length_mm": 2.118,
+    "width_mm": 2.118,
+    "sigma_MPa": 746.0,
+    "SF": 0.055
+  },
+  "pad_needed": {
+    "width_mm": 30.0,
+    "thickness_mm": 1.22,
+    "note": "printed with 100 % infill (solid) under the horn footprint"
+  },
+  "verdict": "A horn bonded to the 0.877 mm printed skin fails by a wide margin on the shear-lag bound, and only approaches acceptability when the patch is averaged over 30-50 mm - a width a printed interlayer cannot transfer across. The practical fix is a solid-infill pad of at least the thickness above, printed integrally with the surface, plus the boss; a bonded boss on the bare skin is not enough.",
+  "margin_not_established": "The pad thickness is sized on the patch-averaged bound with an assumed interlayer shear modulus. The true peak depends on the printed infill pattern and layer adhesion, neither of which is measured here, so this is a sizing rule, not a certified margin."
+}
