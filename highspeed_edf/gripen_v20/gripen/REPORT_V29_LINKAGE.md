@@ -43,6 +43,10 @@ give **1.43 / 2.87 / 4.30 deg** of surface slop. At 4.30 deg a flutter margin wo
 
 - **No physical part is drawn**: the servo arm, horn arm, pushrod with its two ends, and the clevis are
   dimensions, not geometry. The next honest step is a STEP/STL of the arm pair, not a claim.
+  **Closed in v30** (`REPORT_V30_LINKAGE_PARTS.md`, `controls/linkage_parts/`): five STEP/STL parts, all single watertight
+  bodies, eleven checks passing. The 4 mm / 8 mm pair named below **cannot be built** - its pin hole lands
+  inside the 5.10 mm spline bore - so v30 uses the 6 mm / 12 mm pair, which has the identical ratio,
+  torque and travel.
 - **The 0.16 mm arm-plane margin** means the horn station must move slightly inboard in the thickness
   direction; that changes the moving surface, which changes nothing else in the model but must be done
   deliberately.
