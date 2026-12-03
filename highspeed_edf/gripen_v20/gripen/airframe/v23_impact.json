@@ -1,0 +1,57 @@
+{
+  "v23_file": "D:\\ep-audit-evidence\\gripen\\airframe\\gripen_solid_v23_servotrays.stl",
+  "print_file": "D:\\ep-audit-evidence\\gripen\\airframe\\gripen_print_v23_0850.stl",
+  "print_bytes": 2397684,
+  "wall": {
+    "PLA": {
+      "wetted_m2": 1.6956,
+      "wall_2000g_mm": 0.9512,
+      "wetted_v20_m2": 1.6719,
+      "wall_v20_mm": 0.9647
+    },
+    "PA-CF": {
+      "wetted_m2": 1.6956,
+      "wall_2000g_mm": 0.9996
+    }
+  },
+  "trays": [
+    {
+      "station": "aileron_R",
+      "protrusion_mm": 3.07,
+      "frontal_mm2": 152.9,
+      "delta_cd0_blunt": 0.000434,
+      "delta_cd0_faired": 6.5e-05
+    },
+    {
+      "station": "aileron_L",
+      "protrusion_mm": 3.07,
+      "frontal_mm2": 152.9,
+      "delta_cd0_blunt": 0.000434,
+      "delta_cd0_faired": 6.5e-05
+    },
+    {
+      "station": "flap_R",
+      "protrusion_mm": 2.08,
+      "frontal_mm2": 103.6,
+      "delta_cd0_blunt": 0.000294,
+      "delta_cd0_faired": 4.4e-05
+    },
+    {
+      "station": "flap_L",
+      "protrusion_mm": 2.08,
+      "frontal_mm2": 103.6,
+      "delta_cd0_blunt": 0.000294,
+      "delta_cd0_faired": 4.4e-05
+    }
+  ],
+  "delta_cd0_blunt_total": 0.001456,
+  "delta_cd0_faired_total": 0.000218,
+  "cd0_baseline": 0.0206,
+  "dcd0_percent_blunt": 7.07,
+  "dcd0_percent_faired": 1.06,
+  "top_speed_kmh": {
+    "baseline": 361.4,
+    "blunt": 352.1,
+    "faired": 360.0
+  }
+}

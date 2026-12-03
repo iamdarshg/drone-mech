@@ -1,0 +1,126 @@
+{
+  "source": "gripen_solid_v20_cut.stl",
+  "top_skin_mm": 1.2,
+  "bottom_skin_mm": 1.0,
+  "tray_mm": [
+    40.8,
+    49.8,
+    11.9
+  ],
+  "stations": [
+    {
+      "station": "aileron_R",
+      "servo_x": 360.0,
+      "z": 344.0,
+      "horn_x": 475.2,
+      "wall_min_mm": 11.11,
+      "wall_max_mm": 12.8,
+      "ceiling_y_mm": -49.91,
+      "floor_y_mm": -58.75,
+      "pocket_depth_mm": 8.83,
+      "feasible": true,
+      "tray_protrusion_mm": 3.07,
+      "top_skin_kept_mm": 1.2,
+      "bottom_skin_kept_mm": 1.0,
+      "y_hits_before": 2,
+      "y_hits_after": 4,
+      "both_skins_closed": true,
+      "vol_delta_mm3": -18869.1,
+      "watertight": true,
+      "bodies": 1
+    },
+    {
+      "station": "aileron_L",
+      "servo_x": 360.0,
+      "z": -344.0,
+      "horn_x": 475.2,
+      "wall_min_mm": 11.11,
+      "wall_max_mm": 12.8,
+      "ceiling_y_mm": -49.91,
+      "floor_y_mm": -58.75,
+      "pocket_depth_mm": 8.83,
+      "feasible": true,
+      "tray_protrusion_mm": 3.07,
+      "top_skin_kept_mm": 1.2,
+      "bottom_skin_kept_mm": 1.0,
+      "y_hits_before": 2,
+      "y_hits_after": 4,
+      "both_skins_closed": true,
+      "vol_delta_mm3": -18869.1,
+      "watertight": true,
+      "bodies": 1
+    },
+    {
+      "station": "flap_R",
+      "servo_x": 400.0,
+      "z": 179.0,
+      "horn_x": 462.3,
+      "wall_min_mm": 12.02,
+      "wall_max_mm": 15.45,
+      "ceiling_y_mm": -44.9,
+      "floor_y_mm": -54.72,
+      "pocket_depth_mm": 9.82,
+      "feasible": true,
+      "tray_protrusion_mm": 2.08,
+      "top_skin_kept_mm": 1.2,
+      "bottom_skin_kept_mm": 1.0,
+      "y_hits_before": 2,
+      "y_hits_after": 4,
+      "both_skins_closed": true,
+      "vol_delta_mm3": -20749.8,
+      "watertight": true,
+      "bodies": 1
+    },
+    {
+      "station": "flap_L",
+      "servo_x": 400.0,
+      "z": -179.0,
+      "horn_x": 462.3,
+      "wall_min_mm": 12.02,
+      "wall_max_mm": 15.45,
+      "ceiling_y_mm": -44.9,
+      "floor_y_mm": -54.72,
+      "pocket_depth_mm": 9.82,
+      "feasible": true,
+      "tray_protrusion_mm": 2.08,
+      "top_skin_kept_mm": 1.2,
+      "bottom_skin_kept_mm": 1.0,
+      "y_hits_before": 2,
+      "y_hits_after": 4,
+      "both_skins_closed": true,
+      "vol_delta_mm3": -20749.8,
+      "watertight": true,
+      "bodies": 1
+    }
+  ],
+  "v23": {
+    "file": "gripen_solid_v23_servotrays.stl",
+    "bytes": 2397684,
+    "tris": 47952,
+    "bodies": 7,
+    "watertight": true,
+    "boundary_edges": 0,
+    "extents_mm": [
+      1596.19,
+      390.69,
+      849.95
+    ],
+    "extents_delta_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "volume_print_m3": 0.028499
+  },
+  "summary": {
+    "stations_cut": 4,
+    "stations_total": 4,
+    "protrusion_mm_by_station": {
+      "aileron_R": 3.07,
+      "aileron_L": 3.07,
+      "flap_R": 2.08,
+      "flap_L": 2.08
+    },
+    "max_protrusion_mm": 3.07
+  }
+}
