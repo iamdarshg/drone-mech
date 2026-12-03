@@ -1,0 +1,43 @@
+{
+  "servo_type": "Hitec D145SW",
+  "bay_needed_mm": [
+    32.0,
+    12.0,
+    39.0
+  ],
+  "wing_span_model": [
+    -0.22100000083446503,
+    4.773900032043457
+  ],
+  "stations": {
+    "aileron_servo_est": {
+      "x_model": 2.8758,
+      "x_print_mm": 325.7,
+      "section_w_mm": 391.0,
+      "section_h_mm": 29.6,
+      "interior_holes": 0,
+      "interior_area_mm2": 0.0,
+      "verdict": "SOLID - no bay without new geometry"
+    },
+    "flap_servo_est": {
+      "x_model": 1.5272,
+      "x_print_mm": 173.0,
+      "section_w_mm": 253.9,
+      "section_h_mm": 37.5,
+      "interior_holes": 0,
+      "interior_area_mm2": 0.0,
+      "verdict": "SOLID - no bay without new geometry"
+    },
+    "inboard_wingroot": {
+      "x_model": 0.5282,
+      "x_print_mm": 59.8,
+      "section_w_mm": 108.8,
+      "section_h_mm": 29.3,
+      "interior_holes": 0,
+      "interior_area_mm2": 0.0,
+      "verdict": "SOLID - no bay without new geometry"
+    }
+  },
+  "horn_parts_present_in_solid": false,
+  "conclusion": "The v20 solid is a closed shell with no interior voids at any servo station, so it contains no servo bay, no pushrod run and no horn mount. Fitting the four chosen D145SW servos (30 x 10 x 37 mm) requires new internal geometry: a bay through the lower skin at each station, a routing channel to the hinge, and a horn mount integrated with the control surface. That is a CAD task the airframe does not yet contain, and it cannot be validated by measurement without a print."
+}

@@ -1,0 +1,285 @@
+{
+  "provenance": {
+    "Cd0": "measured: wetted-area build-up 0.01873, +10 % allowance = 0.02060",
+    "eta_fan": "calibrated: 43.15 N measured static at 2,700 W shaft gives eta 0.582",
+    "S_ref": "measured: wings+canards planform 0.34846 m2, report S 0.352478 agrees to 1.1 %",
+    "disc_area": "0.00668 m2 from the built 92.2 mm rotor",
+    "AUW": "2.855 kg: airframe 2.000 + components incl. 4 x 24 g servos",
+    "thrust_model": "momentum theory T = rho*A*Ve*(Ve-V0), with T = 2*eta*P/(V0+Ve)"
+  },
+  "thrust_at_speed": [
+    {
+      "P_shaft_kW": 2.7,
+      "points": [
+        {
+          "V_ms": 40,
+          "V_kmh": 144.0,
+          "T_N": 26.19,
+          "D_N": 7.47,
+          "Ve_ms": 80.0,
+          "CL": 0.0811,
+          "net_N": 18.72
+        },
+        {
+          "V_ms": 60,
+          "V_kmh": 216.0,
+          "T_N": 21.09,
+          "D_N": 16.17,
+          "Ve_ms": 89.0,
+          "CL": 0.036,
+          "net_N": 4.93
+        },
+        {
+          "V_ms": 80,
+          "V_kmh": 288.0,
+          "T_N": 17.36,
+          "D_N": 28.55,
+          "Ve_ms": 101.0,
+          "CL": 0.0203,
+          "net_N": -11.19
+        },
+        {
+          "V_ms": 100,
+          "V_kmh": 360.0,
+          "T_N": 14.59,
+          "D_N": 44.53,
+          "Ve_ms": 115.4,
+          "CL": 0.013,
+          "net_N": -29.94
+        },
+        {
+          "V_ms": 120,
+          "V_kmh": 432.0,
+          "T_N": 12.49,
+          "D_N": 64.08,
+          "Ve_ms": 131.6,
+          "CL": 0.009,
+          "net_N": -51.59
+        },
+        {
+          "V_ms": 133.333,
+          "V_kmh": 480.0,
+          "T_N": 11.37,
+          "D_N": 79.1,
+          "Ve_ms": 143.1,
+          "CL": 0.0073,
+          "net_N": -67.72
+        }
+      ],
+      "V_max_ms": 66.4,
+      "V_max_kmh": 239.2
+    },
+    {
+      "P_shaft_kW": 5.4,
+      "points": [
+        {
+          "V_ms": 40,
+          "V_kmh": 144.0,
+          "T_N": 45.74,
+          "D_N": 7.47,
+          "Ve_ms": 97.4,
+          "CL": 0.0811,
+          "net_N": 38.27
+        },
+        {
+          "V_ms": 60,
+          "V_kmh": 216.0,
+          "T_N": 38.18,
+          "D_N": 16.17,
+          "Ve_ms": 104.6,
+          "CL": 0.036,
+          "net_N": 22.01
+        },
+        {
+          "V_ms": 80,
+          "V_kmh": 288.0,
+          "T_N": 32.32,
+          "D_N": 28.55,
+          "Ve_ms": 114.5,
+          "CL": 0.0203,
+          "net_N": 3.76
+        },
+        {
+          "V_ms": 100,
+          "V_kmh": 360.0,
+          "T_N": 27.72,
+          "D_N": 44.53,
+          "Ve_ms": 126.7,
+          "CL": 0.013,
+          "net_N": -16.81
+        },
+        {
+          "V_ms": 120,
+          "V_kmh": 432.0,
+          "T_N": 24.09,
+          "D_N": 64.08,
+          "Ve_ms": 140.9,
+          "CL": 0.009,
+          "net_N": -39.99
+        },
+        {
+          "V_ms": 133.333,
+          "V_kmh": 480.0,
+          "T_N": 22.09,
+          "D_N": 79.1,
+          "Ve_ms": 151.2,
+          "CL": 0.0073,
+          "net_N": -57.0
+        }
+      ],
+      "V_max_ms": 83.8,
+      "V_max_kmh": 301.8
+    }
+  ],
+  "endurance": [
+    {
+      "V_ms": 80,
+      "V_kmh": 288.0,
+      "D_N": 28.55,
+      "P_shaft_kW": 3.925,
+      "P_elec_kW": 4.361,
+      "minutes": 1.11
+    },
+    {
+      "V_ms": 100,
+      "V_kmh": 360.0,
+      "D_N": 44.53,
+      "P_shaft_kW": 7.651,
+      "P_elec_kW": 8.501,
+      "minutes": 0.57
+    },
+    {
+      "V_ms": 120,
+      "V_kmh": 432.0,
+      "D_N": 64.08,
+      "P_shaft_kW": 13.213,
+      "P_elec_kW": 14.681,
+      "minutes": 0.33
+    },
+    {
+      "V_ms": 133.333,
+      "V_kmh": 480.0,
+      "D_N": 79.1,
+      "P_shaft_kW": 18.12,
+      "P_elec_kW": 20.134,
+      "minutes": 0.24
+    }
+  ],
+  "sensitivity": [
+    {
+      "Cd0": 0.01873,
+      "eta": 0.582,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 18.12,
+      "P_elec_480_kW": 20.13,
+      "P_elec_360_kW": 8.5
+    },
+    {
+      "Cd0": 0.01873,
+      "eta": 0.7,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 15.07,
+      "P_elec_480_kW": 16.74,
+      "P_elec_360_kW": 7.07
+    },
+    {
+      "Cd0": 0.0206,
+      "eta": 0.582,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 18.12,
+      "P_elec_480_kW": 20.13,
+      "P_elec_360_kW": 8.5
+    },
+    {
+      "Cd0": 0.0206,
+      "eta": 0.7,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 15.07,
+      "P_elec_480_kW": 16.74,
+      "P_elec_360_kW": 7.07
+    },
+    {
+      "Cd0": 0.025,
+      "eta": 0.582,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 18.12,
+      "P_elec_480_kW": 20.13,
+      "P_elec_360_kW": 8.5
+    },
+    {
+      "Cd0": 0.025,
+      "eta": 0.7,
+      "D_480_N": 79.1,
+      "D_360_N": 44.53,
+      "P_shaft_480_kW": 15.07,
+      "P_elec_480_kW": 16.74,
+      "P_elec_360_kW": 7.07
+    }
+  ],
+  "verdict": {
+    "drag_480_N": 79.1,
+    "CL_480": 0.0073,
+    "T_W_at_480": 2.825,
+    "note": "480 km/h needs 79.1 N, i.e. T/W 2.83. The installed 92 mm fan at the measured 3 kW bench point sustains about 239 km/h, so the 480 km/h requirement is a propulsion-class problem, not a drag one. Pack mass only matters once a speed is chosen: at the achievable speed the 0.405 kg allocation is adequate for minutes, not the 4 minutes assumed earlier."
+  },
+  "pack_for_endurance": [
+    {
+      "V_ms": 80,
+      "V_kmh": 288.0,
+      "P_elec_kW": 4.361,
+      "Wh_for_4min": 290.7,
+      "pack_kg_at_200Whkg": 1.454
+    },
+    {
+      "V_ms": 100,
+      "V_kmh": 360.0,
+      "P_elec_kW": 8.501,
+      "Wh_for_4min": 566.8,
+      "pack_kg_at_200Whkg": 2.834
+    },
+    {
+      "V_ms": 120,
+      "V_kmh": 432.0,
+      "P_elec_kW": 14.681,
+      "Wh_for_4min": 978.7,
+      "pack_kg_at_200Whkg": 4.894
+    }
+  ],
+  "balance": [
+    {
+      "pack_kg": 0.319,
+      "x_pack_mm_for_CG890": 1445.1,
+      "fits_in_1536mm_airframe": true,
+      "CG_mm": 890.7,
+      "AUW_kg": 2.852,
+      "stall_kmh_CLmax1.2": 37.4,
+      "W_S_N_m2": 79.3,
+      "static_margin_pct_MAC": 11.99
+    },
+    {
+      "pack_kg": 1.45,
+      "x_pack_mm_for_CG890": 1012.7,
+      "fits_in_1536mm_airframe": true,
+      "CG_mm": 890.7,
+      "AUW_kg": 3.983,
+      "stall_kmh_CLmax1.2": 44.2,
+      "W_S_N_m2": 110.8,
+      "static_margin_pct_MAC": 11.99
+    },
+    {
+      "pack_kg": 1.74,
+      "x_pack_mm_for_CG890": 992.3,
+      "fits_in_1536mm_airframe": true,
+      "CG_mm": 890.7,
+      "AUW_kg": 4.273,
+      "stall_kmh_CLmax1.2": 45.8,
+      "W_S_N_m2": 118.9,
+      "static_margin_pct_MAC": 11.99
+    }
+  ]
+}

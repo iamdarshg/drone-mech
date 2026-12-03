@@ -1,0 +1,103 @@
+{
+ "design_point": {
+  "tip_d_mm": 92.0,
+  "hub_ratio": 0.4,
+  "hub_d_mm": 36.8,
+  "annulus_cm2": 55.84,
+  "blades": 9,
+  "rpm": 42110.0,
+  "solidity": 0.7,
+  "tip_speed_m_s": 202.8,
+  "tip_mach": 0.596,
+  "tip_mach_design": 0.596,
+  "span_stations": 13,
+  "chord_stations": 26,
+  "t_root_mm": 2.6,
+  "t_tip_mm": 0.85
+ },
+ "parts": {
+  "rotor_blade": {
+   "part": "rotor_blade",
+   "triangles": 1300,
+   "verts": 652,
+   "watertight": true,
+   "winding_consistent": true,
+   "volume_cm3": 0.5875,
+   "area_cm2": 10.529,
+   "extents_mm": [
+    8.05,
+    18.53,
+    27.6
+   ],
+   "stl": "rotor_blade.stl",
+   "stl_bytes": 65084
+  },
+  "hub": {
+   "part": "hub",
+   "triangles": 512,
+   "verts": 256,
+   "watertight": true,
+   "winding_consistent": true,
+   "volume_cm3": 25.5709,
+   "area_cm2": 57.881,
+   "extents_mm": [
+    36.8,
+    36.8,
+    26.0
+   ],
+   "stl": "hub.stl",
+   "stl_bytes": 25684
+  },
+  "stator_ring": {
+   "part": "stator_ring",
+   "triangles": 96,
+   "verts": 64,
+   "watertight": true,
+   "winding_consistent": true,
+   "volume_cm3": 1.8547,
+   "area_cm2": 63.395,
+   "extents_mm": [
+    14.0,
+    92.0,
+    92.0
+   ],
+   "stl": "stator_ring.stl",
+   "stl_bytes": 4884
+  },
+  "rotor_assembly": {
+   "part": "rotor_assembly",
+   "triangles": 12212,
+   "verts": 6124,
+   "watertight": true,
+   "winding_consistent": true,
+   "volume_cm3": 30.8588,
+   "area_cm2": 152.638,
+   "extents_mm": [
+    36.8,
+    36.8,
+    59.0
+   ],
+   "stl": "rotor_assembly.stl",
+   "stl_bytes": 610684
+  }
+ },
+ "stress": {
+  "blade_mass_g_PLA": 0.728,
+  "r_cg_mm": 29.99,
+  "centrifugal_N": 424.9,
+  "root_area_mm2": 40.489,
+  "sigma_centrifugal_MPa": 10.49,
+  "aero_load_per_blade_N": 7.43,
+  "sigma_bending_MPa": 5.84,
+  "combined_MPa": 16.34,
+  "SF_PLA_flat_68": 4.16,
+  "SF_PLA_upright_41": 2.51,
+  "SF_PACF_upright_20": 1.22
+ },
+ "verdict": {
+  "print_flat_PLA": "VIABLE",
+  "print_upright_PLA": "MARGINAL",
+  "print_upright_PACF": "FAIL \u2014 interlayer 20 MPa is the wrong choice for a rotor",
+  "note": "orientation is a design parameter, not a slicer setting"
+ }
+}

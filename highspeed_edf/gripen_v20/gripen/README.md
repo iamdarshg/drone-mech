@@ -1,0 +1,74 @@
+# Gripen EDF airframe — design state (2026-12-03)
+
+This is the working engineering record for the 85 cm-span Gripen model with a 92 mm electric
+ducted fan. It is **not finished and not fabricable**. Every number below is labelled with how it
+was obtained, because several earlier versions of this work quoted figures that turned out to be
+wrong and were retracted.
+
+Provenance legend: **[measured]** from this project's own geometry or a real bench point,
+**[published]** from a datasheet or vendor page, **[derived]** arithmetic on the two,
+**[assumed]** an input nobody has measured yet.
+
+---
+
+## Where the design stands
+
+| item | state | the number |
+|---|---|---|
+| external geometry | watertight solid, 7 bodies | `gripen_solid_v20_cut.stl` 47,728 tris, 0 boundary/non-manifold, 19.666851 m³, 14092.3 × 3449.3 × 7504.0 mm |
+| printed-scale export | done | `gripen_print_v20_0850.stl` 1596.19 × 390.69 × 849.95 mm at scale 0.1132666 |
+| aero volume mesh | **done** | 307,169 tets / 106,757 points, 6.4 × 5.2 × 5.7 m far field — see `REPORT_AERO_MESH.md` |
+| rotor geometry | **done** | 9 blades × 17.1 mm chord, Ø92.2 mm, hub/tip 0.40, 42,110 rpm design point — see `edf3/` |
+| control surfaces | done, horns included | ailerons +20.07 %, flaps +20.04 % area, 4 horns 2.4 × 12.2 × 8.0 mm |
+| servos | **chosen** | 4 × Hitec D145SW at 7.4 V — see `controls/SERVO_SELECTION.md` |
+| servo bays / pushrods | **absent** | solid sections, 0 interior voids at all three servo stations |
+| power/endurance | measured constants, revised design point | 288 km/h for 4 min on a 1.45 kg pack, AUW 3.98 kg, SM 12 % MAC |
+| 480 km/h | **unreachable with this fan** | 302 km/h ceiling at the calibrated η, 24.1 kW needed vs 6.0 kW largest real unit |
+
+## The four things that were wrong and are now measured
+
+1. **Thrust at speed.** An earlier summary quoted 75.92 N at 94 mm and a +26.37 N margin for
+   480 km/h. That figure was `0.5·ρ·A·V²` — the thrust of a jet at *twice* flight speed. Momentum
+   theory gives zero at Ve = V0. Corrected: 480 km/h needs **79.10 N**, and the fan makes 22.1 N
+   there at 5.4 kW shaft.
+2. **Drag coefficient.** The controls model used CD0 = 0.03; the wetted-area build-up gives
+   **0.02060** (0.01873 raw + 10 %). A first pass inflated it to 0.03615 because it treated the
+   vertical fin as a horizontal surface, so the fin's form factor came out at 11.1 and it produced
+   46 % of all drag.
+3. **Fan efficiency.** Assumed 0.55, then **calibrated to 0.582** against a real bench point:
+   45,180 rpm / 43.15 N static at 3,000 W electrical. The same model reproduces a second data point
+   (39.23 N at 2.6 kW) to **+0.4 %**.
+4. **Centre of gravity.** The 25 %-MAC target (986 mm) sits *behind* the neutral point, i.e. the
+   aircraft would have been statically unstable. The neutral point was computed two independent
+   ways — a validated vortex-lattice model at **938.9 mm** and the controls panel code at 958.9 mm,
+   a 20 mm spread over a 1596 mm fuselage. The design point is now 12 % static margin at 890.7 mm.
+
+## Why it cannot be called ready without intervention
+
+- The 480 km/h requirement is a **propulsion-class** problem. Nothing in the 90 mm EDF market
+  reaches it; the largest real unit tested in this study makes 302 km/h at this drag level.
+- **CD0 is a build-up, not a solved value.** The machine has no CFD solver (the WSL distro lacks
+  OpenFOAM), so the volume mesh exists to be run elsewhere, not to be run here.
+- **Every EDF figure is static thrust.** Installed thrust behind a 40.6 × 95.9 mm oval intake at
+  133 m/s is unmeasured by anyone; no vendor publishes it.
+- **The servos have nowhere to go.** The solid is closed with no bay, no pushrod run and no horn
+  mount; that is new CAD and only a print can validate it.
+- **The pack is 3.6× larger** than the earlier budget assumed (1.45 kg vs 0.405 kg) once the power
+  was computed from measured constants. That is an aircraft-level decision.
+
+## File map
+
+```
+REPORT_AERO_MESH.md              the volume mesh, its recipe, and eleven dead ends
+REPORT_480KMH_EDF_LIMIT.md       drag build-up, calibrated fan, ceilings, rotor print orientation
+ROUND44_POWER_AND_CONTROLS.md    servo choice, corrected power budget, endurance, absent servo bays
+servo_bay_probe.json             the sectioning evidence that there are no cavities
+controls/SERVO_SELECTION.md      requirement vs three datasheets, lever ratios, mass and CG effect
+controls/power_budget_corrected.json   every number with its provenance
+controls/budget_measured.py      the script that produces it (edit constants, rerun)
+controls/surfaces.json           measured hinge lines, plate walls, horn geometry
+edf3/REPORT_ROTOR_GEOMETRY.md    blade/stator/hub construction and stress
+edf3/rotor_design.json           the design point
+edf3/rotor_blade.stl, rotor_assembly.stl   the built parts
+edf3/motor_research.md           the vendor/motor evidence behind every EDF figure
+```
