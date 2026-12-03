@@ -1,0 +1,151 @@
+{
+  "schema": "gripen/linkage-parts/3",
+  "rationale": "4/8 mm puts the pin 4 mm from the servo centre, inside any hub that can carry a 5.10 mm spline bore; 6/12 mm keeps ratio 2.00, 14.00 kg.cm and 30 deg travel with 2 mm more room. The clamp is a split ear with an M2.2 bolt: a 1.65 mm hub wall cannot be tapped.",
+  "params": {
+    "r_servo_mm": 6.0,
+    "r_horn_mm": 12.0,
+    "arm_ratio": 2.0,
+    "torque_at_hinge_kgcm": 14.0,
+    "margin": 1.863,
+    "hub_r_mm": 4.2,
+    "bore_mm": 5.1,
+    "pin_hole_mm": 0.9,
+    "ear": {
+      "x_mm": 3.0,
+      "y0_mm": 3.4,
+      "y1_mm": 6.2,
+      "slit_w_mm": 1.0,
+      "bolt_d_mm": 2.2,
+      "bolt_y_mm": 4.8,
+      "bolt_z_mm": 2.5
+    }
+  },
+  "parts": {
+    "servo_arm_r6": {
+      "step_bytes": 91969,
+      "stl_bytes": 76384,
+      "bbox": [
+        12.203,
+        10.4,
+        5.01
+      ],
+      "volume_mm3": 259.624,
+      "watertight": true,
+      "bodies": 1
+    },
+    "horn_arm_r12": {
+      "step_bytes": 54622,
+      "stl_bytes": 27084,
+      "bbox": [
+        19.001,
+        10.0,
+        4.601
+      ],
+      "volume_mm3": 382.836,
+      "watertight": true,
+      "bodies": 1
+    },
+    "pushrod_clevis": {
+      "step_bytes": 42114,
+      "stl_bytes": 2284,
+      "bbox": [
+        13.0,
+        6.0,
+        4.0
+      ],
+      "volume_mm3": 160.8,
+      "watertight": true,
+      "bodies": 1
+    },
+    "pushrod_2mm": {
+      "step_bytes": 5801,
+      "stl_bytes": 12484,
+      "bbox": [
+        2.001,
+        2.002,
+        98.075
+      ],
+      "volume_mm3": 308.105,
+      "watertight": true,
+      "bodies": 1
+    },
+    "hinge_pin_08": {
+      "step_bytes": 10261,
+      "stl_bytes": 25084,
+      "bbox": [
+        1.601,
+        1.601,
+        14.001
+      ],
+      "volume_mm3": 8.244,
+      "watertight": true,
+      "bodies": 1
+    }
+  },
+  "checks": [
+    {
+      "check": "servo_arm_r6: spline bore open end to end",
+      "ok": true,
+      "detail": "0 face hits along the bore axis (open bore gives 0)"
+    },
+    {
+      "check": "servo_arm_r6: bore diameter",
+      "ok": true,
+      "detail": "nearest surface from the axis = 2.5469 mm (expect 2.550)"
+    },
+    {
+      "check": "servo_arm_r6: clamp bore crosses both ears",
+      "ok": true,
+      "detail": "4 face hits along X beside the bolt bore (ear, slit, slit, ear = 4)"
+    },
+    {
+      "check": "servo_arm_r6: clamp bore clears the spline",
+      "ok": true,
+      "detail": "bolt inner edge 3.70 mm > bore radius 2.55 mm"
+    },
+    {
+      "check": "servo_arm_r6: slit parts the ring",
+      "ok": true,
+      "detail": "0 face hits outward along +Y at the slit (open slit gives 0)"
+    },
+    {
+      "check": "servo_arm_r6: pin hole clear of the hub",
+      "ok": true,
+      "detail": "hub r 4.2 < pin inner edge 5.55 mm"
+    },
+    {
+      "check": "servo_arm_r6: 0.9 mm pin hole",
+      "ok": true,
+      "detail": "nearest surface from hole axis 0.4494 mm (expect 0.450)"
+    },
+    {
+      "check": "servo_arm_r6: solid inboard of the pin",
+      "ok": true,
+      "detail": "contains() at x=4.4"
+    },
+    {
+      "check": "horn_arm_r12: 0.9 mm pin hole",
+      "ok": true,
+      "detail": "nearest surface from hole axis 0.4494 mm (expect 0.450)"
+    },
+    {
+      "check": "horn_arm_r12: solid inboard of the pin",
+      "ok": true,
+      "detail": "contains() at x=10.4"
+    },
+    {
+      "check": "pushrod: length matches the solver run",
+      "ok": true,
+      "detail": "rod 98.073 mm vs 98.073 (116.073 - 2 x 9.0)"
+    }
+  ],
+  "mass_g_PLA": {
+    "servo_arm_r6": 0.322,
+    "horn_arm_r12": 0.475,
+    "pushrod_clevis": 0.199,
+    "pushrod_2mm": 0.381,
+    "hinge_pin_08": 0.01
+  },
+  "mass_per_surface_g": 1.377,
+  "all_ok": true
+}
