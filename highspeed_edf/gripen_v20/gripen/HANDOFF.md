@@ -49,9 +49,32 @@ Absent: `foamRun`, `foamMultiRun`, `foamPostProcess` (2406's newer launcher nami
 Use the distro name **`Ubuntu2404`** exactly — `Ubuntu24.04` returns WSL_E_DISTRO_NOT_FOUND.
 WSL2 is capped by `~/.wslconfig` at memory=2500MB / processors=4, so any solver run is
 memory-bounded; run it as a background job with an explicit cell budget.
-Still true: **no CL/CD from a solver exists for this airframe**, so none is quoted. The
-volume mesh exists (`aero3/gripen_aero_volume.msh`) but has never been through a solver —
-it is a mesh, not a result.
+**The volume mesh has now been through a solver, and the solver diverges.** That is
+the state as of 2026-12-04, recorded in `aero3/REPORT_FIRST_SOLVER_RUN.md`:
+
+- `checkMesh -allGeometry -allTopology` on the converted case passes every check
+  that decides whether the domain is a mesh at all — boundary openness 5.23e-19,
+  cell volumes 7.91e-15 to 0.01348 totalling 187.92394 m³, face pyramids, face
+  tets, flatness, concave cells. It fails only quality metrics: aspect 4464.2 on
+  2 cells, skewness 6.611 with 283 skew faces, 109,455 cells with determinant
+  < 0.001 (35.6 %, mostly the thin voxel wall slabs), 26,574 faces with
+  interpolation weight < 0.05, 205 with volume ratio < 0.01, average
+  non-orthogonality 40.547°. So: poor, not invalid.
+- `simpleFoam` at 83.9 m/s (Re 2.3×10⁶ on the 402 mm MAC, kOmegaSST + wall
+  functions) advances and then loses it twice. Attempt 1 reached t = 22 before
+  the sum of forces hit 5.56e20 N; attempt 2, with first-order upwind and heavier
+  relaxation, reached t = 120 and diverged harder at 1.18e53 N with 77
+  bounding-`k` events.
+- The dominant open cause is **initialisation, not geometry**: `potentialFoam`
+  returned rc 1 with a `FOAM FATAL IO ERROR` that was truncated before I read it,
+  so attempt 2 never got the solenoidal start it was built around. A solver run
+  without a working initialisation is not a test of the mesh. Honest ranking:
+  initialisation > y⁺/wall treatment (the voxel skin was never designed to a y⁺
+  target, and yPlus has never been measured) > non-orthogonality.
+
+Still true: **no CL/CD from a solver exists for this airframe**, so none is
+quoted. It is now a mesh that has been *run* and did not converge — better
+information than "never run", and no closer to a polar.
 
 **480 km/h is not reachable with the installed class of EDF.** At 480 km/h (133.333 m/s) the drag is
 **79.10 N** at CD0 0.0206 and CL 0.0072 — and it is *mass-independent* because the induced term is
@@ -175,6 +198,25 @@ direct drive.
    46.2 Wh figure, so any pack mass quoted before a measured power figure is not trustworthy.
 7. Hinge pin/collar hardware, cove geometry, root stress, and flutter **including free play**
    (1.432/2.865/4.297° of slop at 0.05/0.10/0.15 mm pin clearance) are unmodelled.
+8. **The solver diverges and the initialisation was never fixed.** Next attempt must,
+   in this order: (a) read the `potentialFoam` FATAL and make it run, so the field is
+   solenoidal at t = 0; (b) add a `yPlus` function object and measure y⁺ on the
+   `aircraft` wall before choosing wall functions; (c) only then blame the mesh.
+   Also outstanding: the collapsed cell (tet 202471, V 7.897e-15 m³) is
+   *analysed* repairable by a 2.3 µm single-node move along −normal — the apex
+   node 13278 = Foam point 13277 sits on the aircraft wall — and neighbour volumes
+   stay positive in the test — but the move has **not** been applied to the file.
+   `aero3/repair-analysis.py` has the working version; note it took a sign-blunder
+   to get there (see below).
+
+One correction worth carrying: `repair-analysis.py` first reported that **no** node
+move could repair the collapsed cell, because it took `abs()` of the apex's signed
+distance to the opposite face and so pushed the apex *through* the face it was
+meant to retreat from, inverting the cell it was repairing. With the sign kept, a
+2.30 µm move gives aspect 1e-3 at +2.050e-12 m³ minimum neighbour volume. This is
+the second time in this programme a dropped sign produced a confident wrong answer
+(the first was the rotor winding-sign error). Signed quantities stay signed until
+the final magnitude.
 
 ---
 
@@ -214,6 +256,8 @@ Not needed: more mesh formats, more slicers, a CAD GUI. The bottleneck is physic
 |---|---|
 | 480 km/h and balance, with corrections | `REPORT_480KMH_EDF_LIMIT.md` |
 | aero mesh recipe + 11 dead ends | `REPORT_AERO_MESH.md` |
+| aero mesh checkMesh audit + collapsed-cell analysis | `aero3/REPORT_AERO_MESH_AUDIT.md` |
+| first solver run (diverges) + patch/flags traps | `aero3/REPORT_FIRST_SOLVER_RUN.md` |
 | aeroelastic verdict + owner choices | `controls/AEROELASTIC_VERDICT.md` |
 | hinge/linkage/servo chain (v23→v31) | `REPORT_V23…`, `V25`, `V28`, `V29`, `V31` |
 | structural report and 9 g gate | `struct/REPORT_STRUCT.md`, `airframe/v20_9g_gate.json` |
