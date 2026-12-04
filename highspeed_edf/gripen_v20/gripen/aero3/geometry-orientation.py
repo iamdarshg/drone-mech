@@ -44,7 +44,7 @@ for name, (dim, tag, ents) in groups.items():
     pts = []
     for ent in ents:
         types, tags2, nodes = gmsh.model.mesh.getElements(2, ent)
-        for et, ns in zip(types2 := types, nodes):
+        for et, ns in zip(types, nodes):
             if et != 2:      # 3-node triangles only
                 continue
             ns = ns.reshape(-1, 3)
