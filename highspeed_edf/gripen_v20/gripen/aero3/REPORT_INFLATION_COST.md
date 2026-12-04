@@ -60,10 +60,14 @@ u_tau = 3.9797 m/s. Stack sized to reach the current wall p90 thickness
   affordable, so it can be tried. The evidence that the wall basis is broken is
   in `REPORT_WALL_YP.md` (y⁺ 0.38 to 13,188 on one surface with no growth
   layers); whether that is the *trigger* remains unproven.
-- It does not address the farfield. The domain is ±3.2 × ±2.6 × ±2.8 m on a
-  1.6 m body, which is ~4 chord lengths upstream and downstream — tighter than
-  the 20–50 typically wanted. That is a separate defect and rebuilding the wall
-  does not fix it.
+- It does not address the farfield. The domain is ±3.2 × ±2.6 × ±2.8 m around a
+  body of 1.600 m length and 0.402 m MAC, i.e. exactly **2.400 m of margin on
+  every side** = **1.50 body lengths** = **5.97 MAC**. Refined: the usual rule of
+  thumb is stated in chord lengths downstream (20–50 for a wake), which for this
+  airframe means 8–20 m, so 2.4 m is short by roughly 3–8×. I first wrote "~4
+  chord lengths" here, which was wrong twice: the number is 5.97 MAC, and
+  chord-based and MAC-based are not interchangeable. That is a separate defect
+  and rebuilding the wall does not fix it.
 - Cell counts are estimates from the mean triangle area. A real inflation mesher
   will add prisms at corners and edges where the surface is not locally flat, so
   treat 1.37M as a lower bound.
