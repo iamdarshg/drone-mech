@@ -300,21 +300,58 @@ direct drive.
    `aero3/REPORT_ORTHO_AB.md`. This refutes the cheap *fix*; it does **not**
    demote non-orthogonality as a *cause*, because a scheme change cannot repair
    faces that are geometrically bad — every cheaper knob inherits them;
-   (d) **next actual step: the two flat cells**, because they are now the only
-   defect in the mesh with a computed repair. They are wafers, not needles:
-   202471 is 1.121e6× below the median cell volume with ordinary 0.86–2.66 mm
-   edges, and 195590 is 7.078e5× below with 1.89–3.27 mm edges; 3V/A of each
-   one's largest face is 0.000 µm, so the four points are coplanar to measurable
-   precision. Both have largest-face normal (0.577, 0.577, 0.577) — the cube
-   diagonal, i.e. the marching-cubes gradient direction for a voxel corner, which
-   is independent evidence that these are voxel-surface artifacts. Exactly 2 cells
-   fall below median/1e3 and 0 cells have an edge under 10 µm (the weld held).
-   The repair is a 2.3 µm single-node move, analysed with four target aspects
-   (1e-3 … 1e-2) all keeping every neighbour positive. Re-run the identical
-   `base` config afterwards so the comparison is one-variable;
-   (e) the mesh rebuild, if (d) does not rescue it — and note the 0.004 m
+   (d) ~~**the two flat cells**~~ — **DONE, and it is real progress that does not
+   rescue the run.** They were wafers, not needles: 202471 is 1.121e6× below the
+   median cell volume with ordinary 0.86–2.66 mm edges, and 195590 is 7.078e5×
+   below with 1.89–3.27 mm edges; 3V/A of each one's largest face is 0.000 µm, so
+   the four points are coplanar to measurable precision. Both have largest-face
+   normal (0.577, 0.577, 0.577) — the cube diagonal, i.e. the marching-cubes
+   gradient direction for a voxel corner, independent evidence these are
+   voxel-surface artifacts. `aero3/msh-flatfix.py` moved exactly 2 nodes by
+   2.300 µm and 1.730 µm (both on the aircraft wall) and proved the result by
+   reloading. Measured effect, one-variable against the identical `base` config:
+   - `checkMesh` `Failed 5` → **`Failed 4`**, and **max aspect ratio
+     4464.2025 → 245.10413 OK** — the high-aspect-ratio failure is gone;
+   - first blow-up delayed **t=7 → t=16**, first >1e5 **t=11 → t=20**;
+   - **0 bounding-k events** against the welded base's 25;
+   - and it still diverges: final t=60 `sum local` 4.4533628e+25.
+   So the flat cells were real, the repair is real, and neither was the trigger.
+   (`aero3/REPORT_FLATFIX.md`.)
+   STILL FAILING after the repair: max skewness 6.6109678 with 283 skew faces,
+   26,572 faces at interpolation weight < 0.05, 199 faces at volume ratio < 0.01,
+   and 109,452 cells with determinant < 0.001.
+   (e) ~~**y⁺ was never measured**~~ — **DONE, `aero3/REPORT_WALL_YP.md`.** The
+   answer is not the simple one, and it would be dishonest to write it as either
+   "y⁺ was fine" or "y⁺ was 100× wrong". Measured from the repaired mesh through
+   the gmsh API: the y⁺ **median is inside the wall-function window** (186–263
+   for Cf 0.003–0.006), but the **p90 is outside it** (528–747) and the **max is
+   two orders outside** (9,325–13,188), while the **min is 0.38**, which is
+   wall-resolved territory where a wall function is not valid. One
+   `nutkWallFunction`/`kqRWallFunction` pair is therefore spanning y⁺ 0.4 to
+   13,000 on one surface. The cause is visible in the thickness distribution: the
+   wall median is 0.86 mm and the p95 wholesale is 235 mm — **one thin cell at
+   the wall and then a coarse interior, with no growth layers between**, which is
+   exactly where the 26,572 sub-0.05 interpolation faces sit. 55.3 % of the
+   307,169 cells are wall-adjacent; 96.6 % of the worst-shape-quality cells
+   (q < 1e-3) are wall-localised.
+   (f) **next actual step: rebuild the near-wall region with inflation layers to
+   a target y⁺**, not another scheme change — three scheme knobs have now been
+   tested and none moved the death. If a near-wall rebuild is out of scope on this
+   machine, the honest fallback is a **laminar run with no wall functions at
+   all**, which removes the entire question; the earlier laminar A/B cannot serve
+   that purpose because both arms started from the same poisoned field.
+   (g) the mesh rebuild, if (f) does not rescue it — and note the 0.004 m
    marching-cubes isosurface cannot produce a wall-normal prism layer, so that
    means adding a boundary layer or cutting coarser and changing scheme.
+9. **Drag is still not quotable.** The first physically plausible force was
+   produced during this work (flatfix t=1: fx = 6.65 N, i.e. Cd = 0.00451 on
+   S = 0.342 m², 0.00319 on the scaled planform) but that is the FIRST STEP from
+   a uniform start, not a converged answer, and it is implausibly low for the
+   class (0.02–0.10 expected). It is recorded as evidence that the forces path
+   works end to end, not as a drag coefficient. Note also the forces function
+   object carries its own `writeInterval 100` under `writeControl timeStep`, so
+   short runs write **no** `postProcessing/*.dat` — the only record is the
+   per-step block in `log.simpleFoam`, which `aero3/parse-forces.py` parses.
    The six 3.2 µm slivers at the other location are **done**:
    `aero3/msh-weld.py` + `aero3/verify-welded-report.py` (17/17) +
    `aero3/REPORT_WELDED_MESH.md`. They were a real defect and a real repair
