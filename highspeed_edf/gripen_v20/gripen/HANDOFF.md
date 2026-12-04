@@ -289,21 +289,47 @@ direct drive.
    `aero3/REPORT_EMPTY_BOX.md` §1;
    (b) ~~empty-box test~~ — **DONE, see `aero3/REPORT_EMPTY_BOX.md`.** It
    eliminated the BC set and the solver config, which was its job;
-   (c) **next actual step: an A/B on the aircraft mesh with
-   `nNonOrthogonalCorrectors` raised** (e.g. 3 → 10) and/or a corrected scheme,
-   to see whether the divergence tracks non-orthogonality or persists without
-   it. That is the cheapest test that can rank candidate (1) above;
-   (d) the mesh rebuild, if (c) does not rescue it — and note the 0.004 m
+   (c) ~~A/B on `nNonOrthogonalCorrectors`~~ — **DONE and it does not rescue the
+   run.** Three arms, all other settings held fixed and verified equal rather
+   than assumed: 3 correctors (`Gauss linear corrected`), 10 correctors
+   (`corrected`), 10 correctors (`limited 0.5`). All three reach t=60 with rc 0
+   and all three are unphysical by t=11; every arm is already 18–22 orders above
+   the empty box's healthy 1e-14 continuity by t=8. Raising the corrections does
+   not move the death, and `limited 0.5` is strictly worse (crosses 1e5 at t=6 and
+   1e8 at t=8, against base's t=11 and t=20). Recorded in
+   `aero3/REPORT_ORTHO_AB.md`. This refutes the cheap *fix*; it does **not**
+   demote non-orthogonality as a *cause*, because a scheme change cannot repair
+   faces that are geometrically bad — every cheaper knob inherits them;
+   (d) **next actual step: the two flat cells**, because they are now the only
+   defect in the mesh with a computed repair. They are wafers, not needles:
+   202471 is 1.121e6× below the median cell volume with ordinary 0.86–2.66 mm
+   edges, and 195590 is 7.078e5× below with 1.89–3.27 mm edges; 3V/A of each
+   one's largest face is 0.000 µm, so the four points are coplanar to measurable
+   precision. Both have largest-face normal (0.577, 0.577, 0.577) — the cube
+   diagonal, i.e. the marching-cubes gradient direction for a voxel corner, which
+   is independent evidence that these are voxel-surface artifacts. Exactly 2 cells
+   fall below median/1e3 and 0 cells have an edge under 10 µm (the weld held).
+   The repair is a 2.3 µm single-node move, analysed with four target aspects
+   (1e-3 … 1e-2) all keeping every neighbour positive. Re-run the identical
+   `base` config afterwards so the comparison is one-variable;
+   (e) the mesh rebuild, if (d) does not rescue it — and note the 0.004 m
    marching-cubes isosurface cannot produce a wall-normal prism layer, so that
-   means adding a boundary layer or cutting coarser and changing scheme;
-   (e) the two collapsed cells are a separate, much smaller job (tet 202471,
-   V 7.897e-15 m³, repairable by a 2.3 µm single-node move along −normal —
-   analysed, **not applied**). The six 3.2 µm slivers at the other location are
-   **done**: `aero3/msh-weld.py` + `aero3/verify-welded-report.py` (17/17) +
-   `aero3/REPORT_WELDED_MESH.md`.
+   means adding a boundary layer or cutting coarser and changing scheme.
+   The six 3.2 µm slivers at the other location are **done**:
+   `aero3/msh-weld.py` + `aero3/verify-welded-report.py` (17/17) +
+   `aero3/REPORT_WELDED_MESH.md`. They were a real defect and a real repair
+   (max |U| fell 26,000× from 2.98e7 to 1.13e3 m/s) but they were **not** the
+   reason there is no freestream: the repaired mesh still loses 74.3 % of cells
+   below 1 m/s.
    y⁺ and wall treatment become questions only once a solution exists.
    `aero3/repair-analysis.py` holds the repair analysis; note it took a
    sign-blunder to get there (see below).
+
+**A trap worth carrying forward:** `checkMesh`'s cell numbers are 0-based
+positions in the element list, and the mesh file's `$Elements` tags are NOT those
+numbers — tags run 200729…507897 and are not sequential. Indexing by `tag - 1`
+silently returns a healthy cell (it gave V 1.405e-09 and a 1.886 mm shortest edge
+for "202471", against the true 7.8965e-15 and 0.858 mm). Match by value instead.
 
 Three retractions are recorded rather than quietly fixed, because all three were
 confident and all three were wrong. The first: `potentialFoam` was thought to be
@@ -380,6 +406,7 @@ Not needed: more mesh formats, more slicers, a CAD GUI. The bottleneck is physic
 | sliver singularity: six 3.2 µm needles, localised | `aero3/REPORT_SLIVER_SINGULARITY.md` |
 | sliver repair + why it did not fix the start | `aero3/REPORT_WELDED_MESH.md` |
 | **empty box: the case config is sound, the mesh is not** | `aero3/REPORT_EMPTY_BOX.md` |
+| **non-orthogonality A/B: 3 arms, none rescued, `limited 0.5` worse** | `aero3/REPORT_ORTHO_AB.md` |
 | gate for a solver run: converged or not | `aero3/solver-gate.py` |
 | gate for a starting field: freestream or not | `aero3/u-field-audit.py` |
 | gate for the welded mesh: 17 claims, 2 meshes | `aero3/verify-welded-report.py` |
