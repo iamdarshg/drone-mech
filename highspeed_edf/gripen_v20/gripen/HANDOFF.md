@@ -70,18 +70,27 @@ the state as of 2026-12-04, recorded in `aero3/REPORT_FIRST_SOLVER_RUN.md`:
   `Entry 'Phi' not found in dictionary "system/fvSolution/solvers"` before doing
   any work. With the entry it converges to continuity 5.7036892e-07 and writes a
   genuinely non-uniform `0/U`. That closed the initialisation question.
-- **From the solenoidal start it still diverges**, and the run that settled the
-  cause is a laminar A/B: with `simulationType laminar`, same mesh and same
-  boundary conditions, the continuity error at t = 2 is **4336.5451** against the
-  RANS **4336.4323** — 0.0026 % apart — and by t = 80 laminar has also collapsed
-  at 3.32e39. **Turbulence off changes nothing about the failure.** So the
-  kOmegaSST closure, the wall functions and y⁺ are ruled out as its cause; they
-  remain accuracy questions, not the reason there is no solution.
-- What survives: the mesh (109,455 cells = 35.6 % with determinant < 0.001,
-  26,574 faces with interpolation weight < 0.05, average non-orthogonality
-  40.547°, 283 skew faces) and possibly the farfield boundary set. The cheap test
-  that separates them is an **empty box**, not yet run because the memory gate was
-  in its critical tier.
+- **From the solenoidal start it still diverges — but that start was not
+  solenoidal in the sense that matters, and a claim I made here an hour ago is
+  withdrawn.** I ran a laminar A/B (same mesh, same BCs, turbulence off) and it
+  diverged with a continuity error at t = 2 of **4336.5451** against RANS
+  **4336.4323**, 0.0026 % apart, which I read as "turbulence is ruled out". It is
+  not: the two arms shared the *same starting field*, so the agreement measures
+  the field, not the physics. The tell was in the first force report — both arms
+  began at **7.68e8 N** to eight significant figures, which two independent
+  divergences do not do.
+- Measuring that field (`aero3/u-field-audit.py`) shows `potentialFoam` did not
+  produce a freestream: 307,169 cells, median |U| **1.55 m/s**, **23.5 % below
+  1 m/s**, only **25 cells** within 10 % of 83.9 m/s, and a **2.98e7 m/s** cell.
+  Its `Continuity error = 5.7036892e-07` was true and irrelevant — a solenoidal
+  field is not necessarily the field you asked for.
+- **So the cause is NOT established.** Three candidates survive and none is
+  eliminated: the starting field, the mesh (35.6 % determinant cells, 26,574
+  one-sided interpolation faces), and the boundary set (`inletOutlet` on all six
+  faces of a box whose outflow face is not known a priori). What *is* established
+  is narrower: this case amplifies arbitrary bad initial data into total blow-up
+  within 2–5 steps, which is a statement about conditioning, not about which
+  model is wrong.
 
 Two hypotheses were eliminated by measurement rather than argument: the
 freestream is aligned with the fuselage (aircraft spans 1600.00 mm in x = length,
@@ -90,8 +99,10 @@ wound (195,490 triangles, 293,235 unique edges, 0 seen once, 0 non-manifold,
 signed volume +0.029936 m³ vs +0.028579 expected).
 
 Still true: **no CL/CD from a solver exists for this airframe**, so none is
-quoted. It is now a mesh that has been *run* both ways and does not converge —
-better information than "never run", and no closer to a polar.
+quoted. It is now a mesh that has been *run* four times and does not converge —
+better information than "never run", and no closer to a polar. The lesson worth
+carrying is the one that cost the most: two runs agreeing is evidence about what
+they share, not about what differs.
 
 **480 km/h is not reachable with the installed class of EDF.** At 480 km/h (133.333 m/s) the drag is
 **79.10 N** at CD0 0.0206 and CL 0.0072 — and it is *mass-independent* because the induced term is
@@ -215,28 +226,46 @@ direct drive.
    46.2 Wh figure, so any pack mass quoted before a measured power figure is not trustworthy.
 7. Hinge pin/collar hardware, cove geometry, root stress, and flutter **including free play**
    (1.432/2.865/4.297° of slop at 0.05/0.10/0.15 mm pin clearance) are unmodelled.
-8. **The solver diverges in both RANS and laminar — the cause is the mesh or the
-   farfield boundary set, not the turbulence model.** Next steps in order:
-   (a) run the **empty-box** test (same mesh family, same BCs, aircraft surface
-   removed): if the empty box diverges it is the boundary set, if it converges it
-   is the surface mesh; (b) 35.6 % of cells have determinant < 0.001 and 26,574
-   faces have interpolation weight < 0.05 because a 0.004 m marching-cubes
-   isosurface cannot produce a wall-normal prism layer — either add a boundary
-   layer or cut coarser and change scheme; (c) the two collapsed cells are a
-   separate and much smaller job (tet 202471, V 7.897e-15 m³, repairable by a
-   2.3 µm single-node move along −normal — analysed, **not applied**).
-   y⁺ and wall treatment become the question only once a solution exists.
-   `aero3/repair-analysis.py` holds the working repair analysis; note it took a
+8. **The solver diverges and the cause is NOT established.** Three candidates
+   survive and none has been eliminated: the starting field (`potentialFoam`
+   produced a field with median |U| 1.55 m/s and a 2.98e7 m/s cell, not a
+   freestream), the mesh (35.6 % of cells with determinant < 0.001, 26,574 faces
+   with interpolation weight < 0.05, average non-orthogonality 40.547°), and the
+   boundary set (`inletOutlet` on all six faces of a box whose outflow face is
+   not known a priori). Order of attack, decided in advance:
+   (a) **fix the start** — a run with a 2.98e7 m/s cell in its initial field is
+   not a test of anything; either make `potentialFoam` return something near
+   83.9 m/s or start from `uniform (83.9 0 0)`, which is what runs 1 and 2 did
+   and whose first force reports (565 N and 4736 N) are at least the right order;
+   (b) **empty-box test** — same BCs, aircraft surface removed. Diverges ⇒ the BC
+   set or solver config is wrong; converges ⇒ the surface mesh is;
+   (c) only then the mesh rebuild, and note the 0.004 m marching-cubes isosurface
+   cannot produce a wall-normal prism layer, so either add a boundary layer or cut
+   coarser and change scheme;
+   (d) the two collapsed cells are a separate, much smaller job (tet 202471,
+   V 7.897e-15 m³, repairable by a 2.3 µm single-node move along −normal —
+   analysed, **not applied**).
+   y⁺ and wall treatment become questions only once a solution exists.
+   `aero3/repair-analysis.py` holds the repair analysis; note it took a
    sign-blunder to get there (see below).
+
+Two retractions are recorded rather than quietly fixed, because both were
+confident and both were wrong. The first: `potentialFoam` was thought to be
+failing for an unknown reason — it was a missing `Phi` solver entry in
+`system/fvSolution`, which I had rewritten myself. The second and worse: I
+concluded from a laminar A/B that turbulence was "ruled out as the cause", when
+both arms of the A/B shared a broken starting field; the agreement between them
+measured the field, not the physics.
 
 One correction worth carrying: `repair-analysis.py` first reported that **no** node
 move could repair the collapsed cell, because it took `abs()` of the apex's signed
 distance to the opposite face and so pushed the apex *through* the face it was
 meant to retreat from, inverting the cell it was repairing. With the sign kept, a
 2.30 µm move gives aspect 1e-3 at +2.050e-12 m³ minimum neighbour volume. This is
-the second time in this programme a dropped sign produced a confident wrong answer
-(the first was the rotor winding-sign error). Signed quantities stay signed until
-the final magnitude.
+the third dropped-sign-or-unchecked-assumption error in this programme (the first
+was the rotor winding-sign error, the second the A/B above). Signed quantities
+stay signed until the final magnitude, and a shared input is never evidence about
+a differing one.
 
 One number needs reconciling before CD0 is quotable: **wetted area has three
 values** — 1.4496 m² measured off the mesh's own triangles, 1.5868 m² in the CD0
