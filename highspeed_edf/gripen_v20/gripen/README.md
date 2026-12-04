@@ -18,7 +18,7 @@ Provenance legend: **[measured]** from this project's own geometry or a real ben
 | external geometry | watertight solid, 7 bodies | `gripen_solid_v20_cut.stl` 47,728 tris, 0 boundary/non-manifold, 19.666851 m³, 14092.3 × 3449.3 × 7504.0 mm |
 | printed-scale export | done | `gripen_print_v20_0850.stl` 1596.19 × 390.69 × 849.95 mm at scale 0.1132666 |
 | aero volume mesh | **done** | 307,169 tets / 106,757 points, 6.4 × 5.2 × 5.7 m far field — see `REPORT_AERO_MESH.md` |
-| rotor geometry | **done** | 9 blades × 17.1 mm chord, Ø92.2 mm, hub/tip 0.40, 42,110 rpm design point — see `edf3/` |
+| rotor geometry | **done, gated** | 9 blades × 17.1 mm chord, Ø92.0 mm measured (was stated as 92.2), hub/tip 0.40, 5.1 mm bore for a 5 mm shaft, 42,110 rpm design point; `edf3/rotor_check.py` 14/14 — see `edf3/` |
 | control surfaces | done, horns included | ailerons +20.07 %, flaps +20.04 % area, 4 horns 2.4 × 12.2 × 8.0 mm |
 | servos | **chosen and placed** | 4 × Hitec D145SW at 7.4 V, stations measured from wing thickness — see `controls/SERVO_SELECTION.md` and `controls/SERVO_INTEGRATION.md` |
 | servo bays / pushrods | **absent from the CAD**, but a printable tray exists | solid sections, 0 interior voids; tray + lid built and watertight, 9.69 g each |
@@ -47,8 +47,11 @@ Provenance legend: **[measured]** from this project's own geometry or a real ben
 
 - The 480 km/h requirement is a **propulsion-class** problem. Nothing in the 90 mm EDF market
   reaches it; the largest real unit tested in this study makes 302 km/h at this drag level.
-- **CD0 is a build-up, not a solved value.** The machine has no CFD solver (the WSL distro lacks
-  OpenFOAM), so the volume mesh exists to be run elsewhere, not to be run here.
+- **CD0 is a build-up, not a solved value.** The volume mesh exists and has been run through
+  no solver yet, so it is a mesh, not a result. An earlier version of this line said the
+  machine has no CFD solver and that WSL lacks OpenFOAM; that was **wrong** and is withdrawn —
+  OpenFOAM v2406 is installed in the `Ubuntu2404` WSL distro (`simpleFoam`, `snappyHexMesh`,
+  `checkMesh`, `foamToVTK`). Running it is open work, not missing capability.
 - **Every EDF figure is static thrust.** Installed thrust behind a 40.6 × 95.9 mm oval intake at
   133 m/s is unmeasured by anyone; no vendor publishes it.
 - **The servos have nowhere to go.** The solid is closed with no bay, no pushrod run and no horn
@@ -71,9 +74,13 @@ controls/wing_thickness_scan.json  ray-cast thickness vs chord station (the plac
 controls/power_budget_corrected.json   every number with its provenance
 controls/budget_measured.py      the script that produces it (edit constants, rerun)
 controls/surfaces.json           measured hinge lines, plate walls, horn geometry
-edf3/REPORT_ROTOR_GEOMETRY.md    blade/stator/hub construction and stress
-edf3/rotor_design.json           the design point
-edf3/rotor_blade.stl, rotor_assembly.stl   the built parts
+edf3/REPORT_ROTOR_GEOMETRY.md    blade/stator/hub construction, four corrected figures, and stress
+edf3/rotor_design.json           the design point (including shaft 5.0 / bore 5.1 mm)
+edf3/rotor_geom.py               the generator (writes beside itself; reproduces the part bit-for-bit)
+edf3/rotor_check.py              the 14-invariant gate; grades rotor_assembly.stl, exits non-zero on failure
+edf3/rotor_stress_final.py       root section + unsymmetric bending, with the equilibrium check
+edf3/rotor_blade.stl, rotor_blade_trimmed.stl, hub.stl, stator_ring.stl   the parts
+edf3/rotor_assembly.stl          the printable rotor, 9 blades + hub, Ø92.0, 32.3546 cm³
 edf3/motor_research.md           the vendor/motor evidence behind every EDF figure
 ```
 ## Servo integration (added after the first push)

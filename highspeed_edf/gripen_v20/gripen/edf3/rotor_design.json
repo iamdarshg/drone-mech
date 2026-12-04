@@ -13,7 +13,10 @@
   "span_stations": 13,
   "chord_stations": 26,
   "t_root_mm": 2.6,
-  "t_tip_mm": 0.85
+  "t_tip_mm": 0.85,
+  "shaft_d_mm": 5.0,
+  "bore_clearance_mm_per_side": 0.05,
+  "bore_d_mm": 5.1
  },
  "parts": {
   "rotor_blade": {
@@ -38,8 +41,8 @@
    "verts": 256,
    "watertight": true,
    "winding_consistent": true,
-   "volume_cm3": 25.5709,
-   "area_cm2": 57.881,
+   "volume_cm3": 27.0794,
+   "area_cm2": 55.041,
    "extents_mm": [
     36.8,
     36.8,
@@ -66,33 +69,38 @@
   },
   "rotor_assembly": {
    "part": "rotor_assembly",
-   "triangles": 12212,
-   "verts": 6124,
+   "triangles": 14066,
+   "verts": 7051,
    "watertight": true,
    "winding_consistent": true,
-   "volume_cm3": 30.8588,
-   "area_cm2": 152.638,
+   "volume_cm3": 32.3546,
+   "area_cm2": 149.208,
    "extents_mm": [
-    36.8,
-    36.8,
-    59.0
+    91.26,
+    92.0,
+    26.0
    ],
    "stl": "rotor_assembly.stl",
-   "stl_bytes": 610684
+   "stl_bytes": 703384,
+   "trimmed_to_tip_r_mm": 46.0
   }
  },
  "stress": {
-  "blade_mass_g_PLA": 0.728,
-  "r_cg_mm": 29.99,
-  "centrifugal_N": 424.9,
-  "root_area_mm2": 40.489,
-  "sigma_centrifugal_MPa": 10.49,
+  "blade_mass_g_PLA": 0.727,
+  "r_cg_mm": 29.96,
+  "centrifugal_N": 423.5,
+  "root_area_mm2": 27.622,
+  "root_chord_mm": 15.711,
+  "root_thickness_mm": 2.585,
+  "root_fill_ratio": 0.6802,
   "aero_load_per_blade_N": 7.43,
-  "sigma_bending_MPa": 5.84,
-  "combined_MPa": 16.34,
-  "SF_PLA_flat_68": 4.16,
-  "SF_PLA_upright_41": 2.51,
-  "SF_PACF_upright_20": 1.22
+  "sigma_centrifugal_MPa": 15.33,
+  "sigma_bending_MPa": 11.33,
+  "combined_MPa": 26.66,
+  "SF_PLA_flat_68": 2.55,
+  "SF_PLA_upright_41": 1.54,
+  "SF_PACF_upright_20": 0.75,
+  "model": "material area + measured mass centre + unsymmetric bending"
  },
  "verdict": {
   "print_flat_PLA": "VIABLE",
