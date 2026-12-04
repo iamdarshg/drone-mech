@@ -98,26 +98,41 @@ the state as of 2026-12-04, recorded in `aero3/REPORT_FIRST_SOLVER_RUN.md`:
   still carries **no freestream** (37 of 307,169 cells within 10 % of 83.9 m/s,
   median actually *fell* to 0.77 m/s, 74.3 % of the domain below 1 m/s). Details
   in `aero3/REPORT_WELDED_MESH.md`.
-- **The BC set is eliminated as an input, by reading the solver.** Three farfield
-  arms (`inletOutlet`, `freestream`, `freestream`+`fixedValue` p) produced
-  byte-identical `0/U` and identical continuity to eight significant figures.
-  `applications/solvers/basic/potentialFoam/potentialFoam.C` explains why: `U` is
-  built at the end as `U = fvc::reconstruct(phi)` and written out — it is an
-  **output** field, so its boundary types cannot steer the solve. The input is
-  `phi`, and `createPhi.H` says it is *"Generated from p (if present) or U if not
-  present"*.
-- **Therefore the next experiment is file management, not physics.** The case
-  inherited a `0/phi` written by the earlier poisoned run, so every later run —
-  welded mesh or not, any BC — starts from that same bad flux. Deleting `0/phi`
-  (and any `0/Phi`) forces a fresh potential from a clean `U`. Until that is done,
-  no statement about this mesh's fitness for external aero can be made either
-  way, **including any statement that the mesh is at fault.**
-- **So the cause is NOT established.** Two candidates survive: the inherited
-  starting flux (now the leading one, and untested) and the mesh quality (35.6 %
-  determinant cells, 26,574 one-sided interpolation faces). What *is* established
-  is narrower: this case amplifies arbitrary bad initial data into total blow-up
-  within 2–5 steps, which is a statement about conditioning, not about which
-  model is wrong.
+- **The BC set is eliminated, and so is my "poisoned `0/phi`" theory.** The three
+  farfield arms (`inletOutlet`, `freestream`, `freestream`+`fixedValue` p)
+  produced byte-identical `0/U` because `potentialFoam` writes
+  `U = fvc::reconstruct(phi)` — `U` is an **output**, so its boundary types
+  cannot steer the solve. I then predicted that deleting the inherited `0/phi`
+  would fix the start. **That was wrong, and two experiments killed it:**
+  (i) deleting `0/phi` and forcing `0/U` back to `uniform (83.9 0 0)` gave
+  byte-identical `Phi` residual histories to the unforced arm, and
+  (ii) `-initialiseUBCs` made the field *worse* (85.9 % of cells below 1 m/s).
+  The reason is in `potentialFoam`'s own `createFields.H`: it reads `U` with
+  `MUST_READ` and then immediately does `U = dimensionedVector(U.dimensions(),
+  Zero)`, and it builds `phi` with `IOobject::NO_READ`. So neither `0/U`'s
+  internal field nor `0/phi` is ever used. There was nothing to delete.
+- **The case configuration is sound — proven by an empty box.** A plain
+  `blockMesh` box of the same bounding box, the same patch structure
+  (one `farfield` patch over all six faces), the same `fvSchemes`/`fvSolution`
+  copied verbatim, and run 1's exact relaxation, converges and stays uniform:
+  `simpleFoam` 200/200 iterations rc 0, continuity `sum local` 4.82e-14,
+  `checkMesh` **`Mesh OK.`** with non-orthogonality 0, and `200/U` measures
+  **46,080 of 46,080 cells at exactly 83.90 m/s** (`u-field-audit.py` exit 0 —
+  the first exit 0 that gate has produced). The aircraft case on the identical
+  config reaches t = 22 and dies at 5.56e20 N, with 37 of 307,169 cells (0.012 %)
+  ever within 10 % of the freestream. Details in `aero3/REPORT_EMPTY_BOX.md`.
+- **So the cause is IN THE MESH**, and the empty-box result is what establishes
+  it rather than the argument I had before. Ranked by evidence: (1)
+  non-orthogonality 40.547° average with 26,574 faces at interpolation weight
+  < 0.05 — the empty box had zero of either and converged in one pass, and the
+  aircraft case's odd-even residual alternation (0.332 → 0.029 → 0.263 → 0.0096
+  → 0.316) is the classic signature of a coupling that does not close; (2)
+  109,455 cells (35.6 %) with determinant < 0.001, the thin voxel wall slabs,
+  with no prism layer to resolve the gradient; (3) the two flat cells. What the
+  empty box does **not** do is rank those three, because it differs from the
+  aircraft case in three ways at once (no surface, 46,080 vs 307,169 cells,
+  zero vs 40.5° non-orthogonality) — so "the mesh is bad" is now supported while
+  "*this* property of the mesh is bad" is still open.
 
 Two hypotheses were eliminated by measurement rather than argument: the
 freestream is aligned with the fuselage (aircraft spans 1600.00 mm in x = length,
@@ -253,25 +268,35 @@ direct drive.
    46.2 Wh figure, so any pack mass quoted before a measured power figure is not trustworthy.
 7. Hinge pin/collar hardware, cove geometry, root stress, and flutter **including free play**
    (1.432/2.865/4.297° of slop at 0.05/0.10/0.15 mm pin clearance) are unmodelled.
-8. **The solver diverges and the cause is NOT established.** Two candidates
-   survive: the inherited starting flux (leading, untested) and mesh quality
-   (35.6 % of cells with determinant < 0.001, 26,574 faces with interpolation
-   weight < 0.05, average non-orthogonality 40.547°). The boundary set is *out* —
-   three farfield arms gave byte-identical `0/U`, because `potentialFoam` writes
-   `U = fvc::reconstruct(phi)`; `U` is an output, so its BCs cannot steer the
-   solve. The BC arms also proved the start is read from `0/phi`, which the case
-   inherited from the poisoned run. Order of attack, decided in advance:
-   (a) **delete `0/phi` and any `0/Phi`, rerun `potentialFoam`, re-measure with
-   `aero3/u-field-audit.py`** — one cheap run, and it separates "the field is
-   doomed" from "I kept feeding the solver its own poison". This must come first:
-   every run so far, including the welded-mesh one, started from that file, so
-   none of them tested the mesh;
-   (b) **empty-box test** — same BCs, aircraft surface removed. Diverges ⇒ the BC
-   set or solver config is wrong; converges ⇒ the surface mesh is;
-   (c) only then the mesh rebuild, and note the 0.004 m marching-cubes isosurface
-   cannot produce a wall-normal prism layer, so either add a boundary layer or cut
-   coarser and change scheme;
-   (d) the two collapsed cells are a separate, much smaller job (tet 202471,
+8. **The solver diverges, and the cause is now located in the MESH** — the empty
+   box (same BCs, same schemes, same relaxation, no aircraft) converged to a
+   perfectly uniform 83.90 m/s in all 46,080 cells while the aircraft case died
+   at t = 22. Everything outside the mesh is eliminated: BC set, `fvSchemes`,
+   `fvSolution`, relaxation, transport and turbulence properties. Ranked
+   inside the mesh, most evidence first: (1) non-orthogonality (40.547° average,
+   26,574 faces at interpolation weight < 0.05) — the empty box had 0 and
+   converged in one pass, and the aircraft case shows the odd-even residual
+   signature of a coupling that does not close; (2) 35.6 % of cells with
+   determinant < 0.001, the thin voxel wall slabs with no prism layer; (3) the
+   two flat cells. The empty box does not rank these three, because it differs
+   in three ways at once — it establishes "the mesh" and not "which property".
+   Order of attack, decided in advance:
+   (a) ~~delete `0/phi`~~ — **DONE and it was a dead theory.** `potentialFoam`'s
+   `createFields.H` reads `U` then immediately sets `U = Zero`, and builds `phi`
+   with `NO_READ`; the internal fields are never used. Deleting `0/phi` and
+   forcing `0/U` uniform gave byte-identical `Phi` residuals, and
+   `-initialiseUBCs` made the field worse (85.9 % below 1 m/s). Recorded in
+   `aero3/REPORT_EMPTY_BOX.md` §1;
+   (b) ~~empty-box test~~ — **DONE, see `aero3/REPORT_EMPTY_BOX.md`.** It
+   eliminated the BC set and the solver config, which was its job;
+   (c) **next actual step: an A/B on the aircraft mesh with
+   `nNonOrthogonalCorrectors` raised** (e.g. 3 → 10) and/or a corrected scheme,
+   to see whether the divergence tracks non-orthogonality or persists without
+   it. That is the cheapest test that can rank candidate (1) above;
+   (d) the mesh rebuild, if (c) does not rescue it — and note the 0.004 m
+   marching-cubes isosurface cannot produce a wall-normal prism layer, so that
+   means adding a boundary layer or cutting coarser and changing scheme;
+   (e) the two collapsed cells are a separate, much smaller job (tet 202471,
    V 7.897e-15 m³, repairable by a 2.3 µm single-node move along −normal —
    analysed, **not applied**). The six 3.2 µm slivers at the other location are
    **done**: `aero3/msh-weld.py` + `aero3/verify-welded-report.py` (17/17) +
@@ -280,23 +305,30 @@ direct drive.
    `aero3/repair-analysis.py` holds the repair analysis; note it took a
    sign-blunder to get there (see below).
 
-Two retractions are recorded rather than quietly fixed, because both were
-confident and both were wrong. The first: `potentialFoam` was thought to be
+Three retractions are recorded rather than quietly fixed, because all three were
+confident and all three were wrong. The first: `potentialFoam` was thought to be
 failing for an unknown reason — it was a missing `Phi` solver entry in
 `system/fvSolution`, which I had rewritten myself. The second and worse: I
 concluded from a laminar A/B that turbulence was "ruled out as the cause", when
 both arms of the A/B shared a broken starting field; the agreement between them
-measured the field, not the physics.
+measured the field, not the physics. The third: I then attributed the bad start
+to an inherited `0/phi` and wrote it into this file as the next step — reading
+`potentialFoam`'s `createFields.H` showed it zeroes `U`'s internal field and
+builds `phi` with `NO_READ`, so neither file is ever read. Three wrong theories
+in a row on one symptom is the argument for the fourth thing I did instead:
+run the empty box, and let a control settle it.
 
 One correction worth carrying: `repair-analysis.py` first reported that **no** node
 move could repair the collapsed cell, because it took `abs()` of the apex's signed
 distance to the opposite face and so pushed the apex *through* the face it was
 meant to retreat from, inverting the cell it was repairing. With the sign kept, a
-2.30 µm move gives aspect 1e-3 at +2.050e-12 m³ minimum neighbour volume. This is
-the third dropped-sign-or-unchecked-assumption error in this programme (the first
-was the rotor winding-sign error, the second the A/B above). Signed quantities
-stay signed until the final magnitude, and a shared input is never evidence about
-a differing one.
+2.30 µm move gives aspect 1e-3 at +2.050e-12 m³ minimum neighbour volume. That is
+the third *dropped-sign-or-unchecked-assumption* error in this programme (the
+rotor winding sign, the A/B reading, and this one) — a separate list from the
+three *wrong theories about the solver* retracted above. Signed quantities stay
+signed until the final magnitude; a shared input is never evidence about a
+differing one; and a theory about what a file contains is worth nothing until
+the source that reads it has been opened.
 
 One number needs reconciling before CD0 is quotable: **wetted area has three
 values** — 1.4496 m² measured off the mesh's own triangles, 1.5868 m² in the CD0
@@ -347,6 +379,7 @@ Not needed: more mesh formats, more slicers, a CAD GUI. The bottleneck is physic
 | first solver run (diverges) + patch/flags traps | `aero3/REPORT_FIRST_SOLVER_RUN.md` |
 | sliver singularity: six 3.2 µm needles, localised | `aero3/REPORT_SLIVER_SINGULARITY.md` |
 | sliver repair + why it did not fix the start | `aero3/REPORT_WELDED_MESH.md` |
+| **empty box: the case config is sound, the mesh is not** | `aero3/REPORT_EMPTY_BOX.md` |
 | gate for a solver run: converged or not | `aero3/solver-gate.py` |
 | gate for a starting field: freestream or not | `aero3/u-field-audit.py` |
 | gate for the welded mesh: 17 claims, 2 meshes | `aero3/verify-welded-report.py` |
