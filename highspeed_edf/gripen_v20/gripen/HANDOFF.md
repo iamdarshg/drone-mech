@@ -336,10 +336,21 @@ direct drive.
    (q < 1e-3) are wall-localised.
    (f) **next actual step: rebuild the near-wall region with inflation layers to
    a target y⁺**, not another scheme change — three scheme knobs have now been
-   tested and none moved the death. If a near-wall rebuild is out of scope on this
-   machine, the honest fallback is a **laminar run with no wall functions at
-   all**, which removes the entire question; the earlier laminar A/B cannot serve
-   that purpose because both arms started from the same poisoned field.
+   tested and none moved the death. **COSTED, and it is affordable**
+   (`aero3/REPORT_INFLATION_COST.md`): an inflation stack costs one prism per
+   surface triangle per layer, so a y⁺-60 wall-function grade is
+   195,490 × 7 = **1,368,430 prisms** (4.5× the current 307,169 cells, 8.05×
+   the 169,966 wall tets it replaces) with a 226.15 µm first cell and a 2.50 mm
+   stack — a few-GB meshing job, not a several-hundred-GB one. Do not repeat my
+   error here: I first estimated `area/h²` = 9.98e7 and nearly ruled the rebuild
+   out; that formula is the ISOTROPIC count and inflation cells are skinny
+   towers whose tangential size is set by the surface mesh. A wall-resolved
+   y⁺ ≈ 1 stack (5.28e6–8.60e6 prisms, 3.77 µm first cell) is a different
+   mesh-generation problem, not a setting. If a near-wall rebuild is out of
+   scope on this machine, the honest fallback is a **laminar run with no wall
+   functions at all**, which removes the entire question; the earlier laminar
+   A/B cannot serve that purpose because both arms started from the same
+   poisoned field.
    (g) the mesh rebuild, if (f) does not rescue it — and note the 0.004 m
    marching-cubes isosurface cannot produce a wall-normal prism layer, so that
    means adding a boundary layer or cutting coarser and changing scheme.
