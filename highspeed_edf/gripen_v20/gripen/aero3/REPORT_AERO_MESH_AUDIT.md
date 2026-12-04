@@ -114,14 +114,82 @@ a 2.3 µm move slightly reshapes the wetted surface. 2.3 µm is 4 × 10⁻⁵ of
 median cell edge and ~3 × 10⁻⁶ of the chord, i.e. irrelevant to a drag polar,
 but it is not literally zero and should not be described as such.
 
+## Finding 3: checkMesh has now run — the hard checks pass, the quality checks do not
+
+`gmshToFoam` succeeded (307,169 tets, both named patches intact, no
+`defaultFaces`: every boundary face resolved to `aircraft` 195,490 or
+`farfield` 5,238). `checkMesh -allGeometry -allTopology` then printed
+**"Failed 5 mesh checks"**.
+
+What passed, and these are the checks that decide whether a mesh is solvable at
+all:
+
+| check | result |
+|---|---|
+| boundary openness | (5.2e-19, 7.2e-18, −3.4e-18) **OK** |
+| face area magnitudes | min 1.72e-09, max 0.1276 **OK** |
+| cell volumes | min 7.914e-15, max 0.013476, total 187.92394 **OK** |
+| non-orthogonality | max 87.81°, average 40.55° — **check OK** |
+| face pyramids | **OK** |
+| coupled point location | **OK** |
+| face tets | **OK** |
+| face angles / face flatness | **OK** |
+| concave cells | **OK** |
+
+What failed:
+
+| failing check | measured |
+|---|---|
+| high aspect ratio cells | max 4464.20, **2 cells** |
+| max skewness | 6.611, 283 highly skew faces |
+| cells with determinant < 0.001 | **109,455 of 307,169** (35.6 %) |
+| faces with small interpolation weight < 0.05 | 26,574 |
+| faces with small volume ratio < 0.01 | 205 |
+
+Plus a non-failing note: "Edges too small, min/max 3.199e-06 / 0.6311, number
+too small: 2".
+
+### The two independent methods agree on which cell is bad
+
+This is the part worth trusting, because the two methods share no code:
+
+- my static parse says tet index **202471** is collapsed (volume 7.9e-15 m³)
+- `checkMesh` wrote exactly **`highAspectRatioCells = [202471, 195590]`**
+
+Same cell, found twice, by a hand-written Gmsh parser and by OpenFOAM. The
+`shortEdges` set holds points `[100354, 33502]` — the apex node is **not** among
+them, so the collapsed cell is thin in a way that does not shorten an edge
+below threshold; it collapses in the *height* direction, not along an edge.
+
+### The trap: checkMesh exits 0 while failing
+
+`checkMesh` returned **exit code 0** on both runs that printed
+**"Failed 5 mesh checks."** A pipeline that gates on `$LASTEXITCODE` would pass
+this mesh silently. The gate has to grep the log for `Failed [0-9]+ mesh checks`
+(or `Mesh OK`), not trust the return code. Verified twice, deliberately.
+
+### Why the `determinant < 0.001` count is not as alarming as it looks
+
+109,455 cells (35.6 %) trip this. They are overwhelmingly the wall boundary
+layer: voxel-derived surface cells are thin slabs whose Jacobian determinant is
+small by construction while their volume remains positive (`min volume
+7.914e-15`, and `cell volumes OK`). This is a *quality* warning about
+interpolation accuracy near the wall, not a malformed mesh. It does not
+contradict Finding 2 — that one cell is degenerate in the sense `checkMesh`
+calls "Max aspect ratio 4464".
+
+Net: the mesh is a valid, connected, closed external-aero domain that will not
+be rejected outright, but it is not a *good* mesh — average non-orthogonality
+40.5° and 283 skew faces mean accuracy on a drag polar built from it will carry
+real discretisation error, which is a different and larger caveat than "the
+mesh is fine".
 ## What is not verified
 
-- **`checkMesh` has not been run.** The `Ubuntu2404` distro has 2,345 MB total;
-  during this audit a `simpleFoam` from another session held ~1.0 GB and
-  `available` was 991 MB. Converting the mesh into a `polyMesh` would have
-  risked pushing that run into the OOM killer. A static parse answers the
-  geometry questions and nothing about OpenFOAM's own metrics
-  (non-orthogonality, skewness, boundary openness).
+- **`checkMesh` ran on 2026-12-04** (Finding 3) once WSL had 1,932 MB available
+  and no other solver was live. It has been run once, single-process, on the
+  default settings; the 5 quality failures were not then tuned away, and no
+  attempt was made to see whether a snappier `snappyHexMesh` layer would fix
+  them.
 - **No solver has ever been run on this mesh**, so there is still no CL/CD for
   this airframe. Nothing here changes that.
 - The 4.7 % volume excess over the exact solid is explained but not eliminated;
@@ -150,10 +218,18 @@ but it is not literally zero and should not be described as such.
 ## Reproduce
 
 ```
-python aero-mesh-audit.py      # structure, volumes, per-patch census  -> PASS
-python aero-domain-audit.py    # is the airframe actually excluded    -> PASS
-python find-degenerate.py      # locate the collapsed cell            -> exit 1 (still present)
-python repair-analysis.py      # is a node move sufficient            -> PASS (2.3 um)
+python aero-mesh-audit.py       # structure, volumes, per-patch census  -> PASS
+python aero-domain-audit.py     # is the airframe actually excluded    -> PASS
+python find-degenerate.py       # locate the collapsed cell            -> exit 1 (still present)
+python repair-analysis.py       # is a node move sufficient            -> PASS (2.3 um)
+python crosscheck-checkmesh.py  # does checkMesh agree with the audit  -> PASS
+```
+
+The solver side of the same question:
+
+```
+wsl -d Ubuntu2404 -- bash /mnt/c/kictmp/of-convert.sh   # gmshToFoam + checkMesh
+wsl -d Ubuntu2404 -- bash /mnt/c/kictmp/of-sets.sh      # dump the objection sets
 ```
 
 The mesh is **not** committed (65 MB). Each script resolves it as
