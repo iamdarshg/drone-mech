@@ -1,0 +1,54 @@
+{
+  "stl_verified": "D:\\ep-audit-evidence\\push\\drone-mech\\highspeed_edf\\gripen_v20\\gripen\\edf3\\rotor_blade.stl",
+  "assembly_stl": "D:\\ep-audit-evidence\\push\\drone-mech\\highspeed_edf\\gripen_v20\\gripen\\edf3\\rotor_assembly.stl",
+  "section_z_mm": 18.7,
+  "area_mm2": 27.6216,
+  "area_report_bbox_mm2": 40.489,
+  "area_ratio_report_over_real": 1.466,
+  "fill_ratio": 0.6801,
+  "chord_mm": 15.711,
+  "thickness_mm": 2.585,
+  "I_x_mm4": -286.0474,
+  "I_y_mm4": -95.827,
+  "I_xy_mm4": -153.0645,
+  "blade_mass_g": 0.7286,
+  "r_cg_mm": 30.001,
+  "centrifugal_N": 425.04,
+  "sigma_c_MPa": 15.388,
+  "sigma_c_report_MPa": 10.49,
+  "bend_moment_Nmm": 102.4972,
+  "sigma_b_MPa": 11.326,
+  "sigma_b_report_MPa": 5.84,
+  "sigma_b_understated_by": 1.939,
+  "combined_MPa": 26.714,
+  "combined_report_MPa": 16.34,
+  "combined_understated_by": 1.635,
+  "equilibrium": {
+    "grid": 1400,
+    "sampled_area_mm2": 27.6209,
+    "residual_N_N": -0.00917,
+    "residual_Mx_Nmm": 0.006869,
+    "residual_My_Nmm": -204.984045,
+    "integrated_My_Nmm": -102.486885,
+    "applied_My_Nmm": 102.497159,
+    "rel_N": 2.9e-05,
+    "rel_Mx": 6.7e-05,
+    "rel_My_magnitude": 0.0001,
+    "sign_convention": "polygon winding gives the opposite moment sign; stress magnitude is unaffected"
+  },
+  "SF_PLA_flat_68": {
+    "measured": 2.55,
+    "report": 4.16,
+    "verdict": "PASS"
+  },
+  "SF_PLA_upright_41": {
+    "measured": 1.53,
+    "report": 2.51,
+    "verdict": "PASS"
+  },
+  "SF_PACF_upright_20": {
+    "measured": 0.75,
+    "report": 1.22,
+    "verdict": "FAIL"
+  }
+}

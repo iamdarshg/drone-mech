@@ -1,0 +1,67 @@
+{
+  "provenance": "analytical sensitivity band from measured geometry; no FEA",
+  "geometry": {
+    "span_m": 1.407,
+    "chord_m": 0.564,
+    "skin_mm": 0.877,
+    "box_h_mm": 197.4,
+    "box_d_mm": 33.8,
+    "J_m4": 3.38471e-07,
+    "GJ_Nm2": 440.0,
+    "surface_mass_kg": 0.4056,
+    "I_theta_kgm2": 0.01079
+  },
+  "band": [
+    {
+      "cantilever_m": 0.704,
+      "k_Nm_per_rad": 625.5,
+      "f_theta_Hz": 38.32,
+      "twist_at_design_deg": 0.07,
+      "V_div_mps": 38.5,
+      "V_div_kmh": 139.0,
+      "margin_vs_design": 0.39
+    },
+    {
+      "cantilever_m": 0.6,
+      "k_Nm_per_rad": 733.4,
+      "f_theta_Hz": 41.49,
+      "twist_at_design_deg": 0.06,
+      "V_div_mps": 41.7,
+      "V_div_kmh": 150.0,
+      "margin_vs_design": 0.42
+    },
+    {
+      "cantilever_m": 0.8,
+      "k_Nm_per_rad": 550.0,
+      "f_theta_Hz": 35.93,
+      "twist_at_design_deg": 0.08,
+      "V_div_mps": 36.1,
+      "V_div_kmh": 130.0,
+      "margin_vs_design": 0.36
+    },
+    {
+      "cantilever_m": 1.407,
+      "k_Nm_per_rad": 312.7,
+      "f_theta_Hz": 27.1,
+      "twist_at_design_deg": 0.14,
+      "V_div_mps": 27.2,
+      "V_div_kmh": 98.0,
+      "margin_vs_design": 0.27
+    }
+  ],
+  "interpretation": "The driven-at-one-station case (cantilever = tip-to-horn, ~0.70 m) is the realistic one; a full-span root-fixed case is shown only as the optimistic end. Below the design speed at BOTH ends of the band means the surface needs stiffness, not analysis.",
+  "verdict": {
+    "v_div_range_kmh": [
+      98.0,
+      150.0
+    ],
+    "design_kmh": 360,
+    "passes": false,
+    "statement": "torsional divergence falls between 98.0 and 150.0 km/h against a 360 km/h design point, so the aileron is twist-limited below design speed at every interpretation of the cantilever length"
+  },
+  "thickness_needed_mm": {
+    "L=0.7": 5.89,
+    "L=1.407": 11.83
+  },
+  "thickness_needed_note": "printed 0.877 mm wall cannot reach 360 km/h; the figure is the wall needed if the box were uniformly thickened, before any rib or torgue-tube relief, and it is above what a single-wall print can hold"
+}

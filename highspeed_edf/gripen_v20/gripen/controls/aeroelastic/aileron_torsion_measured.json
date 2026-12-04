@@ -1,0 +1,57 @@
+{
+  "provenance": "analytical, integrated over the measured 9-station table; no FEA",
+  "hinge_moment_Nm": 0.737,
+  "density_note": "shell 1240 kg/m3 (PLA); dynamic pressure uses 1.2 kg/m3 air",
+  "surfaces": {
+    "aileron_stbd": {
+      "span_m": 1.407,
+      "mean_chord_m": 0.5644,
+      "planform_m2": 0.7941,
+      "mass_kg": 0.8636,
+      "I_theta": 0.0917,
+      "cases": [
+        {
+          "model": "full chord x measured depth",
+          "k_Nm_per_rad": 649.9,
+          "f_theta_Hz": 13.4,
+          "twist_at_design_deg": 0.065,
+          "V_div_kmh": 141.0,
+          "wall_for_360_mm": 5.7
+        },
+        {
+          "model": "0.35c x 0.06c",
+          "k_Nm_per_rad": 295.1,
+          "f_theta_Hz": 9.03,
+          "twist_at_design_deg": 0.143,
+          "V_div_kmh": 95.0,
+          "wall_for_360_mm": 12.56
+        }
+      ]
+    },
+    "aileron_port": {
+      "span_m": 1.407,
+      "mean_chord_m": 0.5644,
+      "planform_m2": 0.7941,
+      "mass_kg": 0.8636,
+      "I_theta": 0.0917,
+      "cases": [
+        {
+          "model": "full chord x measured depth",
+          "k_Nm_per_rad": 649.9,
+          "f_theta_Hz": 13.4,
+          "twist_at_design_deg": 0.065,
+          "V_div_kmh": 141.0,
+          "wall_for_360_mm": 5.7
+        },
+        {
+          "model": "0.35c x 0.06c",
+          "k_Nm_per_rad": 295.1,
+          "f_theta_Hz": 9.03,
+          "twist_at_design_deg": 0.143,
+          "V_div_kmh": 95.0,
+          "wall_for_360_mm": 12.56
+        }
+      ]
+    }
+  }
+}
