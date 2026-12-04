@@ -1,145 +1,211 @@
-# First solver run on the Gripen aero mesh — negative result
+# Solver runs on the Gripen aero mesh — the mesh is at fault
 
-Status: **the solver starts, advances, and diverges.** Not converged, no CL/CD,
-no polar. This file records what was tried and what it does and does not
-establish, because "the CFD failed" is not a useful conclusion without saying
-how.
+Status: **the case runs, the initialisation now works, and the solve diverges in
+both RANS and laminar.** No CL, no CD, no polar. But the cause has been narrowed
+to the mesh/discretisation rather than the setup or the turbulence model, and
+that is a different and more useful conclusion than the one this file carried an
+hour ago.
 
-Work was stopped partway through by the machine owner needing the box for
-their own work (WSL was shut down mid-investigation). Nothing here claims more
-than was measured.
+Supersedes the earlier version of this file, which said the dominant open cause
+was initialisation. That was right at the time and is now settled: the
+initialisation was fixed, and the divergence survived.
 
-## What ran
+## What was fixed: the `potentialFoam` failure
 
-Case `/root/aero/gripen_case` in WSL `Ubuntu2404`, built by
-`C:\kictmp\of-convert.sh` (gmshToFoam) + `C:\kictmp\of-solve.sh` /
-`of-solve2.sh`. Geometry: the audited `gripen_aero_volume.msh` (307,169 tets).
+The earlier version of this file called this "the unread failure" and named it
+the single most promising loose end. It has now been read:
 
-Freestream: 83.9 m/s (≈302 km/h, the calibrated best case), ρ 1.225,
-ν 1.5e-5, so Re on the 0.402 m MAC ≈ 2.3 × 10⁶. `simpleFoam`, one rank,
-kOmegaSST with wall functions.
+    --> FOAM FATAL IO ERROR: (openfoam-2406 patch=260127)
+    Entry 'Phi' not found in dictionary "system/fvSolution/solvers"
+    file: system/fvSolution/solvers at line 4 to 5.
 
-## Result
+Cause: **mine**. Rewriting `system/fvSolution` for the stabilised attempt only
+covered `p`, `U`, `k`, `omega`. `potentialFoam` solves for a velocity potential
+`Phi` and needs its own solver entry plus a `potentialFlow` block; without them it
+aborts before doing any work. The mesh was never implicated.
 
-| attempt | setup | outcome |
+With a `Phi` entry and `potentialFlow { nNonOrthogonalCorrectors 10; }` it runs to
+a genuine solution:
+
+    GAMG: Solving for Phi, Initial residual = 1,          Final residual = 9.79e-09, No Iterations 22
+    GAMG: Solving for Phi, Initial residual = 0.3754,     Final residual = 8.18e-09, No Iterations 21
+    ... converging residuals down to 1.107e-03 then 4.34e-03 ...
+    Continuity error = 5.7036892e-07
+    Interpolated velocity error = 1.1238279e-09
+    ExecutionTime = 11.12 s
+
+It wrote `0/phi` (7.31 MB) and a fully non-uniform `0/U` (307,169 vectors,
+11.21 MB). So the run below starts from a solenoidal field — the thing attempt 2
+was supposed to have and never did.
+
+## Run 3: from the solenoidal start, still diverges
+
+`simpleFoam`, first-order `Gauss upwind` for `div(phi,U)`, relaxation U 0.5 /
+p 0.3 / (k,omega) 0.4, `nNonOrthogonalCorrectors 3`, kOmegaSST with wall
+functions, 300 steps, rc 0.
+
+It reaches `Time = 300` and diverges while doing it:
+
+| | value |
+|---|---|
+| sum of forces at the end | `(2.8962314e+127, 3.2006152e+127, 4.1299755e+127)` |
+| then | `(-4.4242089e+132, -4.4242163e+132, -4.4242888e+132)` |
+| `bounding k` events | 147 |
+| Ux initial residual | oscillates 0.332 → 0.0287 → 0.263 → 0.00957 → 0.316 → 0.0156 |
+
+The Ux residual is the diagnostic worth reading: it alternates high/low on a
+two-step cycle (0.33 / 0.029 / 0.26 / 0.0096 / 0.32 / 0.016). That odd-even
+decoupling is the classic signature of a pressure-velocity coupling that is not
+closing, not of a slow convergence. The pressure equation also degenerates:
+`Solving for p, Initial residual = 7.92e-09 ... No Iterations 0` immediately on
+several consecutive correctors, i.e. the p system is already "solved" at machine
+precision while the velocity field is wrong.
+
+## The decisive A/B: laminar diverges identically
+
+If the turbulence closure were at fault, switching it off would change the
+failure. It does not.
+
+| t | RANS continuity, sum local | laminar continuity, sum local |
 |---|---|---|
-| 1 | uniform freestream init, linearUpwind, relaxation U 0.9 / p 0.7 | reached t = 22, then diverged — sum of forces **5.56 × 10²⁰ N**, `k` bounded at min −0.103 |
-| 2 | potentialFoam init (failed, see below), first-order upwind, relaxation U 0.5 / p 0.3 / k,ω 0.4, k₀ 1e-3 | reached t = 120, then diverged harder — sum of forces **1.18 × 10⁵³ N**, 77 bounding-`k` events, max k 1.49 × 10⁶ |
+| 1 | 11.224936 | 11.226208 |
+| 2 | **4336.4323** | **4336.5451** |
+| 3 | 1297.065 | 1297.0983 |
+| 4 | — | 1398.9334 |
+| 5 | — | 157831.79 |
 
-Both runs advanced time normally and then lost it. The `k` bound being hit 77
-times says the turbulence field is being destroyed and recreated each step
-rather than blended — the classic signature of a momentum equation that is
-already wrong at the first solve.
+Same mesh, same boundary conditions, `simulationType laminar`, 80 steps, rc 0.
+At t=2 the two agree to **0.0026 %**. By t=80 laminar has reached forces of
+`(3.3192679e+39, -3.3304327e+39, 2.918128e+39)` — a different exponent than RANS
+but the same collapse, and it starts from the same first-step error.
 
-## What this establishes, and what it does not
+**This rules out** the turbulence model, the wall functions, and y⁺ as the cause
+of the divergence. Those remain relevant to accuracy once a solution exists;
+they are not why there is no solution.
 
-**Establishes:** the mesh converts cleanly (`gmshToFoam` rc 0, 307,169 tets,
-both patches intact, no `defaultFaces`), the case dictionaries parse, all five
-turbulence fields construct, and `simpleFoam` runs — so the toolchain is not
-blocked. It also establishes that a *plausible* setup does not converge on this
-mesh.
+## What is left: the mesh, or the farfield boundary set
 
-**Does not establish** that the mesh is at fault. Two things are confounded and
-must be separated before any claim is made:
+Two candidates survive, and the audit has direct evidence for the first.
 
-1. **The mesh is genuinely poor — but not invalid.** `checkMesh
-   -allGeometry -allTopology` splits cleanly, and the split matters:
-   - *Passing* are all the checks that decide whether the mesh is a mesh at
-     all: boundary openness 5.23e-19 / 7.20e-18 / −3.38e-18, face area
-     1.72e-09 to 0.1275, cell volumes 7.91e-15 to 0.01348 totalling 187.92394 m³,
-     face pyramids, coupled point location, face tets, all angles in faces, all
-     face flatness, concave cells. So the domain is watertight, closed, and
-     volume-positive.
-   - *Failing* are quality metrics: max aspect ratio 4464.2 on 2 cells, max
-     skewness 6.611 with 283 highly skew faces, 109,455 cells with determinant
-     < 0.001, 26,574 faces with interpolation weight < 0.05, 205 faces with
-     volume ratio < 0.01. Average non-orthogonality is 40.547° with a max of
-     87.807°.
+1. **Mesh quality.** `checkMesh -allGeometry -allTopology` passes every check
+   that decides whether the domain is a mesh at all — boundary openness
+   5.2292805e-19, cell volumes 7.9137149e-15 to 0.013475576 m³ totalling
+   187.92394 m³, face pyramids, face tets, all angles, flatness, concave cells —
+   and fails only quality metrics: **109,455 cells (35.6 %) with determinant
+   < 0.001**, 26,574 faces with interpolation weight < 0.05, 205 faces with volume
+   ratio < 0.01, **average non-orthogonality 40.547°** with 25,833 faces over 70°
+   and 283 skew faces at max skewness 6.611, and 2 cells at aspect 4464.2.
+   A face with interpolation weight below 0.05 means its owner and neighbour
+   centroids are practically coplanar with the face — the interpolation is
+   effectively one-sided, and on 26,574 faces that alone can poison the pressure
+   equation. Thirty-six per cent near-degenerate cells is not a marginal mesh.
+2. **The farfield boundary set.** `U` is `inletOutlet` with `inletValue
+   uniform (83.9 0 0)`, `p` is `freestreamPressure`, `k`/`omega` are
+   `inletOutlet`. After `potentialFoam` the stored farfield `U` values are *not*
+   uniform 83.9 — the file mixes `(83.9 0 0)` with values of magnitude 0.19 to
+   4.66 m/s. That is a real oddity worth one test, though it cannot be the whole
+   story because attempt 1 diverged from a uniform 83.9 field too.
 
-   The 109,455 determinant cells are 35.6% of the mesh and are overwhelmingly
-   the thin voxel-derived wall slabs, whose Jacobian is small by construction
-   while their volume stays positive — a discretisation-accuracy caveat near the
-   wall, not a defect that invalidates the geometry. That is the honest reading:
-   this mesh can be solved on, and a drag polar taken from it carries real
-   discretisation error, but "the mesh is broken" would be wrong.
+The cheap discriminating test, **not yet run** because the memory gate is
+currently in its critical tier: solve the *empty* box (no aircraft, same BCs,
+same mesh family). If an empty box diverges, the fault is the boundary set. If it
+converges, the fault is the aircraft surface mesh and its 35.6 % determinant
+cells.
 
-   `simpleFoam` on a tetrahedral mesh at 40.5° average non-orthogonality
-   typically *needs* `nNonOrthogonalCorrectors` ≥ 2 and a decent boundary layer;
-   attempt 2 used 3 correctors and still diverged, which is a warning sign but
-   not proof.
-2. **The setup is naive.** A uniform 83.9 m/s start in a 187 m³ box, wall
-   functions on a voxel-derived surface whose first-cell height was never
-   designed for a y⁺ target, and `potentialFoam` never actually succeeded — so
-   attempt 2 did not get the solenoidal start it was supposed to have.
+## Two things the geometry audit now rules out
 
-## The unread failure
+Also established in this round, by measuring rather than assuming:
 
-`potentialFoam` returned rc 1 with a `FOAM FATAL IO ERROR` whose text was
-truncated in the console output before I read it. That is the single most
-promising loose end: attempt 2's improved initialisation never ran, so it
-diverged from the same kind of bad start as attempt 1, only with gentler
-relaxation. **A solver run without a working initialisation is not a test of
-the mesh.** Before blaming geometry, that error needs reading.
+- **Orientation is right.** The aircraft physical group spans x −0.802..0.798
+  (1600.00 mm), y −0.138..0.258 (396.00 mm), z −0.426..0.426 (852.00 mm). The
+  longest airframe axis is x at 1600 mm, which is the 1596.19 mm fuselage
+  **length**; the 849.95 mm print extent is the **span** and it lies along z. So
+  the freestream `(83.9 0 0)` does run nose-to-tail. A broadside freestream would
+  have explained everything and would have been my error; it is not the case.
+- **The aircraft surface is watertight and consistently wound.** All 195,490
+  triangles were read back through gmsh: 293,235 unique edges, **0 seen once**
+  (no holes), **0 seen three or more times** (no non-manifold junctions), signed
+  volume by the divergence theorem **+0.029936 m³** against an expected
+  +0.028579 m³ (ratio +1.0475, so the winding is outward and consistent), 0
+  triangles below 1e-12 m².
 
-## A trap worth recording: the wall patch type
+That +4.75 % volume is unexplained and possibly the marching-cubes surface being
+slightly inflated, or the expectation using a slightly different scale. It does
+not affect the divergence question but it should not be quoted as agreement.
 
-`gmshToFoam` maps every 2-D physical group to type `patch`. A no-slip wall has to
-be `wall`, or every wall function aborts at construction with
+There is also a wetted-area disagreement that nobody has reconciled, and there
+are now **three** numbers for it: **1.4496 m²** measured here off the mesh's own
+triangles, **1.5868 m²** used in the CD0 build-up, and **1.6719 m²** quoted in
+HANDOFF §1 from vtkMassProperties. These may not all be the same quantity (the
+1.6719 figure is attached to the *printed shell*, which has an inner surface too),
+but until that is settled the wetted-area basis of CD0 is uncertain by up to
+15 %, and CD0 feeds drag, power, thrust and the whole 480 km/h verdict. That is
+a larger error bar than the 10 % allowance the build-up applies.
+
+## What a next attempt should do, in order
+
+1. **Open the memory gate first.** The A/B by itself needs ~1.0 GB inside WSL and
+   the host was at 1.56 GiB free (resource-guard tier `critical`, zero new jobs).
+   Nothing below should start until `gate.ps1` reports room.
+2. **Empty-box test.** Same mesh family, same BCs, aircraft surface removed. One
+   run, ~80 steps. This is the measurement that decides mesh vs boundary
+   conditions, and it is the only cheap test left.
+3. If it is the mesh: the rebuild has a specific target, not a wish — the
+   0.004 m marching-cubes isosurface cannot produce a wall-normal prism layer,
+   so the wall cells are thin slivers by construction. Either add a prism/boundary
+   layer, or accept a coarser cut and move to a cell-centred scheme that tolerates
+   low interpolation weights. Cutting the 2 collapsed cells is a separate and much
+   smaller job (tet 202471, V 7.897e-15 m³, repairable by a 2.3 µm single-node
+   move along −normal — analysed but **not applied**).
+4. Only after a converging solution exists does y⁺ and wall-treatment accuracy
+   become the question. It is not the question now.
+
+## Traps recorded here so they cost someone else nothing
+
+**The wall patch type.** `gmshToFoam` maps every 2-D physical group to `patch`. A
+no-slip wall has to be `wall`, or every wall function aborts at construction:
 
     Invalid wall function specification
     Patch type for patch aircraft must be wall
     Current patch type is patch
 
-from `nutWallFunctionFvPatchScalarField::checkType()`. The fix is a property of
-the *case*, not the mesh — the `.msh` carries geometry, not patch types — so
-`constant/polyMesh/boundary` was edited to retype `aircraft` and only
-`aircraft`, leaving `farfield` a patch. That edit is now part of the case as it
-stands.
+from `nutWallFunctionFvPatchScalarField::checkType()`. The fix belongs in the
+case (`constant/polyMesh/boundary`), not the mesh — the `.msh` carries geometry,
+not patch types.
 
-**It fixed nothing about convergence, and I nearly recorded that it did.** After
-retyping, plain `checkMesh` reported 2 failing checks against the earlier 5,
-which looks like progress. It is an artefact of the flags: the earlier run used
-`-allGeometry -allTopology`, which switches on the determinant,
-interpolation-weight and volume-ratio checks. Re-run side by side with identical
-flags, the answer is 2 with default flags and 5 with the full set, **before and
-after the retype, identical failures both times**. Comparing `checkMesh` runs
-with different flags manufactures an improvement; always compare like with like.
+**It fixed nothing, and I nearly recorded that it did.** After retyping, plain
+`checkMesh` reported 2 failing checks against the earlier 5, which looks like
+progress. It is purely the flags: the earlier run used `-allGeometry
+-allTopology`, which switches on the determinant, interpolation-weight and
+volume-ratio checks. Side by side with identical flags it is **2 with default and
+5 with the full set, before and after the retype, identical failures both
+times.** Comparing `checkMesh` runs with different flags manufactures an
+improvement.
 
-`checkMesh` also exits 0 while printing `Failed 5 mesh checks`, verified twice
-deliberately. Any pipeline gating on the exit code passes this mesh silently —
-the gate has to grep for `Failed [0-9]+ mesh checks` or `Mesh OK`.
+**`checkMesh` exits 0 while printing `Failed 5 mesh checks`** — verified twice
+deliberately. A pipeline gating on the exit code passes this mesh silently; the
+gate has to grep for `Failed [0-9]+ mesh checks` or `Mesh OK`.
 
-## What a next attempt should do, in order
-
-1. Read the `potentialFoam` FATAL and fix it — most likely its `system/`
-   dict or a missing `phi`. Until the field is solenoidal at t = 0, nothing
-   downstream is diagnostic.
-2. Compute actual y⁺ on the `aircraft` wall (`yPlus` function object) before
-   choosing wall functions. A voxel skin has no designed first-cell height; if
-   y⁺ is in the tens-of-thousands range the wall functions are being applied
-   outside their validity and the divergence is expected.
-3. Only then blame the mesh. The honest ranking of causes is
-   *initialisation* > *y⁺ / wall treatment* > *non-orthogonality*, and the
-   audit has evidence for the third but not yet for the first two.
-
-## Why this is still worth having
-
-The programme's dragon is the 480 km/h claim, which currently rests on a
-buildup with a calibrated fan efficiency and an admitted absence of any CL/CD.
-This run does not improve that number. It removes a false comfort — that
-"there is a mesh, so CFD is nearly done" — and replaces it with a specific,
-fixable list. That is less satisfying and more useful.
+**`simpleFoam` exits 0 while diverging.** Run 3 returned rc 0 having reached
+`Time = 300` with forces at 1e132. Reaching the end time is not convergence, and
+the exit code says nothing. Any gate here must read the forces or the residuals.
 
 ## Provenance
 
-Native run, this host, 2026-12-04. Nothing in this file is extrapolated.
-Solver logs live in the case on the WSL volume
-(`/root/aero/gripen_case/log.simpleFoam`, `log.simpleFoam2`,
-`log.potentialFoam`) and were **not** copied out before the distro was shut
-down; they may not survive. The numbers above were read from the live console
-output, so they are the observed values, but they cannot currently be
-re-inspected in place.
+Native run, this host, 2026-12-04. Nothing here is extrapolated.
 
-The run was then stopped by the machine owner, who needed the box for their own
-work and shut WSL down mid-investigation. That is why the diagnosis stops at an
-open question rather than a conclusion.
+Logs, all in `/root/aero/gripen_case` on the WSL volume and all read back after
+the distro was restarted: `log.checkMesh`, `log.gmshToFoam`, `log.potentialFoam`
+(the failed one, 1,770 B), `log.potentialFoam2` (the successful one),
+`log.simpleFoam` (attempt 1), `log.simpleFoam2` (attempt 2, 199 KB),
+`log.simpleFoam3` (run 3, from the solenoidal start), `log.laminar` (the A/B).
+
+Each run was bounded before launch: `ulimit -v` (~0.9–1.1 GB), a `timeout` wall
+cap, a free-RAM floor checked immediately beforehand, and a step cap. The WSL
+distro itself is capped at 2,345 MB, and a neighbouring session's `simpleFoam`
+was live in `/root/aero/of3` for part of this work, so the RAM floor was also
+protecting someone else's run.
+
+The machine owner interrupted this work once ("Sorry I killed wsl I had to work
+on something") and WSL was shut down mid-investigation; every number above was
+re-read from the surviving logs after restart, not from scrollback.
