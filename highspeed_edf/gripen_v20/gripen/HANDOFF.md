@@ -1,0 +1,226 @@
+# Gripen programme — handoff
+
+Written 2026-12-04. Everything below is read off disk on this host, not recalled.
+Routing (PCB work) is being handled elsewhere; this document is Gripen only.
+
+---
+
+## 1. What the thing is
+
+A 1.60 m span (85 cm half-span scale factor 0.1132666) 3D-printed airframe modelled on a Gripen,
+intended as an EDF-powered model. Split-scale factor, mass target and the 480 km/h ambition are the
+three constraints that have driven every decision below.
+
+| quantity | value | source |
+|---|---|---|
+| print extents | 1596.19 × 390.69 × 849.95 mm | `airframe/gripen_print_v20_0850.stl`, measured |
+| full-scale solid | 14092.29 × 3449.3 × 7504.0 mm, 19.666851 m³ | `airframe/REPORT_V20.md` |
+| printed shell | 0.028579 m³, 1.6719 m² wetted | vtkMassProperties |
+| wall for 2.00 kg PLA | **0.955 mm** (1.004 mm PA-CF) | derived, 1240 / 1180 kg/m³ |
+| reference area S | **0.352478 m²** = wings+canards, −1.14 % vs a double-counted sum | `REPORT_480KMH_EDF_LIMIT.md` §1 |
+| MAC | 402.0 mm print (3548.8 mm full) | `planform.py` |
+| neutral point | **938.9 mm from nose** (58.8 % length); 958.9 mm from a second panel code | VLM, `vlm_np.json` |
+| CG of the printed airframe | 925.4 mm measured | `cg.py` over the v20 mesh |
+
+The neutral point is the single most important number: it is *forward* of the naive 25 %-MAC target
+(986.0 mm) that the programme used for weeks, which is why pack placement kept failing. A canard
+aircraft's CG has to sit near or ahead of that, not at wing quarter-MAC.
+
+---
+
+## 2. Aerodynamics — what is proven and what is not
+
+**Volume mesh exists** (`aero3/gripen_aero_volume.msh`, 65,492,911 B, SHA-256 `704F87A7…`): 106,757
+points, one tetra block of **307,169**, bbox ±3.2 m, physical groups `aircraft` / `farfield` / `fluid`.
+Reproduce recipe and the eleven dead ends are in `REPORT_AERO_MESH.md`; the working path is
+voxel-isosurface (`trimesh.voxelized(pitch).fill()` then marching cubes at 0.004) → `classifySurfaces`
+at **curve 0.3 / surface 1.0** → extrude far field → one `addVolume` from both loops.
+
+**Drag polar is a build-up, not a solution.** CD0 = **0.02060** with 10 % allowance (0.01873 raw):
+1.5868 m² wetted, fully turbulent `Cf = 0.074/Re^0.2` at Re 1.42×10⁷. Cross-check: the pure
+skin-friction floor is 0.01237, so build-up/floor = 1.51 — inside the 1.2–2.2 band a real build-up
+occupies. A 20 %/40 % laminar fraction would give 0.01560 / 0.01247.
+**There IS CFD on this host — this line previously said the opposite and was wrong.**
+OpenFOAM is installed in the `Ubuntu2404` WSL distro at `/usr/lib/openfoam/openfoam2406`
+(`WM_PROJECT_VERSION=v2406`, 312 executables). Present: `simpleFoam`, `pimpleFoam`,
+`checkMesh`, `gmshToFoam`, `decomposePar`, `reconstructPar`, `foamToVTK`,
+`postProcess`, `snappyHexMesh`, `surfaceFeatureExtract`, `blockMesh`, `setFields`.
+Absent: `foamRun`, `foamMultiRun`, `foamPostProcess` (2406's newer launcher naming).
+Use the distro name **`Ubuntu2404`** exactly — `Ubuntu24.04` returns WSL_E_DISTRO_NOT_FOUND.
+WSL2 is capped by `~/.wslconfig` at memory=2500MB / processors=4, so any solver run is
+memory-bounded; run it as a background job with an explicit cell budget.
+Still true: **no CL/CD from a solver exists for this airframe**, so none is quoted. The
+volume mesh exists (`aero3/gripen_aero_volume.msh`) but has never been through a solver —
+it is a mesh, not a result.
+
+**480 km/h is not reachable with the installed class of EDF.** At 480 km/h (133.333 m/s) the drag is
+**79.10 N** at CD0 0.0206 and CL 0.0072 — and it is *mass-independent* because the induced term is
+negligible. Required shaft power by exit diameter (ideal/@0.75): 60 mm 13.35/17.80 kW, 92 mm
+12.91/17.21 kW, 140 mm 11.59/15.45 kW. Fan efficiency is **calibrated at 0.582** against a measured
+bench point (HET 9305-700, 10S, 3,000 W electrical, 45,180 rpm, 43.15 N — the momentum model returns
+43.15 N at η 0.582, and a second 8S point to +0.4 %). At that efficiency 92 mm needs **24.1 kW
+electrical**. Best real unit's top speed is **302 km/h** (gap 1.59× speed, 4.0× power).
+
+This figure was wrong once, badly: I originally reported "75.92 N at 94.22 mm ⇒ +26.37 N margin",
+which is `0.5ρAV₀²` — the thrust of a jet at *twice* flight speed. Momentum theory gives zero at
+Ve = V₀. That retraction is recorded in `REPORT_480KMH_EDF_LIMIT.md` and is the reason the 480 km/h
+requirement is an owner decision, not an engineering task.
+
+**Compliance surfaces already done:** straight leading edge 0.000 mm deviation at all 15 stations;
+aileron +20.07 % and flap +20.04 % planform; canards moved exactly −100.0 mm forward with feasibility
+checked first (0.705 m of chord buried at z = 0.60); four servo horns placed.
+
+---
+
+## 3. Propulsion — geometry built, and one measurement that invalidates spin claims
+
+`edf3/` carries a real rotor, now **gated**: `rotor_blade.stl` (1,300 tris, 0.5875 cm³),
+`rotor_blade_trimmed.stl` (1,506 tris, 0.5861 cm³), `hub.stl` (27.0794 cm³),
+`stator_ring.stl`, `rotor_assembly.stl` (14,066 tris, **10 bodies** = hub + 9 blades at
+exactly 0.5861 cm³ each, 32.3546 cm³). All watertight, all wound solid. Design point:
+exit Ø92.0, hub/tip 0.40, annulus 55.84 cm², Ve 188.8 m/s, Δp 11,971 Pa, **42,110 rpm**,
+tip Mach 0.596, 9 blades × 17.1 mm chord at solidity 0.70, **5.1 mm bore for a 5 mm shaft**.
+
+Stress from the built geometry, **after correcting three of my own figures** (424.9 N →
+423.5 N centrifugal, combined 16.34 → **26.66 MPa**): PLA printed flat **SF 2.55** (viable),
+PLA upright 1.54, **PA-CF 0.75 — it FAILS**. Carbon-filled filament is the *wrong* choice here
+because its 20 MPa interlayer is worse than PLA's 41 MPa. Print the rotor flat, in PLA. Print
+orientation is decisive and was specified nowhere until it was measured.
+
+**The size defect is FIXED.** It previously measured 36.8 × 36.8 × 59.0 mm (bbox diagonal
+78.67 mm): the blade was never laid flat, so nine blades stood up along z instead of forming a
+disc. The generator now rotates the blade −90° about Y and trims it to R = 46.000 mm before the
+polar array. It still is not a spin-tested or balanced article — it is a gated STL.
+
+`edf3/rotor_check.py` is the gate: 14 invariants measured off the saved STL, exits non-zero on
+any failure, currently **14 PASS / 0 FAIL**. It catches the bore, the winding, the size and the
+cross-file drift. Red-green was proven on the pre-fix part (13 PASS / 1 FAIL, bore 10.0000).
+
+---
+
+## 4. Structures and aeroelasticity — where the design actually fails
+
+Four measured corrections, each of which overturned a previous claim:
+
+1. **Torsional divergence: 79 km/h, not 95–141.** The earlier figure used a beam-*bending* second
+   moment. Divergence is rotation about the hinge line, so the stiffness must be the polar
+   (Bredt-Batho) stiffness about it: k_θ 366.6 N·m/rad, I_θ 0.1931 kg·m², f_θ 6.93 Hz ⇒
+   **V_div 79 km/h** against a 37 km/h stall. The correction moves *against* the design.
+2. **Aileron depth ceiling: 351 km/h** at 3.0 mm wall × 37 mm (section is 37.4 mm root, 21.8 mm tip).
+   Reaching 360 km/h needs 38.0 mm of depth at 3.0 mm wall — it does not fit. Higher speeds need a
+   **thicker wing trailing edge, which is a wing loft change invalidating the aero mesh and the polar.**
+3. **Horn bond passes**, and the reason it previously failed was wrong: it had been computed with
+   `F_out = F_rod` (202.67 N·mm), assuming the pushrod pulls square out of the blade plane. Measured
+   out-of-plane angle is **3.93°**, so `F_out = 4.21 N` and `M_peel = 13.89 N·mm` — 14.6× smaller.
+   At 24 mm OD / 2 mm wall: skin SF 10.6, peel 75.9, shear 11.3; governing mode is **shear (SF 4.0 at
+   the smallest boss)**. Bonded horn is not a blocker.
+4. **9 g closure: PA-CF passes at +11.17 %, PLA fails at −39.03 %** at 2.0 kg (`REPORT_V20.md`), i.e.
+   the structural case needs the PA-CF route the rotor analysis argues against. Those two
+   conclusions are in tension and have not been resolved.
+
+Also delivered: 9 g gate (`v20_9g_gate.json`), panel buckling reconciliation, rib set (six single-island
+STLs, **55.674 g** total, 2 mm web + 3 mm × 3 mm flange, lightening holes deliberately not cut so they
+are upper bounds), and hinges — four hinges × 5 knuckles, 0.8 mm shared pin bore, 0.30 mm measured
+axial gap (`REPORT_V28_HINGES.md`).
+
+---
+
+## 5. Control system — six servos, and the linkage that fits
+
+Architecture is **6 servos** (2 aileron/elevon, 2 flap, 2 canard) because `aero/trim.json` shows the
+canard cannot be slaved to the elevon mix — opposite signs across the envelope (+9.057/−9.310° at
+12 m/s; −0.250/+0.250 at 90 m/s). Eight channels is the practical receiver minimum.
+
+Hinge moments at the achievable envelope: **aileron 0.491 N·m = 5.010 kg·cm** at 360 km/h/15°, flap
+0.096 N·m at 90 km/h/18.75°. With SF 1.5 that is 7.515 / 1.468 kg·cm.
+
+Servo selection has real datasheets now (`servo_datasheets.json`): HCS D145SW 24.0 g, **7.0 kg·cm @7.4 V**,
+2 ball bearings; HRC D85MG 24.0 g, 4.3 @6 V; Hitec HS-85MG 21.9 g, 3.5 @6 V. Recommendation: **D145SW**
+(best absolute margin, best torque per gram 0.2917). Weight cost: 4 × 24 g = 96 g against a **45 g
+allocation** ⇒ +51.0 g, AUW 2.804 → 2.855 kg, CG 890.7 → 887.3 mm (−0.85 % MAC). Six servos is +99 g.
+
+**The linkage solves and is buildable at 6 mm / 12 mm, not 4 mm / 8 mm.** Ratio 2.00, 14.00 kg·cm
+(1.863×), 30° surface travel, pushrod 116.073 mm. The 4/8 pair failed geometrically, not
+arithmetically: a blade reaching r = 4 mm crosses the bore axis, and any hub carrying a Ø5.10 spline
+needs r ≈ 4.2 mm, so the pin hole lands *inside* the hub. Parts exist as STEP/STL in `controls/linkage/`
+(servo arm 0.286 g, horn arm 0.474 g, clevis 0.199 g, pushrod 0.381 g, pin 0.010 g ⇒
+**1.34 g per surface**).
+
+Cheapest way to remove the lever requirement entirely: **cut commanded aileron throw from 15° to 12°**
+(roll rate is 317.6 °/s at 15°, so throw is not what limits roll). At 12° the ratio needed is 0.86 —
+direct drive.
+
+---
+
+## 6. Open items, in the order I would attack them
+
+1. ~~**`rotor_assembly.stl` is the wrong size (78.67 mm diagonal).**~~ **DONE 2026-12-04.**
+   Regenerated at Ø92.0 and trimmed to R=46.000, gated 14/14 (`edf3/rotor_check.py`), committed
+   and pushed as drone-mech `259140f` on branch `gripen/linkage-parts`. Along the way three
+   deeper defects surfaced and were fixed: the bore was Ø10 on a Ø5 shaft; the stress model used
+   a bounding rectangle for the root area and a principal-axis bending assumption on a section
+   staggered 60°, together understating root stress 1.635× (16.34 → 26.66 MPa, which flips PA-CF
+   from "marginal" to FAIL); and the hub faced backwards relative to the blades, so the assembly's
+   signed volume was 21.80 cm³ instead of 32.35.
+   **Still open from this item:** balance, a spinner, and a motor-can interface are not modelled.
+   Nothing here has been printed or spun.
+2. **Divergence 79 km/h vs stall 37 km/h** — the airframe is a sub-100 km/h article as built. The
+   three-way choice in `controls/AEROELASTIC_VERDICT.md` needs an owner: accept a re-derived
+   ~200–250 km/h envelope, authorise the trailing-edge redesign, or declare it a display article.
+3. **9 g needs PA-CF, the rotor must not be PA-CF.** Resolve by material per part (skin/ribs PA-CF,
+   rotor PLA flat) — never stated as one decision.
+4. **480 km/h vs 302 km/h ceiling** — needs the owner's call; physics is closed at 24.1 kW.
+5. **45 g servo allocation is exceeded by any real servo.** 96 g is the honest number.
+6. Pack mass and CG are still provisional: 11.56 kW × 4 min = 770.67 Wh invalidated the earlier
+   46.2 Wh figure, so any pack mass quoted before a measured power figure is not trustworthy.
+7. Hinge pin/collar hardware, cove geometry, root stress, and flutter **including free play**
+   (1.432/2.865/4.297° of slop at 0.05/0.10/0.15 mm pin clearance) are unmodelled.
+
+---
+
+## 7. Tooling — what I want added, and why
+
+Present and sufficient: gmsh 4.15.2, trimesh 4.10.0, pyvista 0.46.4, cadquery 2.7.0 / OCP 7.8.1.1,
+scikit-image 0.25.2, scipy 1.16.3, numpy 2.2.6, matplotlib 3.9.2, pandas 2.2.3.
+
+Missing, in order of how much it would change the answers:
+
+1. **A panel/unsteady aero code that can do flutter.** Everything above is static VLM plus hand
+   divergence algebra, which is why 79 km/h is a bound and not a solution. `avl` (or a Python
+   equivalent) would give real eigenvalues instead of a two-degree-of-freedom estimate.
+2. ~~**OpenFOAM for the `Ubuntu2404` distro**~~ — **IT IS ALREADY INSTALLED; this request was
+   based on a wrong premise.** `/usr/lib/openfoam/openfoam2406`, v2406, with `simpleFoam`,
+   `snappyHexMesh`, `checkMesh`, `foamToVTK` and friends on PATH inside the distro. The drag
+   polar is still the largest single uncertainty (CD0 0.0206 ± a factor that only a solution
+   settles) and it still feeds drag, power, thrust and the whole 480 km/h verdict — but this is
+   now a *run the solver* task, not an *install the solver* task. Watch the WSL2 cap
+   (`~/.wslconfig`: memory=2500MB, processors=4) and bound the cell count accordingly.
+3. **`rtree`** — two separate geometry scripts (`bays2.py`, `aero3/s5_verify.py`) died on
+   `ModuleNotFoundError: No module named 'rtree'` from `Path3D.polygons_full`. One pip install
+   removes a recurring dead end in section-area and deviation measurement.
+4. **A boolean/repair engine with provenance.** Four separate versions were needed to fix inside-out
+   bodies, inconsistent winding and slivers; `manifold3d` via trimesh is already the best of what is
+   installed but it silently accepts a wrong-size artefact (see item 1 of §6).
+5. **A balance rig model.** No tool here checks that a printed rotor is statically and dynamically
+   balanced, and no physical balancing is possible on this host.
+
+Not needed: more mesh formats, more slicers, a CAD GUI. The bottleneck is physics, not geometry.
+
+---
+
+## 8. Where the evidence lives
+
+| purpose | path |
+|---|---|
+| 480 km/h and balance, with corrections | `REPORT_480KMH_EDF_LIMIT.md` |
+| aero mesh recipe + 11 dead ends | `REPORT_AERO_MESH.md` |
+| aeroelastic verdict + owner choices | `controls/AEROELASTIC_VERDICT.md` |
+| hinge/linkage/servo chain (v23→v31) | `REPORT_V23…`, `V25`, `V28`, `V29`, `V31` |
+| structural report and 9 g gate | `struct/REPORT_STRUCT.md`, `airframe/v20_9g_gate.json` |
+| rotor geometry and motor research | `edf3/REPORT_ROTOR_GEOMETRY.md`, `edf3/motor_research.md` |
+| airframe revisions v6→v28 | `airframe/REPORT_V7…V20.md`, STLs per version |
+
+Four numbers in this file were wrong in earlier versions and are corrected here: the 480 km/h thrust
+margin, the airframe mass (35.4 kg → 2.00 kg), the CG target (986 mm was aft of the neutral point at
+938.9 mm), and torsional divergence (95–141 → 79 km/h). If a later document cites the old values, this
+one wins.
