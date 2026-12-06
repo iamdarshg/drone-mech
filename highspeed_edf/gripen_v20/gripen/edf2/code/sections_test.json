@@ -1,0 +1,70 @@
+{
+  "legacy": {
+    "T": 30.148389143775702,
+    "T_inst": 30.148389143775702,
+    "P": 2827.261979514689,
+    "Q": 0.586920938420269,
+    "FM": 0.5731362876558825,
+    "mdot": 0.30301340824888023
+  },
+  "span_thin": {
+    "T": 31.531113996275554,
+    "T_inst": 31.531113996275554,
+    "P": 3103.81271043721,
+    "Q": 0.6443310460402638,
+    "FM": 0.5583946587621411,
+    "mdot": 0.30801174523125613
+  },
+  "span_thick": {
+    "T": 31.327343429960532,
+    "T_inst": 31.327343429960532,
+    "P": 3138.584186335503,
+    "Q": 0.6515493750852386,
+    "FM": 0.5468640326247712,
+    "mdot": 0.3072036177443212
+  },
+  "stage1_static": {
+    "T": 31.531113996275554,
+    "P": 3103.81271043721,
+    "Q": 0.6443310460402638,
+    "mdot": 0.30801174523125613,
+    "FM": 0.5583946587621411
+  },
+  "stage3_V90": {
+    "T": 5.3447054612226665,
+    "P": 667.4628242498223,
+    "Q": 0.13856087975143852,
+    "mdot": 0.47847120504806445,
+    "FM": 0.7636742025436786
+  },
+  "checks": [
+    {
+      "name": "section mode returns finite numbers",
+      "passed": true
+    },
+    {
+      "name": "section mode differs from legacy (4.59 %)",
+      "passed": true
+    },
+    {
+      "name": "thinner t/c lowers P_prof (104.3 W vs 130.5 W)",
+      "passed": true
+    },
+    {
+      "name": "stage 3 at V0=90 differs from stage 1 (5.34 vs 31.53 N)",
+      "passed": true
+    },
+    {
+      "name": "repeated run is deterministic",
+      "passed": true
+    },
+    {
+      "name": "per-annulus list matches schedule (0.0000 %)",
+      "passed": true
+    },
+    {
+      "name": "wrong-length section list is rejected",
+      "passed": true
+    }
+  ]
+}

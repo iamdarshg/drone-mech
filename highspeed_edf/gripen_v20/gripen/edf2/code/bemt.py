@@ -42,6 +42,8 @@ import numpy as np
 from scipy.optimize import brentq
 
 import edf_common as C
+import edf_common as CV          # viscosity/kinematics, aliased for clarity
+from airfoil import polar as airfoil_polar   # spanwise section model
 
 
 def annulus_grid(R, r_hub, n):
@@ -55,13 +57,18 @@ def solve_rotor(D, B, rpm, V0=0.0, r_hub_ratio=None, chord_tip_ratio=0.32,
                 beta_tip_deg=22.0, beta_root_deg=50.0, n=140,
                 use_loss=True, use_profile_drag=True, cd0_scale=1.0,
                 duct_K=0.0, rho=C.RHO, geom=None, max_outer=30,
-                return_annuli=False):
+                return_annuli=False, sections=None):
     """Solve one operating point.  Returns a dict of scalars.
 
     chord_tip_ratio : c_tip / R
     beta_*_deg      : geometric pitch (zero-lift line) at root / tip
     geom            : optional (r_edges, chord, beta_rad) to override the
                       schedule (used by the manufactured-solution test)
+    sections        : optional airfoil.SectionSchedule (or a list of Sections,
+                      one per annulus). When given, each annulus evaluates its
+                      own polar -- thickness, camber and Reynolds all vary with
+                      radius. When None, the legacy single global polar in
+                      edf_common is used, so old results stay comparable.
     """
     R = D / 2.0
     if geom is not None:
@@ -78,6 +85,24 @@ def solve_rotor(D, B, rpm, V0=0.0, r_hub_ratio=None, chord_tip_ratio=0.32,
         chord = chord_tip_ratio * R * np.array([C.chord_schedule(x) for x in rn])
         beta = np.radians(np.array([C.twist_schedule(x, beta_tip_deg, beta_root_deg)
                                     for x in rn]))
+
+    # ---- per-annulus section lookup --------------------------------------
+    # Resolve to a per-annulus list so the hot loop does no scheduling work.
+    if sections is None:
+        secs = None
+    else:
+        from airfoil import SectionSchedule
+        r_norm = (r - r_hub) / max(R - r_hub, 1e-12)
+        if isinstance(sections, SectionSchedule):
+            secs = [sections.at(float(x)) for x in r_norm]
+        else:
+            secs = list(sections)
+            if len(secs) == 1:
+                secs = secs * n
+            if len(secs) != n:
+                raise ValueError(
+                    f"sections has {len(secs)} entries for {n} annuli; pass a "
+                    f"SectionSchedule or exactly one Section per annulus")
     omega = 2.0 * math.pi * rpm / 60.0
 
     def blade(vi, ap, i):
@@ -85,7 +110,11 @@ def solve_rotor(D, B, rpm, V0=0.0, r_hub_ratio=None, chord_tip_ratio=0.32,
         vt = max(omega * r[i] * (1.0 - ap), 1e-3)
         W = math.hypot(u, vt)
         phi = math.atan2(u, vt)
-        cl, cd = C.section_polar(math.degrees(beta[i] - phi), W / C.A_SOUND)
+        if secs is None:
+            cl, cd = C.section_polar(math.degrees(beta[i] - phi), W / C.A_SOUND)
+        else:
+            cl, cd = airfoil_polar(secs[i], math.degrees(beta[i] - phi),
+                                   W / C.A_SOUND, W * chord[i] / CV.NU)
         if not use_profile_drag:
             cd = 0.0
         cd *= cd0_scale

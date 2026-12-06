@@ -256,5 +256,9 @@
       "name": "480 km/h: thrust 22.10 N vs drag 79.10 N",
       "passed": true
     }
-  ]
+  ],
+  "validity": "ABSOLUTE VALUE UNVERIFIED (not known-biased). control_synthetic.py shows the section-table -> BEMT plumbing is sound: it round-trips the analytic schedule to T within 0.26 %, P within 0.13 %, mdot within 0.34 %. What is NOT yet verified is the measured stagger law of the built 92 mm blade. rotor_geom.py generates twist from free_vortex_twist() with v_ax = 193.2 m/s and v_theta = 63.3*(r_mean/r), which gives ~60 deg at the hub, while the STL measures 29.35 deg at the hub and 13.00 deg at the tip. One of those is in a different convention. Until that is settled, treat the absolute thrust and power here as provisional; the ratios between duty points from the same run and the geometry table itself (a direct measurement) are usable. SEPARATELY: control_78mm.py is VOID as a control -- it measured edf2/blade.stl (r 20.0..43.8 mm, the 87.6 mm rotor) and compared it with the 78.1 mm rotor's schedule, i.e. two different articles. Its 17.6 % figure must not be quoted as a code bias.",
+  "control_test": "control_78mm.json",
+  "valid_control": "control_synthetic.json",
+  "void_control": "control_78mm.json"
 }

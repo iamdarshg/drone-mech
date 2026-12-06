@@ -1,0 +1,45 @@
+{
+  "provenance": "NATIVE (synthetic control, no measured geometry)",
+  "rotor": {
+    "D_mm": 78.10000000000001,
+    "B": 9,
+    "rpm": 46000.0,
+    "ctip": 0.56,
+    "btip_deg": 34.0
+  },
+  "schedule_arm": {
+    "T": 30.135963227739293,
+    "T_inst": 20.688370342281864,
+    "P": 2824.4441393750058,
+    "Q": 0.5863359733936517,
+    "mdot": 0.30306078091110045,
+    "FM": 0.5733534323802876
+  },
+  "roundtrip_arm": {
+    "T": 30.056953108418202,
+    "T_inst": 20.602820678426298,
+    "P": 2820.7149570207907,
+    "Q": 0.5855618197344807,
+    "mdot": 0.30202831278442005,
+    "FM": 0.5736714351042195
+  },
+  "checks": [
+    {
+      "name": "round-trip T within 1.0 % (0.26 %)",
+      "passed": true
+    },
+    {
+      "name": "round-trip P within 1.0 % (0.13 %)",
+      "passed": true
+    },
+    {
+      "name": "round-trip mdot within 1.0 % (0.34 %)",
+      "passed": true
+    },
+    {
+      "name": "round-trip Q within 1.0 % (0.13 %)",
+      "passed": true
+    }
+  ],
+  "verdict": "GEOM PLUMBING SOUND -- errors in the STL numbers come from the measurement, not the resample"
+}
