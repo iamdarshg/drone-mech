@@ -1,0 +1,260 @@
+{
+  "provenance": "NATIVE (BEMT per stage) + ANALYTICAL (momentum/energy)",
+  "assumptions": {
+    "n_ducts": 2,
+    "stages_per_duct": 3,
+    "stage_efficiency": 0.85,
+    "stage_efficiency_note": "Fraction of shaft power that ends up as useful total-pressure rise in the duct. NOT a fan adiabatic efficiency: it absorbs inter-stage loss, turning loss and the swirl recovery the OGV does not achieve. 0.85 is optimistic for three stages in series and is OPEN TO CHANGE.",
+    "duct_loss_K": 1.0,
+    "exit_area_m2": null,
+    "exit_area_note": "None means the nozzle is assumed perfectly expanded (p_e = p_0), so thrust is pure momentum. A real convergent nozzle at exit/annulus 0.52 adds a pressure term at low speed and chokes at high speed; neither is modelled here."
+  },
+  "per_stage": {
+    "mdot_kg_s": 0.23175989768996588,
+    "shaft_W": 681.0670872178006,
+    "thrust_installed_N": 10.29208167710518,
+    "rpm": 40115.1552113425,
+    "tip_mach": 0.5678491397523406
+  },
+  "per_duct": {
+    "stages": 3,
+    "shaft_W": 2043.2012616534016,
+    "mass_flow_kg_s": 0.23175989768996588
+  },
+  "total": {
+    "ducts": 2,
+    "stages": 6,
+    "shaft_W": 4086.4025233068032
+  },
+  "naive_six_rotor_sum_N": 61.75249006263108,
+  "static_thrust_total_N": 56.74520582792392,
+  "static_exit_velocity_m_s": 122.42240006473027,
+  "sweep": [
+    {
+      "kmh": 0,
+      "v0_m_s": 0.0,
+      "vj_m_s": 122.42240006473027,
+      "thrust_total_N": 56.74520582792392,
+      "propulsive_eff": null
+    },
+    {
+      "kmh": 50,
+      "v0_m_s": 13.88888888888889,
+      "vj_m_s": 123.20773219314107,
+      "thrust_total_N": 50.671447879557796,
+      "propulsive_eff": 0.20261460536767942
+    },
+    {
+      "kmh": 100,
+      "v0_m_s": 27.77777777777778,
+      "vj_m_s": 125.53425419334945,
+      "thrust_total_N": 45.31206194520891,
+      "propulsive_eff": 0.36236918160486037
+    },
+    {
+      "kmh": 150,
+      "v0_m_s": 41.666666666666664,
+      "vj_m_s": 129.3188120449611,
+      "thrust_total_N": 40.62850449035908,
+      "propulsive_eff": 0.48737082213792865
+    },
+    {
+      "kmh": 200,
+      "v0_m_s": 55.55555555555556,
+      "vj_m_s": 134.4383270897674,
+      "thrust_total_N": 36.563726120539776,
+      "propulsive_eff": 0.5848141506667941
+    },
+    {
+      "kmh": 250,
+      "v0_m_s": 69.44444444444444,
+      "vj_m_s": 140.74720211004694,
+      "thrust_total_N": 33.05023964318493,
+      "propulsive_eff": 0.6607726385210199
+    },
+    {
+      "kmh": 300,
+      "v0_m_s": 83.33333333333333,
+      "vj_m_s": 148.09351262649324,
+      "thrust_total_N": 30.017625054733173,
+      "propulsive_eff": 0.7201699784457951
+    },
+    {
+      "kmh": 350,
+      "v0_m_s": 97.22222222222221,
+      "vj_m_s": 156.33107346729255,
+      "thrust_total_N": 27.398122634257827,
+      "propulsive_eff": 0.766878000602085
+    },
+    {
+      "kmh": 400,
+      "v0_m_s": 111.11111111111111,
+      "vj_m_s": 165.32671608047667,
+      "thrust_total_N": 25.130006121799536,
+      "propulsive_eff": 0.8038777633287104
+    },
+    {
+      "kmh": 450,
+      "v0_m_s": 125.0,
+      "vj_m_s": 174.96355059728546,
+      "thrust_total_N": 23.159094749308625,
+      "propulsive_eff": 0.8334345939771737
+    },
+    {
+      "kmh": 480,
+      "v0_m_s": 133.33333333333334,
+      "vj_m_s": 181.01110964630502,
+      "thrust_total_N": 22.099593120758787,
+      "propulsive_eff": 0.8483263268119555
+    }
+  ],
+  "drag_at_480_N": 79.1,
+  "thrust_at_480_N": 22.099593120758787,
+  "shortfall_at_480": 3.5792514173348775,
+  "checks": [
+    {
+      "name": "static: exit velocity exceeds 0 (122.4 m/s)",
+      "passed": true
+    },
+    {
+      "name": "static: total thrust is positive (56.75 N)",
+      "passed": true
+    },
+    {
+      "name": "static: staged thrust is below the naive 6-rotor sum (56.75 < 61.75 N)",
+      "passed": true
+    },
+    {
+      "name": "sweep 0->50 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 50->100 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 100->150 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 150->200 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 200->250 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 250->300 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 300->350 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 350->400 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 400->450 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 450->480 km/h: thrust decreases",
+      "passed": true
+    },
+    {
+      "name": "sweep 0 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 0 km/h: propulsive efficiency <= 1 (None)",
+      "passed": true
+    },
+    {
+      "name": "sweep 50 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 50 km/h: propulsive efficiency <= 1 (0.2026)",
+      "passed": true
+    },
+    {
+      "name": "sweep 100 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 100 km/h: propulsive efficiency <= 1 (0.3624)",
+      "passed": true
+    },
+    {
+      "name": "sweep 150 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 150 km/h: propulsive efficiency <= 1 (0.4874)",
+      "passed": true
+    },
+    {
+      "name": "sweep 200 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 200 km/h: propulsive efficiency <= 1 (0.5848)",
+      "passed": true
+    },
+    {
+      "name": "sweep 250 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 250 km/h: propulsive efficiency <= 1 (0.6608)",
+      "passed": true
+    },
+    {
+      "name": "sweep 300 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 300 km/h: propulsive efficiency <= 1 (0.7202)",
+      "passed": true
+    },
+    {
+      "name": "sweep 350 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 350 km/h: propulsive efficiency <= 1 (0.7669)",
+      "passed": true
+    },
+    {
+      "name": "sweep 400 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 400 km/h: propulsive efficiency <= 1 (0.8039)",
+      "passed": true
+    },
+    {
+      "name": "sweep 450 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 450 km/h: propulsive efficiency <= 1 (0.8334)",
+      "passed": true
+    },
+    {
+      "name": "sweep 480 km/h: Vj >= V0",
+      "passed": true
+    },
+    {
+      "name": "sweep 480 km/h: propulsive efficiency <= 1 (0.8483)",
+      "passed": true
+    },
+    {
+      "name": "480 km/h: thrust 22.10 N vs drag 79.10 N",
+      "passed": true
+    }
+  ]
+}
