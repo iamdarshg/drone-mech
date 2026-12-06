@@ -373,6 +373,53 @@ direct drive.
    `aero3/repair-analysis.py` holds the repair analysis; note it took a
    sign-blunder to get there (see below).
 
+10. **Inlet area and movable ducts — audited, and the T/W gap is not in the duct.**
+    Asked whether the inlet-area variability is reliable, and whether a duct that
+    slides into and out of the airstream could reach the T/W targets.
+    (`aero3/REPORT_INLET_TWR.md`, 179/179 checks in `aero3/verify-inlet-report.py`,
+    red-tested by `aero3/redtest-inlet.py` — 9/9 mutants caught.)
+    - **The variability is sound; the ratio is not.** Closed throat 93.9 × 22.7 mm,
+      open 93.9 × 29.5 mm (`×1.30`), only the height moves (+6.8 mm, +29.96 %), the
+      four vanes at 55° account for 1,277.9 mm², contraction −1.653 % over 560 mm
+      with no diffuser. But `duct.py:75` defines the throat as
+      `(A_FAN + vane_extra) / 2`, so the closed throat is bit-identical to the fan
+      annulus (4,259.693332984034896 mm² both) — the "1.00 area ratio" is a
+      definition, not a measurement, and cannot validate the 0.9–1.1 brief.
+    - **`REPORT_EDF` quotes two T/W for one aircraft.** Its headline 0.82 is
+      rotor-only (23.712 N); its own duct model gives **0.562 installed** at 6S.
+      One has the inlet loss switched on.
+    - **The throat area is not in the loss equation.** `bemt.py:163` charges
+      `duct_K · A_d · q(Va)` on the fan annulus, with `Va` set by the fan and `K`
+      merely assumed. Entry area can only act through the `K` you assign it.
+      At 6S the duct loses **7.421 N = 31.3 %** of rotor thrust; per 0.1 of K is
+      0.742 N (4.5 % of installed thrust). The 30 % area change buys 3.340 N
+      (K 1.00→0.55); **a rounded lip buys 6.827 N at the same throat area**
+      (K 1.00→0.08) — **2.04× more, for no mechanism.**
+    - **Nothing can reach T/W 1.0 at 6S.** Even a lossless inlet (K=0.05) gives
+      only **0.805**. T/W 1.0 at 250 km/h needs **4,942 W of shaft power, 2.51× the
+      6S install**, for any CD0. The fan's own V_max at 6S is 159 km/h, and 8.5 s
+      of full power with drag set to zero buys 168.8 km/h (vanes closed) or
+      203.3 km/h (open).
+    - **The user's instinct is right, for a different reason.** Not exhaust speed
+      (raising Vj raises `P_ideal = T(V₀+Vj)/2`; high Vj needs a choked throat, and
+      this inlet sits at Mach 0.157 against a choke needing 0.157 A_fan). The real
+      basis is **capture-area matching**: a fixed 1.00 A_fan mouth is 3.84× too
+      small at 50 km/h and **1.82× oversized at 350 km/h**, spilling 1,923 mm².
+      Recoverable spillage at 350 km/h is 3.34 / 5.01 / 6.68 N at loss factors
+      0.30 / 0.45 / 0.60 (4.0 / 6.0 / 8.0 % of total drag). That is a drag
+      argument, and it is worth having: sliding duct nets **+5.26 N** after paying
+      160 g, lip nets +6.24 N after 60 g, vanes +2.90 N after 45 g.
+    - **Defect found in the project's own artifacts:** `duct_results.json:bl.verdict`
+      tests the diverter gap against 3× the **laminar** BL (3.0 mm vs 2.744 mm,
+      passes) while the same object carries `delta_turbulent = 2.8021 mm`, which is
+      **1.07× the gap**. At Re 245,329 over 90.6 mm the flow is turbulent, so the
+      verdict tests the case that cannot happen.
+    - **What would make it trustworthy:** measure CD0 (250 km/h at 6S holds only
+      if CD0 < 0.0093, so the verdict is robust, but every newton inherits the
+      0.030 estimate); measure or CFD `K` (everything in the K table is linear in
+      an assumed constant); and run the report's own 10-minute bench test at **pack
+      voltage, not bench rpm**, where the expected gain is 3.34 N and not 4.25 N.
+
 **A trap worth carrying forward:** `checkMesh`'s cell numbers are 0-based
 positions in the element list, and the mesh file's `$Elements` tags are NOT those
 numbers — tags run 200729…507897 and are not sequential. Indexing by `tag - 1`
@@ -455,6 +502,8 @@ Not needed: more mesh formats, more slicers, a CAD GUI. The bottleneck is physic
 | sliver repair + why it did not fix the start | `aero3/REPORT_WELDED_MESH.md` |
 | **empty box: the case config is sound, the mesh is not** | `aero3/REPORT_EMPTY_BOX.md` |
 | **non-orthogonality A/B: 3 arms, none rescued, `limited 0.5` worse** | `aero3/REPORT_ORTHO_AB.md` |
+| **inlet area audit, T/W budget, movable-duct value, 179 checks** | `aero3/REPORT_INLET_TWR.md` |
+| gate for the inlet report: 179 checks + 9 mutants | `aero3/verify-inlet-report.py`, `aero3/redtest-inlet.py` |
 | gate for a solver run: converged or not | `aero3/solver-gate.py` |
 | gate for a starting field: freestream or not | `aero3/u-field-audit.py` |
 | gate for the welded mesh: 17 claims, 2 meshes | `aero3/verify-welded-report.py` |
