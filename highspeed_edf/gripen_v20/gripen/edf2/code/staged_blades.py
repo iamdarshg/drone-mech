@@ -84,6 +84,9 @@ A_NOZZLE_RATIO = 0.98        # exit/fan area; scan_480.py: 0.98 is the widest
                              # has no valid continuity root at all
 ETA_STAGE = 0.90
 GAMMA_AIR = 1.40
+CP_AIR = 1004.5          # J/(kg K), dry air at these temperatures
+R_AIR = 287.05           # J/(kg K)
+T_AMB = 288.15           # K, ISA sea level (edf_common uses 1.225 kg/m3 here)
 P_AMB = 101325.0
 
 LIMITS = dict(
@@ -677,11 +680,13 @@ def duct_point(gamma, V0, pitches, va_ref, n=60, D=D_ROTOR, r_hub=R_HUB,
     def march(Va_face):
         mdot = C.RHO * A_fan * Va_face
         rho = {k: C.RHO for k in STAGE_BLADES}
+        tt = {k: T_AMB for k in STAGE_BLADES}
         st = {}
         p_t_out = P_AMB
         rho_noz = C.RHO
         for _ in range(iters):
             p_t = P_AMB + 0.5 * C.RHO * V0 * V0
+            t_t = T_AMB + 0.5 * V0 * V0 / CP_AIR
             new_rho, st_new = {}, {}
             for k in sorted(STAGE_BLADES):
                 Va_k = mdot / (rho[k] * A_fan) if rho[k] > 0 else 0.0
@@ -691,20 +696,50 @@ def duct_point(gamma, V0, pitches, va_ref, n=60, D=D_ROTOR, r_hub=R_HUB,
                 s["Va_local"] = Va_k
                 s["rho"] = rho[k]
                 st_new[k] = s
-                dPt = eta * s["P"] / mdot if mdot > 1e-12 else 0.0
-                p_t += dPt
+                # Total pressure and total temperature rise through the rotor.
+                # The pressure rise uses the total temperature ENTERING the
+                # stage, which is what the isentropic relation is defined on.
+                # `dPt` below was previously `eta*P/mdot`, which has units of
+                # J/kg = m^2/s^2, and was added straight onto a pressure in Pa:
+                # J/kg * kg/m^3 = Pa, so it was short by exactly the density.
+                if mdot > 1e-12 and t_t > 1e-9:
+                    # A stage that ABSORBS power (negative P, seen as negative
+                    # torque earlier in this programme's development) would put a
+                    # negative base under a fractional power and produce a
+                    # complex number. Clamp the base to a positive floor: a
+                    # stage cannot expand the flow below the pressure it already
+                    # has by more than the floor allows, and such a point is
+                    # outside the model's validity anyway.
+                    base = 1.0 + eta * s["P"] / (mdot * CP_AIR * t_t)
+                    base = max(base, 0.05)
+                    pr_k = base ** (GAMMA_AIR / (GAMMA_AIR - 1.0))
+                    p_t = p_t * pr_k
+                    t_t = max(t_t + s["P"] / (mdot * CP_AIR), 0.25 * T_AMB)
                 p_static = max(p_t - 0.5 * rho[k] * Va_k * Va_k, 0.30 * P_AMB)
                 new_rho[k] = C.RHO * (p_static / P_AMB) ** (1.0 / GAMMA_AIR)
+                tt[k] = t_t
             conv = max(abs(new_rho[k] - rho[k]) for k in rho)
             for k in rho:
                 rho[k] = 0.5 * rho[k] + 0.5 * new_rho[k]
             st = st_new
             p_t_out = p_t
+            t_t_out = t_t
             rho_noz = rho[max(STAGE_BLADES)]
             if conv < 1e-9:
                 break
-        Vj = math.sqrt(max(2.0 * (p_t_out - P_AMB) / max(rho_noz, 1e-6), 0.0))
-        return mdot - rho_noz * A_noz * Vj, st, mdot, Vj, p_t_out, rho_noz
+
+        # Nozzle: the duct exits to ambient through a FIXED area, subsonically.
+        # Exit static pressure is therefore ambient, not a guessed density.
+        # Velocity comes from the enthalpy drop, which loses temperature; the
+        # earlier `sqrt(2*(Pt - Pamb)/rho)` was an incompressible form applied
+        # to total pressure and removed no temperature at all.
+        pr_noz = max(p_t_out / P_AMB, 1.0)
+        t_s_out = t_t_out * pr_noz ** (-(GAMMA_AIR - 1.0) / GAMMA_AIR)
+        t_s_out = max(t_s_out, 0.50 * T_AMB)
+        rho_noz_exit = P_AMB / (R_AIR * t_s_out)
+        vj = math.sqrt(max(2.0 * CP_AIR * (t_t_out - t_s_out), 0.0))
+        return (mdot - rho_noz_exit * A_noz * vj, st, mdot, vj, p_t_out,
+                rho_noz_exit, t_t_out, t_s_out)
 
     lo = max(V0, 0.5)
     hi = 2.6 * (2.0 * math.pi * min(gamma * RPM_REF * 1.4, RPM_MAX) / 60.0) * (D / 2)
@@ -719,13 +754,13 @@ def duct_point(gamma, V0, pitches, va_ref, n=60, D=D_ROTOR, r_hub=R_HUB,
     reasons = []
     if f_lo * f_hi > 0:
         solved, Va = False, None
-        _, st, mdot, Vj, p_t_out, rho_noz = march(lo)
+        _, st, mdot, Vj, p_t_out, rho_noz, t_t_out, t_s_out = march(lo)
         reasons.append("no continuity root at or above the ram flow")
     else:
         solved = True
         Va = brentq(lambda v: march(v)[0], lo, hi, xtol=1e-9, rtol=1e-12,
                     maxiter=300)
-        _, st, mdot, Vj, p_t_out, rho_noz = march(Va)
+        _, st, mdot, Vj, p_t_out, rho_noz, t_t_out, t_s_out = march(Va)
 
     thrust = mdot * (Vj - V0) if mdot > 0 else 0.0
     # Continuity is the invariant the march solves for, so it is the one that

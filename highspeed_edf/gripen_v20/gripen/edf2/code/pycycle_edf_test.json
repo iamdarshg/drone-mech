@@ -1,0 +1,325 @@
+{
+ "checks": [
+  {
+   "name": "pressure ratio exceeds 1 for every rotor",
+   "pass": true,
+   "detail": "prs=['1.0309', '1.0306', '1.0303']"
+  },
+  {
+   "name": "total temperature rises through all three rotors",
+   "pass": true,
+   "detail": "rises=['2.793', '2.793', '2.793'] K"
+  },
+  {
+   "name": "temperature rise equals P/(mdot*cp)",
+   "pass": true,
+   "detail": "worst relative error 4.611e-15"
+  },
+  {
+   "name": "every duty point solved",
+   "pass": true,
+   "detail": "8 of 8 solved"
+  },
+  {
+   "name": "pyCycle thrust within 8% of the strip model",
+   "pass": true,
+   "detail": "worst deviation 5.7%"
+  },
+  {
+   "name": "pyCycle mass flow matches the strip model within 5%",
+   "pass": true,
+   "detail": "worst deviation 0.00%"
+  },
+  {
+   "name": "enthalpy drop needs an area within 15% of the real exit",
+   "pass": true,
+   "detail": "worst deviation 10.6%"
+  },
+  {
+   "name": "nozzle exit is subsonic at every duty point",
+   "pass": true,
+   "detail": "range 0.360 to 0.500"
+  },
+  {
+   "name": "ambient station temperature is sane",
+   "pass": true,
+   "detail": "range 277.78 to 297.00 K"
+  },
+  {
+   "name": "480 km/h covers the drag budget",
+   "pass": true,
+   "detail": "pyCycle 81.59 N vs drag 79.10 N (1.031 x)"
+  },
+  {
+   "name": "the set of open items is exactly the expected one",
+   "pass": false,
+   "detail": "open=['the two models disagree on the 480 km/h verdict'] expected=['a fabricated second open item']"
+  }
+ ],
+ "open": [
+  {
+   "name": "the two models disagree on the 480 km/h verdict",
+   "detail": "strip 77.20 N (0.976 x drag), cycle 81.59 N (1.031 x)"
+  }
+ ],
+ "passed": 10,
+ "total": 11,
+ "points": [
+  {
+   "mdot_kg_s": 0.8105616097165023,
+   "thrust_N": 97.97711774596335,
+   "gross_thrust_N": 97.97711774596335,
+   "ram_drag_N": 0.0,
+   "nozzle_area_needed_m2": 0.005280360850792619,
+   "stage_power_shaft_W": [
+    -2206.9658550953955,
+    -2163.7486090944594,
+    -2208.457338292901
+   ],
+   "kmh": 0,
+   "strip_thrust_N": 99.86104367833583,
+   "strip_mdot_kg_s": 0.8105616097165023,
+   "strip_stage_P_W": [
+    2273.9901396383666,
+    2273.990399991407,
+    2273.9900683574665
+   ],
+   "strip_tip_mach": 0.6172257816410571,
+   "strip_exit_mach": 0.3620329682337792,
+   "strip_Vj": 123.19981908995506,
+   "prs": [
+    1.0308656133212437,
+    1.0305661323405517,
+    1.0302723987675224
+   ],
+   "tt_out_K": 296.52864658883146,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 0.9811345259074117,
+   "area_ratio_needed_over_real": 0.8940039406088146
+  },
+  {
+   "mdot_kg_s": 0.8243267990413198,
+   "thrust_N": 78.35944050010775,
+   "gross_thrust_N": 101.25811688662361,
+   "ram_drag_N": 22.898676386515866,
+   "nozzle_area_needed_m2": 0.005473748229681024,
+   "stage_power_shaft_W": [
+    -2168.800708458454,
+    -2172.0407648007686,
+    -2216.177641351527
+   ],
+   "kmh": 100,
+   "strip_thrust_N": 80.3786542451965,
+   "strip_mdot_kg_s": 0.8243267990413198,
+   "strip_stage_P_W": [
+    2273.9903764213905,
+    2273.9903999957533,
+    2273.990070618835
+   ],
+   "strip_tip_mach": 0.6254387098578542,
+   "strip_exit_mach": 0.36816343351802067,
+   "strip_Vj": 125.28601642618243,
+   "prs": [
+    1.0303446870195345,
+    1.0300551783854976,
+    1.0297711367358586
+   ],
+   "tt_out_K": 296.38873433711615,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 0.9748787316228373,
+   "area_ratio_needed_over_real": 0.9267458466405382
+  },
+  {
+   "mdot_kg_s": 0.8652639340105335,
+   "thrust_N": 64.14413422865319,
+   "gross_thrust_N": 112.21584277160854,
+   "ram_drag_N": 48.07170854295535,
+   "nozzle_area_needed_m2": 0.005441394813872117,
+   "stage_power_shaft_W": [
+    -2158.2285162791522,
+    -2200.406685640092,
+    -2243.021752893801
+   ],
+   "kmh": 200,
+   "strip_thrust_N": 65.7065991496386,
+   "strip_mdot_kg_s": 0.8652639340105335,
+   "strip_stage_P_W": [
+    2273.9901124701714,
+    2273.9902795316084,
+    2273.9903999904263
+   ],
+   "strip_tip_mach": 0.6499739276811068,
+   "strip_exit_mach": 0.3864054397001111,
+   "strip_Vj": 131.49377112994782,
+   "prs": [
+    1.028894393700541,
+    1.0286317777654765,
+    1.0283738917234237
+   ],
+   "tt_out_K": 295.9989454864842,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 0.9762205784318999,
+   "area_ratio_needed_over_real": 0.9212681753141597
+  },
+  {
+   "mdot_kg_s": 0.9319737907416795,
+   "thrust_N": 54.080317298975714,
+   "gross_thrust_N": 131.74720715283252,
+   "ram_drag_N": 77.6668898538568,
+   "nozzle_area_needed_m2": 0.005376200765084799,
+   "stage_power_shaft_W": [
+    -2210.204982271191,
+    -2250.3038044958816,
+    -2290.7887138130636
+   ],
+   "kmh": 300,
+   "strip_thrust_N": 54.32407512461767,
+   "strip_mdot_kg_s": 0.9319737907416795,
+   "strip_stage_P_W": [
+    2273.990399970849,
+    2273.990291069376,
+    2273.9903902856427
+   ],
+   "strip_tip_mach": 0.6904188909440184,
+   "strip_exit_mach": 0.4161698700272959,
+   "strip_Vj": 141.6226067702888,
+   "prs": [
+    1.026806593878618,
+    1.0265804045608025,
+    1.0263580026265098
+   ],
+   "tt_out_K": 295.437125244265,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 0.9955128950638776,
+   "area_ratio_needed_over_real": 0.9102303432100608
+  },
+  {
+   "mdot_kg_s": 0.9741278806572812,
+   "thrust_N": 50.133298197726404,
+   "gross_thrust_N": 144.84311102279062,
+   "ram_drag_N": 94.7098128250642,
+   "nozzle_area_needed_m2": 0.00534209699108313,
+   "stage_power_shaft_W": [
+    -2244.093388354292,
+    -2283.0434858092676,
+    -2322.3521065738205
+   ],
+   "kmh": 350,
+   "strip_thrust_N": 49.495987254582495,
+   "strip_mdot_kg_s": 0.9741278806572812,
+   "strip_stage_P_W": [
+    2273.9903999773087,
+    2273.990260833325,
+    2273.9899370371595
+   ],
+   "strip_tip_mach": 0.7160618468131057,
+   "strip_exit_mach": 0.4350067189497477,
+   "strip_Vj": 148.03278645859913,
+   "prs": [
+    1.0256360708974561,
+    1.02542912608683,
+    1.0252254933728462
+   ],
+   "tt_out_K": 295.1217840861022,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 1.0128760123495648,
+   "area_ratio_needed_over_real": 0.904456323363946
+  },
+  {
+   "mdot_kg_s": 1.0214714063723787,
+   "thrust_N": 46.76591831140914,
+   "gross_thrust_N": 160.26625919467523,
+   "ram_drag_N": 113.50034088326609,
+   "nozzle_area_needed_m2": 0.005308305788573353,
+   "stage_power_shaft_W": [
+    -2283.280821904873,
+    -2321.072816368679,
+    -2359.197023502174
+   ],
+   "kmh": 400,
+   "strip_thrust_N": 45.07921484698585,
+   "strip_mdot_kg_s": 1.0214714063723787,
+   "strip_stage_P_W": [
+    2273.9900803871524,
+    2273.9901543114534,
+    2273.990399996915
+   ],
+   "strip_tip_mach": 0.7450046019064205,
+   "strip_exit_mach": 0.45619382146859694,
+   "strip_Vj": 155.24275744576354,
+   "prs": [
+    1.024437617074768,
+    1.0242494992279307,
+    1.0240642571901504
+   ],
+   "tt_out_K": 294.7986533548662,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 1.0374164339407537,
+   "area_ratio_needed_over_real": 0.8987352241710533
+  },
+  {
+   "mdot_kg_s": 1.0733902988303083,
+   "thrust_N": 43.17354271989332,
+   "gross_thrust_N": 177.35148893087094,
+   "ram_drag_N": 134.1779462109776,
+   "nozzle_area_needed_m2": 0.005296347566612544,
+   "stage_power_shaft_W": [
+    -2327.7876689395725,
+    -2364.451811628183,
+    -2269.3305347430296
+   ],
+   "kmh": 450,
+   "strip_thrust_N": 40.96543586229786,
+   "strip_mdot_kg_s": 1.0733902988303083,
+   "strip_stage_P_W": [
+    2273.9895382538216,
+    2273.9902917504214,
+    2273.990337619297
+   ],
+   "strip_tip_mach": 0.7767699159283917,
+   "strip_exit_mach": 0.4794726113081646,
+   "strip_Vj": 163.16452962816842,
+   "prs": [
+    1.023245872269603,
+    1.0230755972208927,
+    1.0229077913209603
+   ],
+   "tt_out_K": 294.47706373003246,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 1.0539017054528077,
+   "area_ratio_needed_over_real": 0.8967106092142871
+  },
+  {
+   "mdot_kg_s": 1.106463767029993,
+   "thrust_N": 40.794054209431906,
+   "gross_thrust_N": 188.32712928067488,
+   "ram_drag_N": 147.533075071243,
+   "nozzle_area_needed_m2": 0.005299286602202182,
+   "stage_power_shaft_W": [
+    -2357.052601652455,
+    -2393.066655143136,
+    -2129.545037804988
+   ],
+   "kmh": 480,
+   "strip_thrust_N": 38.60106606187351,
+   "strip_mdot_kg_s": 1.106463767029993,
+   "strip_stage_P_W": [
+    2273.9897962332852,
+    2273.9901662779525,
+    2273.9900193939684
+   ],
+   "strip_tip_mach": 0.797018694455408,
+   "strip_exit_mach": 0.4943291536318816,
+   "strip_Vj": 168.22021098092932,
+   "prs": [
+    1.0225454884458312,
+    1.0223852800770843,
+    1.0222273273764402
+   ],
+   "tt_out_K": 294.28794038754774,
+   "a_exit_real_m2": 0.005906417870145746,
+   "thrust_ratio": 1.0568115954114652,
+   "area_ratio_needed_over_real": 0.897208209562629
+  }
+ ]
+}

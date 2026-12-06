@@ -18,3 +18,7 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# OpenMDAO writes a reports/ dir next to every model it builds
+*_out/
+__pycache__/
