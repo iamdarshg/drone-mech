@@ -1,0 +1,137 @@
+{
+ "checks": [
+  {
+   "name": "wing mode 1 96.2527 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "wing mode 2 161.2765 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "wing V_divergence 360.7845 m/s",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "wing V_flutter 192.6382 m/s",
+   "ok": true,
+   "detail": "expected 192.6382"
+  },
+  {
+   "name": "wing flutter_ratio 2.5685",
+   "ok": true,
+   "detail": "expected 2.5685"
+  },
+  {
+   "name": "canard mode 1 261.9750 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "canard mode 2 532.9196 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "canard V_divergence 670.0432 m/s",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "canard V_flutter 393.0894 m/s",
+   "ok": true,
+   "detail": "expected 393.0894"
+  },
+  {
+   "name": "canard flutter_ratio 5.2412",
+   "ok": true,
+   "detail": "expected 5.2412"
+  },
+  {
+   "name": "fin mode 1 85.9330 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "fin mode 2 141.3854 Hz",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "fin V_divergence 266.9073 m/s",
+   "ok": true,
+   "detail": "rel err 0.00e+00"
+  },
+  {
+   "name": "fin V_flutter 147.4238 m/s",
+   "ok": true,
+   "detail": "expected 147.4238"
+  },
+  {
+   "name": "fin flutter_ratio 1.9657",
+   "ok": true,
+   "detail": "expected 1.9657"
+  },
+  {
+   "name": "Theodorsen C(k->inf) -> 0.5",
+   "ok": true,
+   "detail": "|C| = 0.5000"
+  },
+  {
+   "name": "Theodorsen C(k->0) -> 1 - i*small",
+   "ok": true,
+   "detail": "C = 1.0000-0.0000j"
+  },
+  {
+   "name": "closed cell beats open seam by >100x",
+   "ok": true,
+   "detail": "J_open/J = 9.12e-03"
+  },
+  {
+   "name": "wrong B = rho*A + (k^2/b^2)*M finds NO flutter",
+   "ok": true,
+   "detail": "no crossing, as expected"
+  }
+ ],
+ "passed": 19,
+ "total": 19,
+ "components": {
+  "wing": {
+   "modes_Hz": [
+    96.25266183550526,
+    161.27651041348878
+   ],
+   "V_flutter": 192.63819255541097,
+   "V_divergence": 360.7845083972782,
+   "flutter_ratio": 2.5685092340721463,
+   "b_ref": 0.21,
+   "eaf": 0.45
+  },
+  "canard": {
+   "modes_Hz": [
+    261.9750099152898,
+    532.9195706929338
+   ],
+   "V_flutter": 393.0893684497256,
+   "V_divergence": 670.0432379673637,
+   "flutter_ratio": 5.241191579329675,
+   "b_ref": 0.09,
+   "eaf": 0.45
+  },
+  "fin": {
+   "modes_Hz": [
+    85.93304039870448,
+    141.3853662810974
+   ],
+   "V_flutter": 147.4237782319108,
+   "V_divergence": 266.9072999162781,
+   "flutter_ratio": 1.9656503764254774,
+   "b_ref": 0.15,
+   "eaf": 0.45
+  }
+ },
+ "tolerance": "1e-6 relative against struct/summary.json"
+}
