@@ -199,13 +199,55 @@ and pressure rise fall. A real map is required to do better:
 | 200 | 55.56 | 134.44 | 36.56 | 0.585 |
 | 300 | 83.33 | 148.09 | 30.02 | 0.720 |
 | 400 | 111.11 | 165.33 | 25.13 | 0.804 |
-| 480 | 133.33 | 181.01 | **22.10** | 0.848 |
+| 480 | 133.33 | 181.01 | ~~22.10~~ | 0.848 |
 
-**At 480 km/h this propulsion makes 22.10 N against 79.10 N of drag — a 3.58×
-thrust shortfall.** That agrees with the programme's own independent estimate
-(22.1 N) in `REPORT_480KMH_EDF_LIMIT.md`, computed by a different route, so the
-two are corroboration rather than a shared assumption. The gap is the design
-work, not a verdict (§9 item 8).
+**RETIRED: the 22.10 N row above.** It held mass flow fixed at its static value
+instead of solving the duct closure, and the fast blade-element path it used
+breaches momentum theory (FM 1.0533 / 1.0702 / 1.0622 after correcting my own
+mass-flow error in `fm_recheck.py`). Read §2.2.2 for the number that replaces
+it. The same applies to the 77.20 N / 0.976× figure once quoted from
+`staged_duct.json`.
+
+### 2.2.2 The 480 km/h closure that survives momentum theory (PROVENANCE: NATIVE)
+
+`REPORT_480_CLOSURE.md`. Scripts `edf2/code/momentum_path.py`, `cap_sweep.py`,
+`duct_closure.py`, `fm_recheck.py`; receipts `edf2/cap_sweep.json`,
+`edf2/duct_closure.json`.
+
+Each stage's rpm is trimmed, re-solving the momentum equilibrium at every trial
+rpm, to the 2,274 W per-motor **shaft** cap; then the duct is closed on ONE mass
+flow (`dp = ΣTᵢ/A_fan`, `Vj = √(V0² + 2dp/ρ)`, `mdot = ρA_noz·Vj`,
+`Va_face = A_noz·Vj/A_fan` as a fixed point, rpm re-trimmed at each trial).
+
+| km/h | Va_face (m/s) | dp (Pa) | Vj (m/s) | T per duct (N) | T 2 ducts (N) | residual |
+|---|---|---|---|---|---|---|
+| 0 | 119.304 | 9,077.5 | 121.739 | 97.785 | 195.570 | 5.21e-07 |
+| 100 | 121.452 | 8,934.7 | 123.931 | 78.624 | 157.248 | 7.45e-07 |
+| 200 | 127.811 | 8,527.7 | 130.419 | 64.420 | 128.840 | 4.87e-07 |
+| 300 | 138.121 | 7,913.2 | 140.939 | 53.569 | 107.138 | −2.84e-08 |
+| 350 | 144.634 | 7,551.8 | 147.586 | 49.043 | 98.086 | 6.78e-07 |
+| 400 | 151.969 | 7,167.0 | 155.070 | 44.977 | 89.954 | 2.26e-07 |
+| 450 | 160.052 | 6,766.9 | 163.319 | 41.291 | 82.582 | −2.18e-07 |
+| 480 | 165.231 | 6,522.6 | 168.603 | 39.235 | **78.471** | −9.54e-07 |
+
+**At 480 km/h: 78.471 N against 79.10 N drag = 0.992×.** All eight points
+converge (residual ≤ 9.5e-07). Electrical 7,992 W total = **1,332 W per motor**,
+inside the 2,664 W burst cap — the machine is thrust-limited at this speed, not
+power-limited.
+
+Per-stage at 480 km/h: 39,829 rpm / 14.704 N / FM 0.9122; 38,272 rpm / 15.053 N /
+FM 0.9350; 37,682 rpm / 15.266 N / FM 0.9490.
+
+**Not validated at static.** Root incidence there is 20.92 / 25.09 / 28.79°,
+past these sections' 11.2–12.5° stall angles, and FM falls monotonically
+0.7953 → 0.7365 → 0.6835 as incidence rises — three blades pushed past stall,
+not three healthy points. Only the forward-speed column is usable.
+
+**What the 0.992× does not mean.** It is the thrust/drag balance *given* the
+79.10 N drag, and that drag is ANALYTICAL (§9 item 6: no 3-D CL/CD exists in this
+programme). A 10 % drag error moves the verdict either way. The closure also
+assumes uniform `Va_face`, an isentropic nozzle, no duct loss, no lip separation
+and no swirl recovery.
 
 ### 2.2.1 Three models, one point, and a defect found by running a solver
 
@@ -236,11 +278,16 @@ equation for `vi`; its results are the admissible ones, and they sit inside the
 (2,697.03 / 3,060.46 W).
 
 At the same point stage 1 gives three answers — 38.5430 N (fast, invalid),
-9.9665 N (BEMT, FM 0.7738) and 81.9945 N (MRF, FM 0.4974). **The true thrust is
-not yet known to be nearer either end.** What is established is that any
-absolute thrust quoted from the fast path — including the 77.20 N "0.976× drag"
-figure once reported for 480 km/h — is optimistic and is retired. The 22.10 N
-figure above comes from the momentum route in §2.2 and is not affected.
+9.9665 N (BEMT, FM 0.7738) and 81.9945 N (MRF, FM 0.4974). **The true thrust at
+that isolated point is not yet known to be nearer either end.** What is
+established is that any absolute thrust quoted from the fast path — including the
+77.20 N "0.976× drag" figure once reported for 480 km/h — is optimistic and is
+retired.
+
+The 22.10 N figure in §2.2 is now retired too, but for the *other* reason: it
+held mass flow fixed at its static value instead of solving the duct closure.
+Neither of those retirements is undone by §2.2.2; that section replaces them with
+an 8-point sweep that satisfies momentum theory and passes one mass flow per duct.
 
 The MRF's own numbers are not yet a rotor-load measurement either: it absorbs
 30,710 W while `mdot·dp/rho` is only 10,327 W, so 66 % of the shaft work is
@@ -526,6 +573,12 @@ aircraft currently has **no measured drag polar at all** — §9 item 6), or bot
 Thrust required at each scale for 497 km/h: 8.6 / 17.3 / 34.4 / 61.1 / 215.0 kgf.
 Those are the numbers to beat.
 
+**Update (§2.2.2):** the staged six-motor duct now closes at 0.992× drag at
+480 km/h (78.471 N against 79.10 N) on the momentum-admissible path, so the
+propulsion side of this gap is closed to within the drag uncertainty. The scale
+rows above still describe a *single* 4.97 kgf fan, which is not the flight
+article; they are retained for the scale argument only.
+
 ### 7.2 Mass and T/W closure (`edf/motor_results.json` `mass`)
 
 | item | mass (kg) |
@@ -728,13 +781,15 @@ were settled.
 7. **Drag at cruise is quoted as 8.0 N (ASSUMED) in `servo_choice` and 4.01 N
    (NATIVE) in `sizing_summary`.** These cannot both be right.
 
-8. **480 km/h is the design target, and the current propulsion sizing does not
-   reach it.** The 4.97 kgf analytical thrust estimate is short by 4–8× at every
-   scale, and the single-92-mm-fan build tops out near 302–360 km/h. This is a
-   **gap to close, not a ceiling**: the levers are thrust per unit drag area
-   (annulus, rpm, stage count, fan efficiency) and CD₀, which is a build-up
-   because no solver polar exists (§9 item 6). Nobody should write "unreachable"
-   in this repo; write the shortfall and the lever.
+8. **480 km/h is the design target, and as of §2.2.2 the propulsion closes on it
+   at 0.992× drag — but that is a balance, not a demonstration.** The dominant
+   remaining uncertainty is the drag itself: 79.10 N is ANALYTICAL (§9 item 6),
+   so a 10 % drag error flips the verdict either way. The earlier 22.10 N /
+   3.58× shortfall and the 77.20 N / 0.976× figure are both RETIRED with reasons
+   in §2.2.2 and `REPORT_480_CLOSURE.md`. Nobody should write "unreachable" in
+   this repo; write the shortfall and the lever. The levers that remain are
+   CD₀ (needs a real solver polar) and, if a margin is wanted, higher per-motor
+   power, which raises T/W rather than lowering it (§2.2.2 cap sweep).
 
 9. **The canard has no hinge geometry** — the v20 cut contains 4 wing plates +
    4 horns and no hinged canard surface, so its hinge moment cannot be measured.
