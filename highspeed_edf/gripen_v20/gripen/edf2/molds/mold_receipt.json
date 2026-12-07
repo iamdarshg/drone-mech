@@ -120,6 +120,23 @@
      "cavity_volume_mm3": 282.76
     }
    ],
+   "step_roundtrip": {
+    "upper": {
+     "step": "stage1_mould_upper.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 21799.0
+    },
+    "lower": {
+     "step": "stage1_mould_lower.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 10323.1
+    },
+    "interference_mm3": 0.0,
+    "closes": true,
+    "ok": true
+   },
    "closed_pair": {
     "interference_mm3": 0.0,
     "ok": true
@@ -241,6 +258,23 @@
      "cavity_volume_mm3": 196.1
     }
    ],
+   "step_roundtrip": {
+    "upper": {
+     "step": "stage2_mould_upper.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 19350.6
+    },
+    "lower": {
+     "step": "stage2_mould_lower.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 9401.0
+    },
+    "interference_mm3": 0.0,
+    "closes": true,
+    "ok": true
+   },
    "closed_pair": {
     "interference_mm3": 0.0,
     "ok": true
@@ -362,6 +396,23 @@
      "cavity_volume_mm3": 136.85
     }
    ],
+   "step_roundtrip": {
+    "upper": {
+     "step": "stage3_mould_upper.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 17816.3
+    },
+    "lower": {
+     "step": "stage3_mould_lower.step",
+     "valid": true,
+     "solids": 1,
+     "volume_mm3": 8812.9
+    },
+    "interference_mm3": 0.0,
+    "closes": true,
+    "ok": true
+   },
    "closed_pair": {
     "interference_mm3": 0.0,
     "ok": true

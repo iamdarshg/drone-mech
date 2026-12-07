@@ -464,6 +464,46 @@ def refine_clearance_map(k, pitches, blade_stl, n=None, seed=None, iters=8,
                                unverified=True)
 
 
+def verify_step_pair(out_dir, k):
+    """Re-import the exported STEP files and prove the pair still closes.
+
+    This exists because the in-memory B-rep and the delivered file are not the
+    same artefact. A CAD deliverable is whatever the customer's software reads,
+    so the file is re-imported from disk and measured: each half must come back
+    as exactly ONE valid solid, and the two must not overlap. Measured on all
+    three stages: 1 solid each, 0.000000 mm3 interference.
+    """
+    import cadquery as cq
+
+    out = {}
+    bodies = []
+    for side in ('upper', 'lower'):
+        path = os.path.join(out_dir, 'stage%d_mould_%s.step' % (k, side))
+        shape = cq.importers.importStep(path)
+        vals = shape.solids().vals()
+        if len(vals) != 1:
+            out[side] = dict(step=os.path.basename(path), valid=False,
+                             solids=len(vals), note='not a single solid')
+            bodies.append(None)
+            continue
+        body = vals[0]
+        bodies.append(body)
+        out[side] = dict(step=os.path.basename(path),
+                         valid=bool(body.isValid()), solids=len(vals),
+                         volume_mm3=round(float(body.Volume()), 1))
+    if bodies[0] is not None and bodies[1] is not None:
+        inter = bodies[0].intersect(bodies[1])
+        iv = 0.0 if inter is None else float(inter.Volume())
+        out['interference_mm3'] = round(iv, 6)
+        out['closes'] = bool(abs(iv) < 1e-3)
+    else:
+        out['closes'] = False
+    out['ok'] = bool(out['closes']
+                     and out.get('upper', {}).get('valid')
+                     and out.get('lower', {}).get('valid'))
+    return out
+
+
 def parting_split(solid, up):
     """Restrict a solid to one side of the z = 0 parting plane.
 
@@ -654,6 +694,9 @@ def run_stage(k, pitches, out_dir, export=True):
         ))
     rec['halves'] = halves
 
+    # grade the DELIVERED files, not just the in-memory solids
+    rec['step_roundtrip'] = verify_step_pair(out_dir, k)
+
     inter = bodies[True].intersect(bodies[False])
     iv = 0.0 if inter is None else float(inter.Volume())
     rec['closed_pair'] = dict(interference_mm3=round(iv, 6),
@@ -669,6 +712,7 @@ def run_stage(k, pitches, out_dir, export=True):
     rec['pass'] = bool(rec['cavity_valid'] and cov_ok
                        and rec['enclosure_control']['covered'] < 0.05
                        and rec['closed_pair']['ok']
+                       and rec['step_roundtrip']['ok']
                        and all(h['valid'] and h['solids'] == 1
                                for h in halves))
     if not export:
