@@ -45,20 +45,56 @@ MOTORS = {
         copper_mass=0.008, r_th=4.0),
 }
 
-# airframe drag: my own estimate, NOT the aero engineer's report (absent at
-# time of writing).  Same Cd0 the scale table assumes, planform from it.
-S_PLAN = 0.483          # m2, SCALE.md:22
-CD0_AIRFRAME = 0.030    # SCALE.md:12 assumption
+# Airframe drag reference.  This block used to say "my own estimate, NOT the
+# aero engineer's report (absent at time of writing)" and carried S_PLAN 0.483
+# with CD0 0.030.  The report now exists, so the placeholder is replaced by it.
+#
+# The polar is a BUILD-UP, not a solution (HANDOFF.md:39): 1.5868 m2 wetted,
+# fully turbulent Cf = 0.074/Re^0.2 at Re 1.42e7 gives a skin-friction drag
+# area of 0.004358 m2.  Against the scaled reference area from aero/trim.json
+# (S_ref_full 27.46071 m2 x scale 0.1132666^2 = 0.352302 m2) that is a floor
+# CD0 of 0.01237, and the build-up with a 10 % allowance is CD0 0.0206 at
+# build-up/floor = 1.51, inside the 1.2-2.2 band a real build-up occupies.
+# Consistency check: q(480 km/h) * 0.3523 * 0.0206 = 79.03 N, which is the
+# DRAG_480 = 79.10 N the propulsion closure uses; the 0.07 N difference is the
+# CD0 being rounded to four digits.  Two different drag models in this repo
+# (0.483 m2 at CD0 0.030 = 115.1 N at 480 km/h) disagreed by a factor of 1.46
+# and only the build-up one is traceable, so the placeholder is retired.
+S_REF = 27.46071 * 0.1132666 ** 2      # m2, aero/trim.json S_ref_full x scale^2
+S_PLAN = 0.4832         # m2 planform, kept for wing-loading and aspect ratio
+CD0_AIRFRAME = 0.0206   # HANDOFF.md:39 build-up, 10 % allowance on 0.01873
 AR = (0.85 ** 2) / S_PLAN
 K_IND = 1.0 / (math.pi * AR * 0.80)
 
 
+TOTAL_MASS = 3.0        # kg, used only as drag_n's last-resort default
+
+
+CL_VALID_MAX = 1.3      # trimmed CL above which the polar's induced term is fiction
+
+
 def drag_n(v, mass_kg=None):
-    """Airframe drag at speed v [m/s]; induced term from the trimmed CL."""
+    """Airframe drag at speed v [m/s]; induced term from the trimmed CL.
+
+    Uses S_REF (the reference area the CD0 build-up was derived against), not
+    S_PLAN.  Mixing the two was worth a factor of 1.37 at 480 km/h.
+
+    TOTAL_MASS lives at module scope, not in the __main__ block: defined there
+    it made this function work when run as a script and raise NameError for
+    every importer.  A default that only exists during __main__ is not a
+    default.
+
+    Validity: below roughly 60 km/h at flying mass the trimmed CL exceeds
+    CL_VALID_MAX and the returned induced term is not usable -- v = 8.33 m/s
+    gives CL 5.24 and 109.6 N, which is a statement that this polar was never
+    fitted down there, not a drag figure.  Callers below that speed must
+    supply their own low-speed model.  The caller-visible signal is the
+    returned cl, so check it.
+    """
     q = 0.5 * C.RHO * v * v
     w = (mass_kg or TOTAL_MASS) * C.G
-    cl = w / (q * S_PLAN)
-    return q * S_PLAN * (CD0_AIRFRAME + K_IND * cl * cl), cl
+    cl = w / (q * S_REF)
+    return q * S_REF * (CD0_AIRFRAME + K_IND * cl * cl), cl
 
 
 def rotor_torque(rpm, design=None, n=90):
@@ -308,7 +344,6 @@ def main():
 
 
 if __name__ == "__main__":
-    TOTAL_MASS = 3.0
     main()
 
 
