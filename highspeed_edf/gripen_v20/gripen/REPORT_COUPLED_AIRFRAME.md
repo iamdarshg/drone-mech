@@ -139,7 +139,8 @@ and compares against the FE reaction: 11.120 vs 11.121 N·m, relative agreement
 | `aeroelastic_loop_test.py` | **7/7** — fixed-point residual 5.1e-08, relaxation-independent to 1e-09 |
 | `beam_model_test.py` | **19/19** — all 0.00e+00 on six flutter/divergence figures |
 | `thermal_network.py` self-test | 10/10, including a collapsed-network check against the old single-node model at 2.56e-08 |
-| `verify_coupled_report.py` | **41/41** ? re-derives every figure above from the models, reads no report text |
+| `verify_coupled_report.py` | **47/47** ? re-derives every figure above from the models, reads no report text, and also grades the MASTER.md ?6.3 table |
+| `redtest_master_table.py` | 3 mutants (fin ratio back to the 75 m/s value, wing ratio fabricated, 39.16 ?C moved) ? **all caught**, file restored byte-identical |
 | `stage_geometry.py` | 35/35, all five solids watertight |
 | `cam_blade.py` | 0 gouges, contact 1.00, pair coverage 0.9672–0.9726 |
 | `mold_cavity.py` | enclosure 0.9980/0.9988/1.0000, holdout 0.9968/0.9984/0.9996, interference 0.000000 mm³ |

@@ -81,7 +81,29 @@ chk("110 and 133 m/s give the SAME fin point", abs(sw[0]["lift_ratio"]-sw[1]["li
     "%.8f vs %.8f"%(sw[0]["lift_ratio"],sw[1]["lift_ratio"]))
 chk("that plateau is the 134 m/s VLM case", abs(sw[1]["lift_ratio"]-0.87119)<1e-4, "%.5f"%sw[1]["lift_ratio"])
 
+# ---- 11: MASTER.md 6.3, because the source of truth is a deliverable too
+import re as _re
+_m=open(os.path.join(HERE,"..","..","MASTER.md"),encoding="utf-8").read()
+_i=_m.find("### 6.3 Flutter and divergence")
+_seg=_m[_i:_i+2600] if _i>=0 else ""
+chk("MASTER 6.3 exists", _i>=0, "pos %d"%_i)
+for _nm,_vf,_vd in (("wing",1.4448,2.7059),("canard",2.9482,5.0253),("fin",1.1057,2.0018)):
+    _row=[l for l in _seg.splitlines() if l.startswith("| %s |"%_nm)]
+    _ok=False; _why="row missing"
+    if _row:
+        _c=[c.strip().strip("*") for c in _row[0].split("|")]
+        # split('|') yields a leading empty field, so:
+        # _c[1]=surf _c[2]=modes _c[3]=Vf _c[4]=Vd _c[5]=ratio75 _c[6]=ratio480 _c[7]=divratio
+        _ok=(abs(float(_c[6])-_vf)<6e-4 and abs(float(_c[7])-_vd)<6e-4)
+        _why="ratio480 %s ratioD %s"%(_c[6],_c[7])
+    chk("MASTER 6.3 %s row"%_nm,_ok,_why)
+chk("MASTER 6.3 drops the 75 m/s ratio as the headline",
+    "Read the 480 km/h column" in _seg, "guidance line present")
+chk("MASTER 6.3 states the 39.16 C crossing","39.16" in _seg,
+    "crossing quoted")
+
 n=sum(1 for _,c,_ in ok if c); print("\n%d/%d PASS"%(n,len(ok)))
+sys.exit(0 if n==len(ok) else 1)
 sys.exit(0 if n==len(ok) else 1)
 sys.exit(0 if n==len(ok) else 1)
 sys.exit(0 if n==len(ok) else 1)

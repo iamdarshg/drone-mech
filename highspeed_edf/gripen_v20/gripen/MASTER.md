@@ -636,15 +636,28 @@ Source: `struct/margins_final.json`, `struct/loadcases.csv`.
 
 ### 6.3 Flutter and divergence (PROVENANCE: NATIVE)
 
-| surface | modes (Hz) | V_flutter (m/s) | V_divergence (m/s) | flutter ratio | divergence ratio |
-|---|---|---|---|---|---|
-| wing | 96.253, 161.277 | 192.638 | 360.785 | 2.569 | 4.810 |
-| canard | 261.975, 532.920 | 393.089 | 670.043 | 5.241 | 8.934 |
-| fin | 85.933, 141.385 | 147.424 | 266.907 | **1.966** | 3.559 |
+| surface | modes (Hz) | V_flutter (m/s) | V_divergence (m/s) | ratio vs 75 m/s | ratio vs 480 km/h | divergence ratio vs 480 km/h |
+|---|---|---|---|---|---|---|
+| wing | 96.253, 161.277 | 192.638 | 360.785 | 2.569 | **1.445** | 2.706 |
+| canard | 261.975, 532.920 | 393.089 | 670.043 | 5.241 | **2.948** | 5.025 |
+| fin | 85.933, 141.385 | 147.424 | 266.907 | 1.966 | **1.106** | 2.002 |
 
-**The fin is the flutter-critical surface** (ratio 1.97 against the wing's 2.57).
-Minimum flutter speed 147.4 m/s = 530.7 km/h. EAF 0.45 is an ASSUMED value, not
-a measured mode shape.
+**Read the 480 km/h column, not the 75 m/s one.** The `flutter ratio` column that
+used to live here was `V_flutter / 75.0`, where 75 is a `VMAX_REF` constant in the
+reference script and is not this aircraft's design speed. Against the actual
+design point (480 km/h = 133.333 m/s) the fin has **11 % of speed margin**, not
+97 %, and it is the flutter-critical surface by a wide margin — the wing has 44 %
+and the canard 195 %.
+
+Worse, the margin falls as the structure warms. `airframe_coupling.py` derates E
+and G with temperature, and bisection puts the fin's flutter speed equal to the
+design speed at **39.16 °C structure temperature**. At the coupled design-point
+structure temperature of 26.66 °C the fin margin is 1.0938. Minimum flutter speed
+147.4 m/s = 530.7 km/h at 25 °C. EAF 0.45 is an ASSUMED value, not a measured
+mode shape, and this is linear strip theory with no body-freedom mode.
+
+Full derivation: `REPORT_COUPLED_AIRFRAME.md` §2. Gate:
+`edf2/code/verify_coupled_report.py`.
 
 ### 6.4 Buckling
 
