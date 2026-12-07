@@ -1,0 +1,402 @@
+{
+ "design": {
+  "speed_kmh": 480.0,
+  "per_motor_electrical_W": 2664.0,
+  "motors": 6,
+  "shaft_total_W": 6821.341484749745
+ },
+ "cruise": [
+  {
+   "speed_kmh": 200.0,
+   "speed_mps": 55.55555555555556,
+   "load_factor": 1.0,
+   "mass_kg": 2.0,
+   "weight_N": 19.6133,
+   "thermal_temp_c": 26.656750267724668,
+   "S_ref_m2": 0.3523023094899772,
+   "CL": 0.029449240465074474,
+   "CD": 0.02083081665563648,
+   "drag_N": 13.873398765463262,
+   "thrust_available_N": 131.406607139726,
+   "thrust_required_N": 13.873398765463262,
+   "thrust_margin_N": 117.53320837426273,
+   "thrust_moment_Nm": 22.26316246549003,
+   "duct": {
+    "thrust_per_duct_N": 65.703303569863,
+    "total_thrust_N": 131.406607139726,
+    "mdot_kg_s": 0.8652481215370137,
+    "shaft_power_total_W": 6821.541308374373,
+    "stage_rpm": [
+     38875.732421875,
+     37456.6650390625,
+     37009.8876953125
+    ]
+   },
+   "components": {
+    "wing": {
+     "modes_Hz": [
+      95.22200116354652,
+      159.5495830465669
+     ],
+     "tip_deflection_mm": 0.16223608748236515,
+     "tip_twist_deg": -0.027905372204327577,
+     "root_bending_moment_Nm": 1.2437061686778357,
+     "root_torque_Nm": 0.5149313708499853,
+     "root_shear_N": 7.164566442474689,
+     "tip_chord": 0.23498488790745525,
+     "V_divergence_mps": 356.9212759983461,
+     "V_flutter_mps": 190.627901496643,
+     "b_ref_m": 0.21
+    },
+    "canard": {
+     "modes_Hz": [
+      259.16981645224683,
+      527.2131390016456
+     ],
+     "tip_deflection_mm": 0.06953475419375099,
+     "tip_twist_deg": -0.03023728129368413,
+     "root_bending_moment_Nm": 0.16808215509469146,
+     "root_torque_Nm": 0.063369595731749,
+     "root_shear_N": 2.5113108007084812,
+     "tip_chord": 0.05217806690346346,
+     "V_divergence_mps": 662.8685043322033,
+     "V_flutter_mps": 390.738218367575,
+     "b_ref_m": 0.09
+    },
+    "fin": {
+     "modes_Hz": [
+      85.01288086217806,
+      139.87143063390943
+     ],
+     "tip_deflection_mm": 0.34410859572315994,
+     "tip_twist_deg": -0.08844561760552123,
+     "root_bending_moment_Nm": 0.46094208334022846,
+     "root_torque_Nm": 0.23295757511336582,
+     "root_shear_N": 4.482342655033753,
+     "tip_chord": 0.07084154531185494,
+     "V_divergence_mps": 264.0492921398154,
+     "V_flutter_mps": 145.42286816965625,
+     "b_ref_m": 0.15
+    }
+   },
+   "provenance": {
+    "loads": "VLM strip table, mirror-averaged onto measured stations (NATIVE)",
+    "trim": "steady strip loads, no alpha re-solve (PROPAGATED)",
+    "flutter": "k-method on the beam modes at this temperature (NATIVE)",
+    "thermal": "coupled 4-node network with ASSUMED resistances (BOUND)",
+    "drag": "CD0 0.0206 build-up on S_ref 0.3523 m2 (ANALYTICAL)"
+   }
+  },
+  {
+   "speed_kmh": 300.0,
+   "speed_mps": 83.33333333333333,
+   "load_factor": 1.0,
+   "mass_kg": 2.0,
+   "weight_N": 19.6133,
+   "thermal_temp_c": 26.656750267724668,
+   "S_ref_m2": 0.3523023094899772,
+   "CL": 0.01308855131781088,
+   "CD": 0.02064559341345906,
+   "drag_N": 30.937588695944587,
+   "thrust_available_N": 108.64091196396693,
+   "thrust_required_N": 30.937588695944587,
+   "thrust_margin_N": 77.70332326802234,
+   "thrust_moment_Nm": 18.40615419650077,
+   "duct": {
+    "thrust_per_duct_N": 54.320455981983464,
+    "total_thrust_N": 108.64091196396693,
+    "mdot_kg_s": 0.9319558053319061,
+    "shaft_power_total_W": 6821.436711585863,
+    "stage_rpm": [
+     40866.69921875,
+     39167.48046875,
+     38428.955078125
+    ]
+   },
+   "components": {
+    "wing": {
+     "modes_Hz": [
+      95.22200116354652,
+      159.5495830465669
+     ],
+     "tip_deflection_mm": 0.16501705451528467,
+     "tip_twist_deg": -0.028382975950843863,
+     "root_bending_moment_Nm": 1.264962471056089,
+     "root_torque_Nm": 0.5232250759545929,
+     "root_shear_N": 7.282043788292375,
+     "tip_chord": 0.23498488790745525,
+     "V_divergence_mps": 356.9212759983461,
+     "V_flutter_mps": 190.627901496643,
+     "b_ref_m": 0.21
+    },
+    "canard": {
+     "modes_Hz": [
+      259.16981645224683,
+      527.2131390016456
+     ],
+     "tip_deflection_mm": 0.07072163845440643,
+     "tip_twist_deg": -0.03075126655807659,
+     "root_bending_moment_Nm": 0.17091789806821522,
+     "root_torque_Nm": 0.06425987126101355,
+     "root_shear_N": 2.5495462562857196,
+     "tip_chord": 0.05217806690346346,
+     "V_divergence_mps": 662.8685043322033,
+     "V_flutter_mps": 390.738218367575,
+     "b_ref_m": 0.09
+    },
+    "fin": {
+     "modes_Hz": [
+      85.01288086217806,
+      139.87143063390943
+     ],
+     "tip_deflection_mm": 0.34930017888429915,
+     "tip_twist_deg": -0.08946305163671656,
+     "root_bending_moment_Nm": 0.4651998455834432,
+     "root_torque_Nm": 0.22859318540083198,
+     "root_shear_N": 4.448384517305843,
+     "tip_chord": 0.07084154531185494,
+     "V_divergence_mps": 264.0492921398154,
+     "V_flutter_mps": 145.42286816965625,
+     "b_ref_m": 0.15
+    }
+   },
+   "provenance": {
+    "loads": "VLM strip table, mirror-averaged onto measured stations (NATIVE)",
+    "trim": "steady strip loads, no alpha re-solve (PROPAGATED)",
+    "flutter": "k-method on the beam modes at this temperature (NATIVE)",
+    "thermal": "coupled 4-node network with ASSUMED resistances (BOUND)",
+    "drag": "CD0 0.0206 build-up on S_ref 0.3523 m2 (ANALYTICAL)"
+   }
+  },
+  {
+   "speed_kmh": 400.0,
+   "speed_mps": 111.11111111111111,
+   "load_factor": 1.0,
+   "mass_kg": 2.0,
+   "weight_N": 19.6133,
+   "thermal_temp_c": 26.656750267724668,
+   "S_ref_m2": 0.3523023094899772,
+   "CL": 0.007362310116268618,
+   "CD": 0.02061442604097728,
+   "drag_N": 54.91712735328465,
+   "thrust_available_N": 90.15271934184614,
+   "thrust_required_N": 54.91712735328465,
+   "thrust_margin_N": 35.23559198856149,
+   "thrust_moment_Nm": 15.273848713551308,
+   "duct": {
+    "thrust_per_duct_N": 45.07635967092307,
+    "total_thrust_N": 90.15271934184614,
+    "mdot_kg_s": 1.0214571942019308,
+    "shaft_power_total_W": 6821.4933806807985,
+    "stage_rpm": [
+     43718.26171875,
+     41669.921875,
+     40560.302734375
+    ]
+   },
+   "components": {
+    "wing": {
+     "modes_Hz": [
+      95.22200116354652,
+      159.5495830465669
+     ],
+     "tip_deflection_mm": 0.16677240642292293,
+     "tip_twist_deg": -0.02868444038304262,
+     "root_bending_moment_Nm": 1.278379491282091,
+     "root_torque_Nm": 0.5284600790684121,
+     "root_shear_N": 7.356195722000872,
+     "tip_chord": 0.23498488790745525,
+     "V_divergence_mps": 356.9212759983461,
+     "V_flutter_mps": 190.627901496643,
+     "b_ref_m": 0.21
+    },
+    "canard": {
+     "modes_Hz": [
+      259.16981645224683,
+      527.2131390016456
+     ],
+     "tip_deflection_mm": 0.07147080215409266,
+     "tip_twist_deg": -0.031075695076526914,
+     "root_bending_moment_Nm": 0.1727078246582104,
+     "root_torque_Nm": 0.06482181494107853,
+     "root_shear_N": 2.57368055169181,
+     "tip_chord": 0.05217806690346346,
+     "V_divergence_mps": 662.8685043322033,
+     "V_flutter_mps": 390.738218367575,
+     "b_ref_m": 0.09
+    },
+    "fin": {
+     "modes_Hz": [
+      85.01288086217806,
+      139.87143063390943
+     ],
+     "tip_deflection_mm": 0.35257711647388346,
+     "tip_twist_deg": -0.09010525801543796,
+     "root_bending_moment_Nm": 0.46788735355720296,
+     "root_torque_Nm": 0.22583837395686807,
+     "root_shear_N": 4.4269500734085465,
+     "tip_chord": 0.07084154531185494,
+     "V_divergence_mps": 264.0492921398154,
+     "V_flutter_mps": 145.42286816965625,
+     "b_ref_m": 0.15
+    }
+   },
+   "provenance": {
+    "loads": "VLM strip table, mirror-averaged onto measured stations (NATIVE)",
+    "trim": "steady strip loads, no alpha re-solve (PROPAGATED)",
+    "flutter": "k-method on the beam modes at this temperature (NATIVE)",
+    "thermal": "coupled 4-node network with ASSUMED resistances (BOUND)",
+    "drag": "CD0 0.0206 build-up on S_ref 0.3523 m2 (ANALYTICAL)"
+   }
+  },
+  {
+   "speed_kmh": 480.00000000000006,
+   "speed_mps": 133.33333333333334,
+   "load_factor": 1.0,
+   "mass_kg": 2.0,
+   "weight_N": 19.6133,
+   "thermal_temp_c": 26.656750267724668,
+   "S_ref_m2": 0.3523023094899772,
+   "CL": 0.005112715358519873,
+   "CD": 0.02060695700278611,
+   "drag_N": 79.05201080854847,
+   "thrust_available_N": 77.19531101406233,
+   "thrust_required_N": 79.05201080854847,
+   "thrust_margin_N": -1.856699794486147,
+   "thrust_moment_Nm": 13.078579441996276,
+   "duct": {
+    "thrust_per_duct_N": 38.59765550703116,
+    "total_thrust_N": 77.19531101406233,
+    "mdot_kg_s": 1.1064471170663406,
+    "shaft_power_total_W": 6821.341484749745,
+    "stage_rpm": [
+     46606.4453125,
+     44258.4228515625,
+     42826.5380859375
+    ]
+   },
+   "components": {
+    "wing": {
+     "modes_Hz": [
+      95.22200116354652,
+      159.5495830465669
+     ],
+     "tip_deflection_mm": 0.16677240642292293,
+     "tip_twist_deg": -0.02868444038304262,
+     "root_bending_moment_Nm": 1.278379491282091,
+     "root_torque_Nm": 0.5284600790684121,
+     "root_shear_N": 7.356195722000872,
+     "tip_chord": 0.23498488790745525,
+     "V_divergence_mps": 356.9212759983461,
+     "V_flutter_mps": 190.627901496643,
+     "b_ref_m": 0.21
+    },
+    "canard": {
+     "modes_Hz": [
+      259.16981645224683,
+      527.2131390016456
+     ],
+     "tip_deflection_mm": 0.07147080215409266,
+     "tip_twist_deg": -0.031075695076526914,
+     "root_bending_moment_Nm": 0.1727078246582104,
+     "root_torque_Nm": 0.06482181494107853,
+     "root_shear_N": 2.57368055169181,
+     "tip_chord": 0.05217806690346346,
+     "V_divergence_mps": 662.8685043322033,
+     "V_flutter_mps": 390.738218367575,
+     "b_ref_m": 0.09
+    },
+    "fin": {
+     "modes_Hz": [
+      85.01288086217806,
+      139.87143063390943
+     ],
+     "tip_deflection_mm": 0.35257711647388346,
+     "tip_twist_deg": -0.09010525801543796,
+     "root_bending_moment_Nm": 0.46788735355720296,
+     "root_torque_Nm": 0.22583837395686807,
+     "root_shear_N": 4.4269500734085465,
+     "tip_chord": 0.07084154531185494,
+     "V_divergence_mps": 264.0492921398154,
+     "V_flutter_mps": 145.42286816965625,
+     "b_ref_m": 0.15
+    }
+   },
+   "provenance": {
+    "loads": "VLM strip table, mirror-averaged onto measured stations (NATIVE)",
+    "trim": "steady strip loads, no alpha re-solve (PROPAGATED)",
+    "flutter": "k-method on the beam modes at this temperature (NATIVE)",
+    "thermal": "coupled 4-node network with ASSUMED resistances (BOUND)",
+    "drag": "CD0 0.0206 build-up on S_ref 0.3523 m2 (ANALYTICAL)"
+   }
+  }
+ ],
+ "load_cases": [
+  {
+   "n": 1.0,
+   "wing_tip_mm": 0.16677240642292293,
+   "wing_root_M_Nm": 1.278379491282091,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.005112715358519873
+  },
+  {
+   "n": 2.0,
+   "wing_tip_mm": 0.6623118708684215,
+   "wing_root_M_Nm": 5.076999229017039,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.010225430717039746
+  },
+  {
+   "n": 3.0,
+   "wing_tip_mm": 1.4798417862882545,
+   "wing_root_M_Nm": 11.344062263862458,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.015338146075559621
+  },
+  {
+   "n": 4.0,
+   "wing_tip_mm": 2.6128738082099843,
+   "wing_root_M_Nm": 20.029974979491787,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.020450861434079492
+  },
+  {
+   "n": 6.0,
+   "wing_tip_mm": 5.80207221200283,
+   "wing_root_M_Nm": 44.479706041091255,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.030676292151119243
+  },
+  {
+   "n": 9.0,
+   "wing_tip_mm": 8.703108318004245,
+   "wing_root_M_Nm": 66.7195590616553,
+   "wing_Vf": 190.627901496643,
+   "CL": 0.04601443822667886
+  }
+ ],
+ "thermal": {
+  "burst_to_limit_s": 11.63999999999984,
+  "binding_node": "winding",
+  "stable": true,
+  "winding_ss_C": null,
+  "stator_ss_C": null,
+  "esc_ss_C": 144.5602379882446,
+  "pack_ss_C": null,
+  "refused_ss": [
+   "winding",
+   "stator",
+   "pack"
+  ],
+  "note": "burst is the designed limit; steady states above UNSURVIVABLE_FACTOR are withheld because they describe a node that cannot shed its loss"
+ },
+ "structure_temperature_C": 26.656750267724668,
+ "constants": {
+  "X_CG_M": 0.16057805881999998,
+  "X_DUCT_M": 0.33,
+  "X_TAIL_M": 0.56,
+  "T_REF_C": 25.0,
+  "T_SOFT_C": 60.0,
+  "E_LOSS_FRAC_AT_SOFT": 0.45
+ }
+}

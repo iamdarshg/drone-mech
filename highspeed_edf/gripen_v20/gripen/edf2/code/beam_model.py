@@ -150,8 +150,37 @@ def solve_beam(x, EI, GJ, m, Ip, q, mz=None):
     d = np.zeros(3 * nn)
     d[free] = np.linalg.solve(K[np.ix_(free, free)], F[free])
     r = K @ d - F
+    # Reaction at the clamped node 0. The three DOF are (w, theta, phi), so the
+    # three reactions are a shear force, a bending moment and a torque. They are
+    # SCALARS, not arrays: indexing them is a bug, and the names say which is
+    # which rather than reusing Mx/My axes that mean nothing here.
     return dict(w=d[0::3], theta=d[1::3], phi=d[2::3], d=d,
-                reaction_Fz=r[0], reaction_Mx=r[1], reaction_My=r[2])
+                reaction_shear_N=float(r[0]),
+                reaction_bending_Nm=float(r[1]),
+                reaction_torque_Nm=float(r[2]))
+
+
+def statics_MV(x, q):
+    """Root-referenced shear and bending moment by integrating the span load.
+
+    Independent of the FE solve on purpose: if the two disagree the FE or the
+    load application is wrong, and computing it once by each route is how that
+    gets noticed.
+    """
+    x = np.asarray(x, float)
+    q = np.asarray(q, float)
+    v = np.zeros_like(q)
+    mom = np.zeros_like(q)
+    for i in range(len(x) - 1, -1, -1):
+        if i == len(x) - 1:
+            v[i] = 0.0
+            mom[i] = 0.0
+        else:
+            dx = x[i + 1] - x[i]
+            v[i] = v[i + 1] + 0.5 * (q[i] + q[i + 1]) * dx
+            mom[i] = mom[i + 1] + v[i + 1] * dx + 0.5 * (q[i] * dx) * (dx / 3.0) \
+                + 0.5 * (q[i + 1] * dx) * (2.0 * dx / 3.0)
+    return mom, v
 
 
 def beam_modes(K, Mmat, nmodes=4):

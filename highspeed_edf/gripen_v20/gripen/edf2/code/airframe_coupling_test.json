@@ -1,0 +1,66 @@
+{
+ "checks": [
+  {
+   "name": "at T_REF the coupling reduces to the reference table",
+   "ok": true,
+   "detail": "worst rel err 0.00e+00 | wing Vf 192.638/192.638 Vd 360.78/360.78 | canard Vf 393.089/393.089 Vd 670.04/670.04 | fin Vf 147.424/147.424 Vd 266.91/266.91"
+  },
+  {
+   "name": "heating at 60 C lowers flutter on every component",
+   "ok": true,
+   "detail": "wing 192.6->142.9 canard 393.1->291.5 fin 147.4->109.3"
+  },
+  {
+   "name": "the thermal flutter loss is bounded (0.5x, 1.0x)",
+   "ok": true,
+   "detail": "wing 0.742 canard 0.742 fin 0.742"
+  },
+  {
+   "name": "9 g root moment is 8-10x the 1 g value",
+   "ok": true,
+   "detail": "ratio 9.000 (1g 1.278 N.m, 9g 11.505 N.m)"
+  },
+  {
+   "name": "FE reaction agrees with independent statics to 5%",
+   "ok": true,
+   "detail": "FE 11.505 vs statics 11.507 N.m (rel 1.37e-04)"
+  },
+  {
+   "name": "VLM strips sum to the aircraft weight",
+   "ok": true,
+   "detail": "sum 19.6133 N vs W 19.6133 N"
+  },
+  {
+   "name": "480 km/h thrust margin is negative (77.2 vs 79.1 N)",
+   "ok": true,
+   "detail": "margin -1.857 N (thrust 77.20, drag 79.05)"
+  },
+  {
+   "name": "steady states above 2x limit are refused",
+   "ok": true,
+   "detail": "survivable {'winding': False, 'stator': False, 'esc': False, 'pack': False}"
+  }
+ ],
+ "passed": 8,
+ "total": 8,
+ "flutter_cold": {
+  "wing": 192.63819255541097,
+  "canard": 393.0893684497256,
+  "fin": 147.4237782319108
+ },
+ "flutter_hot": {
+  "wing": 142.86430721909522,
+  "canard": 291.5228779590201,
+  "fin": 109.33240010851837
+ },
+ "root_moment": {
+  "1.0": {
+   "fe": 1.2783794912847466,
+   "statics": 1.2785548596432277
+  },
+  "9.0": {
+   "fe": 11.50541542156095,
+   "statics": 11.506993736789047
+  }
+ }
+}
