@@ -1,5 +1,23 @@
 # 480 km/h, properly closed: 78.471 N against 79.10 N of drag
 
+> **SUPERSEDED (goal round 9).** The 78.471 N in this report is wrong, and the
+> reason is in this report's own subject matter. `duct_closure.py` computes the
+> nozzle exit as `vj = sqrt(V0^2 + 2*dp/rho)` applied to TOTAL pressure. That
+> converts every pascal of total pressure into dynamic head and removes no
+> temperature — the same incompressible form that was already removed from
+> `staged_blades.march`. This report fixed the stage model (fast path →
+> momentum/BEMT) and left the nozzle model broken, so it has one correct half
+> and one wrong half.
+>
+> With both halves correct (`edf2/code/closure_momentum.py`) the answer is
+> **77.195 N against 79.10 N of drag = 0.976×**, a 1.905 N gap. See MASTER
+> §2.2.3 for the corrected sweep and for the finding that matters more than
+> the number: the closure is set by power and exit area, and two blade models
+> disagreeing by 1.3–1.8× close to thrusts 0.01 % apart.
+>
+> Everything below about the stage model, the figure-of-merit test and the
+> mass-flow correction stands. Only the nozzle half is wrong.
+
 Provenance: **NATIVE** (momentum-coupled strip stages + single-mass-flow duct
 closure). Scripts: `edf2/code/momentum_path.py`, `cap_sweep.py`,
 `duct_closure.py`, `fm_recheck.py`. Receipts: `edf2/cap_sweep.json`,

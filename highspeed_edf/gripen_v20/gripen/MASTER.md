@@ -204,9 +204,12 @@ and pressure rise fall. A real map is required to do better:
 **RETIRED: the 22.10 N row above.** It held mass flow fixed at its static value
 instead of solving the duct closure, and the fast blade-element path it used
 breaches momentum theory (FM 1.0533 / 1.0702 / 1.0622 after correcting my own
-mass-flow error in `fm_recheck.py`). Read §2.2.2 for the number that replaces
-it. The same applies to the 77.20 N / 0.976× figure once quoted from
-`staged_duct.json`.
+mass-flow error in `fm_recheck.py`). Read §2.2.3 for the number that replaces
+it. The 77.20 N / 0.976× figure quoted from `staged_duct.json` is a different
+case: it was right to two decimals *for the wrong reason*. Its stage model is
+inadmissible, but its nozzle is correct, and the correct momentum closure gives
+77.195 N (§2.2.3) — so a defect in the stages and a defect in the older
+closure cancelled. It is superseded by §2.2.3 rather than refuted.
 
 ### 2.2.2 The 480 km/h closure that survives momentum theory (PROVENANCE: NATIVE)
 
@@ -230,8 +233,14 @@ flow (`dp = ΣTᵢ/A_fan`, `Vj = √(V0² + 2dp/ρ)`, `mdot = ρA_noz·Vj`,
 | 450 | 160.052 | 6,766.9 | 163.319 | 41.291 | 82.582 | −2.18e-07 |
 | 480 | 165.231 | 6,522.6 | 168.603 | 39.235 | **78.471** | −9.54e-07 |
 
-**At 480 km/h: 78.471 N against 79.10 N drag = 0.992×.** All eight points
-converge (residual ≤ 9.5e-07). Electrical 7,992 W **per duct** (three motors)
+**At 480 km/h: 78.471 N against 79.10 N drag = 0.992×** — but this
+table is RETIRED, see §2.2.3. `duct_closure.py` computes the nozzle exit with
+`vj = sqrt(V0^2 + 2*dp/rho)` applied to TOTAL pressure, which converts every
+pascal of total pressure into dynamic head and removes no temperature. That is
+the same incompressible form already removed from `staged_blades.march`; it is
+an over-estimate and it is why this row reads 78.471 where the correct
+compressible nozzle reads 77.195. All eight points in this table converge
+(residual ≤ 9.5e-07); they just converge on the wrong exit model. Electrical 7,992 W **per duct** (three motors)
 = 2,664 W per motor, exactly on the 2,664 W burst cap with zero margin; both
 ducts 15,984 W.
 
@@ -247,16 +256,65 @@ what the cap buys, not a ceiling.
 Per-stage at 480 km/h: 39,829 rpm / 14.704 N / FM 0.9122; 38,272 rpm / 15.053 N /
 FM 0.9350; 37,682 rpm / 15.266 N / FM 0.9490.
 
+### 2.2.3 The closure with both halves correct (PROVENANCE: NATIVE)
+
+`edf2/code/closure_momentum.py`, receipt `edf2/code/closure_momentum.json`.
+Neither earlier script had valid physics on both halves at once:
+
+| script | stage model | nozzle model | 480 km/h |
+|---|---|---|---|
+| `duct_point` (in `staged_blades.py`) | fast path, no induced velocity (FM 1.05, inadmissible) | compressible, correct | 77.202 N |
+| `duct_closure.py` | momentum/BEMT, correct | incompressible on total pressure, wrong | 78.471 N |
+| `closure_momentum.py` | momentum/BEMT, correct | compressible, correct | **77.195 N** |
+
+Corrected sweep (all eight points converge, residual ≤ 1.7e-13):
+
+| km/h | Va\_face | Vj | T\_duct | FM |
+|---|---|---|---|---|
+| 0 | 120.390 | 123.197 | 99.857 | 0.9017 |
+| 100 | 122.436 | 125.285 | 80.376 | 0.9017 |
+| 200 | 128.516 | 131.491 | 65.703 | 0.9008 |
+| 300 | 138.424 | 141.620 | 54.320 | 0.8957 |
+| 350 | 144.686 | 148.031 | 49.493 | 0.8897 |
+| 400 | 151.717 | 155.241 | 45.076 | 0.8800 |
+| 450 | 159.429 | 163.163 | 40.963 | 0.8652 |
+| 480 | 164.341 | 168.218 | **38.598** | 0.8531 |
+
+**At 480 km/h: 77.195 N for two ducts against 79.10 N of drag = 0.976×.**
+Short by 1.905 N. The 0.992× in §2.2.2 was the incompressible nozzle's
+error and is retired.
+
+**The decisive finding: the answer is set by power and area, not by the blades.**
+Two stage models that disagree by 1.33–1.82× at the same rpm (measured:
+`T_fast/T_momentum` = 1.8171, 1.5197, 1.3317 at 480 km/h) close to thrusts that
+differ by 0.01 % (38.601 vs 38.598 N). The reason is that continuity dominates
+the fixed point: `T = mdot(Vj − V0)` with `mdot = rho*A_noz*Vj` gives
+`T ∝ sqrt(dp)`, so a 2.5× change in stage thrust moves the closed thrust by
+only √2.5 = 1.58× (verified by scaling the stage thrusts directly). An ideal
+actuator disk driven by the same 6,822 W through the same exit area, with no
+blade model at all, predicts 44.045 N/duct (88.089 N) — within 14 % of the
+bladed answer, and it brackets it from above at high speed (+3.96 % at 480,
++2.28 % at 450, −20.63 % at static).
+
+So the 480 km/h verdict is a POWER-AND-GEOMETRY verdict: 6,822 W of shaft per
+duct, 2,274 W per motor at the cap, through a 0.98-area-ratio nozzle on a
+92 mm duct, buys 77.195 N. Refining the blade aerodynamics does not move it.
+Raising the cap or opening the nozzle does.
+
 **Not validated at static.** Root incidence there is 20.92 / 25.09 / 28.79°,
 past these sections' 11.2–12.5° stall angles, and FM falls monotonically
 0.7953 → 0.7365 → 0.6835 as incidence rises — three blades pushed past stall,
 not three healthy points. Only the forward-speed column is usable.
 
-**What the 0.992× does not mean.** It is the thrust/drag balance *given* the
+**What the ratio does not mean.** It is the thrust/drag balance *given* the
 79.10 N drag, and that drag is ANALYTICAL (§9 item 6: no 3-D CL/CD exists in this
-programme). A 10 % drag error moves the verdict either way. The closure also
-assumes uniform `Va_face`, an isentropic nozzle, no duct loss, no lip separation
-and no swirl recovery.
+programme). A 10 % drag error moves the verdict either way, and the 1.905 N gap
+in §2.2.3 is only 2.4 % of drag, so the verdict is inside the drag uncertainty
+already. The closure also assumes uniform `Va_face`, an isentropic nozzle, no
+duct loss, no lip separation and no swirl recovery. Because §2.2.3 shows the
+answer is set by power and exit area rather than by the blades, the drag
+uncertainty is now the ONLY open question at 480 km/h: the thrust side is
+settled to 0.01 % across two independent blade models.
 
 ### 2.2.1 Three models, one point, and a defect found by running a solver
 
@@ -289,9 +347,12 @@ equation for `vi`; its results are the admissible ones, and they sit inside the
 At the same point stage 1 gives three answers — 38.5430 N (fast, invalid),
 9.9665 N (BEMT, FM 0.7738) and 81.9945 N (MRF, FM 0.4974). **The true thrust at
 that isolated point is not yet known to be nearer either end.** What is
-established is that any absolute thrust quoted from the fast path — including the
-77.20 N "0.976× drag" figure once reported for 480 km/h — is optimistic and is
-retired.
+established is that any absolute thrust quoted from the fast path is not
+trustworthy in general. The 77.20 N "0.976× drag" figure once reported for
+480 km/h happens to sit within 0.01 % of the independent correct closure
+(§2.2.3, 77.195 N), so it is superseded rather than refuted — but only because
+two independent errors cancelled at that speed, which cannot be relied on
+anywhere else. At static the same fast path overstates by 10–17 % per stage.
 
 The 22.10 N figure in §2.2 is now retired too, but for the *other* reason: it
 held mass flow fixed at its static value instead of solving the duct closure.
@@ -582,8 +643,8 @@ aircraft currently has **no measured drag polar at all** — §9 item 6), or bot
 Thrust required at each scale for 497 km/h: 8.6 / 17.3 / 34.4 / 61.1 / 215.0 kgf.
 Those are the numbers to beat.
 
-**Update (§2.2.2):** the staged six-motor duct now closes at 0.992× drag at
-480 km/h (78.471 N against 79.10 N) on the momentum-admissible path, so the
+**Update (§2.2.3):** the staged six-motor duct closes at 0.976× drag at
+480 km/h (77.195 N against 79.10 N) with both halves of the physics correct, so the
 propulsion side of this gap is closed to within the drag uncertainty. The scale
 rows above still describe a *single* 4.97 kgf fan, which is not the flight
 article; they are retained for the scale argument only.
@@ -790,13 +851,17 @@ were settled.
 7. **Drag at cruise is quoted as 8.0 N (ASSUMED) in `servo_choice` and 4.01 N
    (NATIVE) in `sizing_summary`.** These cannot both be right.
 
-8. **480 km/h is the design target, and as of §2.2.2 the propulsion closes on it
-   at 0.992× drag — but that is a balance, not a demonstration.** The dominant
+8. **480 km/h is the design target, and as of §2.2.3 the propulsion is SHORT of
+   it: 77.195 N against 79.10 N of drag = 0.976×, a 1.905 N gap.** The earlier
+   22.10 N / 3.58× shortfall is retired (it held mass flow fixed at its static
+   value). The 78.471 N / 0.992× figure is retired too: it came from an
+   incompressible nozzle model applied to total pressure (§2.2.3). The dominant
    remaining uncertainty is the drag itself: 79.10 N is ANALYTICAL (§9 item 6),
-   so a 10 % drag error flips the verdict either way. The earlier 22.10 N /
-   3.58× shortfall and the 77.20 N / 0.976× figure are both RETIRED with reasons
-   in §2.2.2 and `REPORT_480_CLOSURE.md`. Nobody should write "unreachable" in
-   this repo; write the shortfall and the lever. The levers that remain are
+   so a 10 % drag error flips the verdict either way. Note also that §2.2.3
+   shows the answer is set by power and exit area — the blades move it by
+   0.01 % — so blade work will not close this gap; power or nozzle area will.
+   Nobody should write "unreachable" in this repo; write the shortfall and the
+   lever. The levers that remain are
    CD₀ (needs a real solver polar) and, if a margin is wanted, higher per-motor
    power, which raises T/W rather than lowering it (§2.2.2 cap sweep).
 
