@@ -301,6 +301,58 @@ duct, 2,274 W per motor at the cap, through a 0.98-area-ratio nozzle on a
 92 mm duct, buys 77.195 N. Refining the blade aerodynamics does not move it.
 Raising the cap or opening the nozzle does.
 
+### 2.2.4 The coupled thermal network, and which node actually binds
+
+`edf2/code/thermal_network.py`, receipt `edf2/code/thermal_network.json`.
+PROVENANCE: **ASSUMED** resistances, **NATIVE** arithmetic. This replaces
+`motor.thermal`, which was one lumped node with no ESC, no pack and no shared
+current.
+
+Network: winding → stator → duct airstream; ESC plate → airstream; pack →
+ambient. Nodes carry their own limits: copper 155 °C, stator 120 °C, ESC
+100 °C, LiPo 60 °C.
+
+**Two loss routes exist and they disagree by 3.9×. Both are reported.**
+A constant `ETA_MOTOR` of 0.88 says the machine loses 390.0 W/motor at 60.7 A
+(elec − shaft). Its own `Rm` of 21.4 mΩ at 60.7 A produces only 78.9 W of
+copper, which is 20 % of that loss and cannot be the whole of it unless
+almost everything else is iron. No argument settles which is right, so both
+are integrated: route A splits the full loss 78/22 copper/iron (from
+`motor.py`'s own MAGNET numbers), route B takes copper from I²R and
+attributes the unavoidable remainder to iron.
+
+| route | first limit | at |
+|---|---|---|
+| A (constant-efficiency split) | winding | 11.6 s |
+| B (I²Rm copper, rest to iron) | stator | 12.9 s |
+
+**What the network establishes does NOT depend on any assumed resistance.**
+The pack's time to its 60 °C limit has a hard floor set by its own thermal
+mass and its own I²R: 2.479 kg × 1000 J/(kg·K) × 35 K / 2,381 W = **36.4 s**, and
+that floor assumes NO cooling at all. Both routes limit at 11.6–12.9 s, far
+below it, so **the motor binds, not the pack** — a conclusion that survives
+every resistance in the model. This is the opposite of what the single-node
+estimate implied, and it is the reason the burst is an 8–13 s number rather
+than a pack number.
+
+Gates (all passing): integration stable; both duty points load the network
+identically because both sit at the per-motor cap; collapsing the network
+(r_wc → 0) reproduces the closed form `T_ss = Tamb + q·R_th` to 2.6e-08
+relative error, which is the check that this is an extension of the old model
+rather than a different model wearing its name; and the binding-limit gate
+above, RED-TESTED by forcing `t_pack_floor = 1.0` (mutant exits 1, real file
+exits 0).
+
+Absolute times are bounding estimates: every R in the network is ASSUMED, not
+measured. The value is the ordering and which node binds. One thermocouple
+per node falsifies both in minutes.
+
+**Steady states above twice their limit are refused, not printed.** The first
+run printed a pack steady state of 10,025 °C, which is not a temperature —
+it is a statement that 2,381 W cannot be shed passively by a 2.5 kg brick.
+`UNSURVIVABLE_FACTOR = 2.0` now reports `UNSURVIVABLE` with the wattage
+instead, because a printed number gets quoted.
+
 **Not validated at static.** Root incidence there is 20.92 / 25.09 / 28.79°,
 past these sections' 11.2–12.5° stall angles, and FM falls monotonically
 0.7953 → 0.7365 → 0.6835 as incidence rises — three blades pushed past stall,
@@ -876,10 +928,21 @@ were settled.
 
 Stated plainly so nobody assumes coverage:
 
-- No CAM output. **Does not exist.**
-- No mould geometry. **Does not exist.**
-- No thermal network for motor/ESC/pack. The 8.5 s / 251.32 °C figures are a
-  single lumped copper-loss estimate, not a coupled model.
+- CAM output. **EXISTS** for all three blades: `edf2/cam/stage{1,2,3}_{A,B}.nc`,
+  two setups per blade, 0 gouges on all six, contact 1.00, pair coverage
+  0.9726 / 0.9699 / 0.9672. Gated on the PAIR because a single 3-axis setup
+  can only reach the face it looks at (~0.50 alone by construction).
+- Mould geometry. **EXISTS**: `edf2/molds/`, two-piece matched cavity plus
+  male formers, 6 STEP + 6 STL + receipt. Enclosure 0.9980 / 0.9988 / 1.0000
+  with disjoint holdout sets at 0.9968 / 0.9984 / 0.9996, control rejection
+  0.032/0.027/0.027, closed-pair interference 0.000000 mm³, every half
+  re-imported from the delivered STEP as exactly one valid solid.
+- Thermal network for motor/ESC/pack. **NOW EXISTS** (`edf2/code/thermal_network.py`,
+  receipt `edf2/code/thermal_network.json`): four coupled nodes
+  (winding, stator, ESC plate, pack) integrated with Q_i(t) taken from the
+  electrical solve, so copper, ESC and pack losses all share one current.
+  See §2.2.4. The 8.5 s / 251.32 °C figure in §3.1 is a single lumped
+  copper-loss estimate and is superseded by it for the ordering question.
 - No aeroelastic coupling to the airframe. `struct/aeroelastic.py` exists but no
   airframe-level coupled run has been done.
 - No whole-airframe CFD result with CL/CD.
