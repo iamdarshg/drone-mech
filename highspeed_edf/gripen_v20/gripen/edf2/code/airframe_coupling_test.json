@@ -18,12 +18,12 @@
   {
    "name": "9 g root moment is 8-10x the 1 g value",
    "ok": true,
-   "detail": "ratio 9.000 (1g 1.278 N.m, 9g 11.505 N.m)"
+   "detail": "ratio 8.698 (1g 1.278 N.m at VLM n=1, 9g 11.120 N.m at VLM n=6)"
   },
   {
    "name": "FE reaction agrees with independent statics to 5%",
    "ok": true,
-   "detail": "FE 11.505 vs statics 11.507 N.m (rel 1.37e-04)"
+   "detail": "FE 11.120 vs statics 11.121 N.m (rel 1.27e-04)"
   },
   {
    "name": "VLM strips sum to the aircraft weight",
@@ -56,11 +56,19 @@
  "root_moment": {
   "1.0": {
    "fe": 1.2783794912847466,
-   "statics": 1.2785548596432277
+   "statics": 1.2785548596432277,
+   "case": {
+    "V_mps": 134.0,
+    "n": 1.0
+   }
   },
   "9.0": {
-   "fe": 11.50541542156095,
-   "statics": 11.506993736789047
+   "fe": 11.119926510297239,
+   "statics": 11.121336401800585,
+   "case": {
+    "V_mps": 134.0,
+    "n": 6.0
+   }
   }
  }
 }

@@ -91,21 +91,30 @@ def main():
                    " ".join("%s %.3f" % (nm, vf_hot[nm] / vf_cold[nm]) for nm in vf_cold)))
 
     # ---- 4-5: load factor linearity, and FE against independent statics
-    case1 = min((c for c in load["cases"]
-                 if abs(c["V_mps"] - 134.0) < 2.0 and abs(c["n"] - 1.0) < 1e-9),
-                key=lambda c: abs(c["V_mps"] - 134.0))
-    comp = AC.build_component(gm, "wing")
+    #
+    # These two checks used to build their own n=9 load by rescaling the n=1 VLM
+    # strips, and so did NOT test the shipping path: `trim_solve` picks the VLM
+    # case whose own n is closest to the requested one, which at n=9 is the n=6
+    # case, and that case carries 4.7 % more load at the root than a rescaled
+    # n=1 case does. The gate read 11.505 N.m while `trim_solve` returned
+    # 11.120 N.m -- two answers for "the 9 g case", 3.5 % apart, and the gate
+    # was checking the one nobody ships. They now integrate the span load that
+    # `trim_solve` actually used, which `COMPONENTS` entries carry.
     mom = {}
     for n in (1.0, 9.0):
-        x, q = AC.applied_load(gm, "wing", case1, n)
-        res = B.solve_beam(x, comp["EI"], comp["GJ"], comp["m"], comp["Ip"], q,
-                           -q * (0.45 - 0.25) * comp["c"])
-        st, _v = B.statics_MV(x, q)
-        mom[n] = dict(fe=abs(res["reaction_bending_Nm"]), statics=abs(st[0]))
+        r = AC.trim_solve(gm, 134.0, n, 0.0, thermal_temp_c=AC.T_REF_C)
+        wing = r["components"]["wing"]
+        st, _v = B.statics_MV(np.array(wing["stations_m"]),
+                              np.array(wing["span_load_N_per_m"]))
+        mom[n] = dict(fe=wing["root_bending_moment_Nm"], statics=abs(st[0]),
+                      case=wing["vlm_case"])
     ratio = mom[9.0]["fe"] / mom[1.0]["fe"]
+    # Not exactly 9: the n=6 VLM case is not a scaled n=1 case, and the
+    # difference is real, so the band is stated rather than an equality faked.
     checks.append(("9 g root moment is 8-10x the 1 g value", 8.0 < ratio < 10.0,
-                   "ratio %.3f (1g %.3f N.m, 9g %.3f N.m)"
-                   % (ratio, mom[1.0]["fe"], mom[9.0]["fe"])))
+                   "ratio %.3f (1g %.3f N.m at VLM n=%.0f, 9g %.3f N.m at VLM n=%.0f)"
+                   % (ratio, mom[1.0]["fe"], mom[1.0]["case"]["n"],
+                      mom[9.0]["fe"], mom[9.0]["case"]["n"])))
     agree = abs(mom[9.0]["fe"] - mom[9.0]["statics"]) / mom[9.0]["statics"]
     checks.append(("FE reaction agrees with independent statics to 5%", agree < 0.05,
                    "FE %.3f vs statics %.3f N.m (rel %.2e)"

@@ -58,6 +58,17 @@ DATA = os.path.join(HERE, "..", "data")
 RHO = 1.225
 G = 9.80665
 
+# Drag polar, shared with anything that needs to plot or cross-check it rather
+# than re-typing the numbers. S_REF_M2 is aero/trim.json S_ref_model_m2 (the
+# scaled wings+canards reference area); CD0_BUILDUP is HANDOFF.md's build-up at
+# 1.5868 m2 wetted, fully turbulent; AR is the wing aspect ratio and K_INDUCED
+# uses an 0.80 span-efficiency, which is the usual band for a straight tapered
+# wing with tip-mounted ducts.
+S_REF_M2 = 0.3523023094899772
+CD0_BUILDUP = 0.0206
+AR_WING = 1.495
+K_INDUCED = 1.0 / (math.pi * AR_WING * 0.80)
+
 # Installed geometry. Provenance: aero/trim.json and the measured extents in
 # edf2/data/geometry_measured.json. The duct station is aft of the CG because
 # that is where the fuselage volume is; the arm is what turns thrust into a
@@ -327,14 +338,22 @@ def trim_solve(gm, v_mps, n_load, thrust_n, thermal_temp_c=T_REF_C,
             tip_chord=float(comp["c"][-1]),
             V_divergence_mps=float(vd) if vd == vd else None,
             V_flutter_mps=float(vf) if vf else None,
+            # The load the solve was actually handed, so a test can integrate it
+            # and check the reaction instead of re-deriving the same load by a
+            # second route. Keeping this out of the output is how the 9 g gate
+            # ended up testing a hand-rolled scaling (11.505 N.m) while the
+            # shipped path produced 11.120 N.m -- a 3.5 % disagreement between
+            # two code paths that both called themselves "the 9 g case".
+            stations_m=[float(v) for v in x],
+            span_load_N_per_m=[float(v) for v in q],
+            vlm_case=dict(V_mps=float(case["V_mps"]), n=float(case["n"])),
             b_ref_m=b_ref,
         )
 
     # thrust requirement: induced drag from the trimmed CL plus the CD0 build-up
-    s_ref = 0.3523023094899772      # aero/trim.json S_ref_model_m2
-    cd0 = 0.0206
-    ar = 1.495
-    k_ind = 1.0 / (math.pi * ar * 0.80)
+    s_ref = S_REF_M2
+    cd0 = CD0_BUILDUP
+    k_ind = K_INDUCED
     q_dyn = 0.5 * RHO * v_mps * v_mps
     cl = (w_n * n_load) / (q_dyn * s_ref)
     cd = cd0 + k_ind * cl * cl
@@ -406,11 +425,12 @@ def main(argv):
     q_losses = TN._losses(op480["p_elec"], op480["i_pack"], op480["r_pack"],
                           v_term=op480["v_term"])
     # Size the pack node from the pack the propulsion model asks for, exactly as
-    # thermal_network.main does. The 0.85 kg default makes the pack 3x lighter
-    # than it is and cuts every pack time-to-limit by the same factor.
+    # thermal_network.main does. The WHOLE pack, not one 6S module: `_losses`
+    # puts the full pack current into this node, so a half-pack heat sink would
+    # pair a whole-pack loss with half the mass and halve the time-to-limit.
     pack_kg = next((p["pack_kg"] for p in op.values() if p.get("pack_kg")), None)
     if pack_kg:
-        TN.C_PACK = 0.5 * pack_kg * 1000.0
+        TN.C_PACK = pack_kg * 1000.0
     integ = TN.integrate(q_losses, t_end=180.0)
     ss = TN.steady_state(q_losses)
     # A steady state above twice its own limit is not a temperature; it means

@@ -276,12 +276,17 @@ def _operating_points():
 def main():
     global C_PACK
     pts = _operating_points()
-    # Size the pack node from the pack the propulsion model actually asks for,
-    # split across the two 6S modules. The 0.85 kg default would make the pack
-    # look ~3x lighter than it is and cut every pack time-to-limit by ~3x.
+    # Size the pack node from the pack the propulsion model actually asks for.
+    #
+    # THE WHOLE PACK, NOT ONE 6S MODULE. `_losses` puts the FULL pack current
+    # into this node (`q_pack = i_pack**2 * r_pack`, and i_pack is every motor's
+    # draw added up), so crediting the node with only half the mass paired a
+    # whole-pack heat source with a half-pack heat sink. Measured: half mass
+    # gives a pack floor of 18.22 s, whole mass 36.45 s -- a factor of 2 that
+    # would have been quoted as a marginal call rather than a 3x margin.
     pack_kg = next((p["pack_kg"] for p in pts.values() if p.get("pack_kg")), None)
     if pack_kg:
-        C_PACK = 0.5 * pack_kg * 1000.0
+        C_PACK = pack_kg * 1000.0
         print("pack thermal mass from the propulsion model: %.3f kg -> C_pack %.0f J/K "
               "per 6S module" % (pack_kg, C_PACK))
     print("=== coupled motor / ESC / pack thermal network ===")
