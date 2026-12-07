@@ -207,6 +207,46 @@ thrust shortfall.** That agrees with the programme's own independent estimate
 two are corroboration rather than a shared assumption. The gap is the design
 work, not a verdict (§9 item 8).
 
+### 2.2.1 Three models, one point, and a defect found by running a solver
+
+`REPORT_MRF_STAGE1.md`. The first real OpenFOAM MRF run on the staged blade
+converged on a verified mesh (162,756 cells, `checkMesh` "Mesh OK", solved rotor
+patch 10,203.5 mm² against the STL's 10,968.4 mm² = 0.9303×), and it disagreed
+with the strip model by 5.06× on torque. Running both paths against momentum
+theory found the reason.
+
+| stage | T_fast (N) | T_bemt (N) | ratio | FM_fast | FM_bemt |
+|---|---|---|---|---|---|
+| 1 | 38.5430 | 9.9665 | 0.259 | **1.0600** | 0.7738 |
+| 2 | 42.0668 | 13.9480 | 0.332 | **1.0795** | 0.8067 |
+| 3 | 38.1177 | 15.8297 | 0.415 | **1.0708** | 0.8111 |
+
+**The fast path breaches momentum theory (FM > 1) on every stage.** The cause is
+one line, `staged_blades.evaluate_stage`:
+
+```python
+phi = math.atan2(Va, vt)      # Va is the FREESTREAM; vi is never solved
+```
+
+The blade is evaluated at the freestream inflow angle, so it sees more incidence
+than it will in operation, makes more lift, and the induced power that would pay
+for that lift is never charged. `bemt.solve_rotor` does solve the axial momentum
+equation for `vi`; its results are the admissible ones, and they sit inside the
+2,274 W per-motor shaft cap on stage 1 (1,986.33 W) but not on stages 2 and 3
+(2,697.03 / 3,060.46 W).
+
+At the same point stage 1 gives three answers — 38.5430 N (fast, invalid),
+9.9665 N (BEMT, FM 0.7738) and 81.9945 N (MRF, FM 0.4974). **The true thrust is
+not yet known to be nearer either end.** What is established is that any
+absolute thrust quoted from the fast path — including the 77.20 N "0.976× drag"
+figure once reported for 480 km/h — is optimistic and is retired. The 22.10 N
+figure above comes from the momentum route in §2.2 and is not affected.
+
+The MRF's own numbers are not yet a rotor-load measurement either: it absorbs
+30,710 W while `mdot·dp/rho` is only 10,327 W, so 66 % of the shaft work is
+dissipated before it appears as pressure rise, with y⁺ spanning 11.6–925.0 and no
+mesh-refinement study.
+
 ### 2.3 The superseded 78.1 mm article — retained only for the aero3 reports
 
 `aero3/REPORT_INLET_TWR.md` and the inlet study were computed on a 78.1 mm,
