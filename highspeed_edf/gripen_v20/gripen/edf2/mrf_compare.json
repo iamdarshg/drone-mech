@@ -1,0 +1,58 @@
+{
+ "provenance": "NATIVE (OpenFOAM 2406 simpleFoam MRF) vs SURROGATE (strip)",
+ "operating_point": {
+  "omega_rad_s": 4765.7,
+  "rpm": 45509.082737582736,
+  "va_ms": 149.77,
+  "rho": 1.225
+ },
+ "mrf": {
+  "axial_force_N": 81.99449,
+  "torque_Nm": 6.444043,
+  "inlet_p_mean_Pa": 11274.82,
+  "outlet_p_mean_Pa": 0.0,
+  "cells": 162756,
+  "final_residual": 1e-08,
+  "log": "log.simpleFoam (converged at t=532)"
+ },
+ "strip": {
+  "axial_force_N": 38.543578898337536,
+  "torque_Nm": 1.2736986464326425,
+  "shaft_power_W": 6070.065639304044
+ },
+ "ratios": {
+  "axial_force": 2.1273190591944897,
+  "torque": 5.059315261147828,
+  "shaft_power": 5.059315261147828
+ },
+ "pressure": {
+  "measured_dp_Pa": 11274.82,
+  "ideal_dp_Pa": 24629.23352501326,
+  "mass_flow_kg_s": 1.1222167398965015,
+  "face_area_m2": 0.006116680896539327
+ },
+ "actuator_disk": {
+  "strip": {
+   "Vj": 184.11593116289845,
+   "P_min_W": 6434.579365411038,
+   "figure_of_merit": 1.060051035321059
+  },
+  "mrf": {
+   "Vj": 222.83475396861581,
+   "P_min_W": 15275.768386616066,
+   "figure_of_merit": 0.49741392040772
+  }
+ },
+ "checks": {
+  "MRF converged (final residual <= 1e-7)": true,
+  "MRF torque is positive (rotor absorbs power)": true,
+  "MRF axial force is positive (rotor pushes flow)": true,
+  "axial force within a factor of 2": false,
+  "shaft power within a factor of 2": false,
+  "pressure rise is positive": true,
+  "MRF power within the per-motor shaft cap": false,
+  "MRF figure of merit <= 1 (momentum theory)": true,
+  "strip figure of merit <= 1 (momentum theory)": false
+ },
+ "pass_": false
+}

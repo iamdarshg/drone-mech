@@ -112,8 +112,13 @@ def stage_sections(spec, n_sec=16, n_pt=30, D=S.D_ROTOR, r_hub=S.R_HUB):
     return rows
 
 
-def build_stage(k, pitches, path_stl=None, n_sec=16, n_pt=30):
-    """Loft one stage's B blades plus hub and spinner into a solid."""
+def blade_solid(k, pitches, n_sec=16, n_pt=30):
+    """One blade of stage k, in millimetres, rooted inside the hub.
+
+    Split out of `build_stage` because the CAM job needs a single blade: the
+    rotor STL is B blades plus hub plus spinner, and machining all of that is
+    neither the part a mould is made from nor machinable in one setup.
+    """
     import cadquery as cq
 
     spec = S.STAGE_BLADES[k]
@@ -141,20 +146,25 @@ def build_stage(k, pitches, path_stl=None, n_sec=16, n_pt=30):
     # loft produces a hub 0.013 mm across welded to a 43.8 mm blade -- a solid
     # that still exports and still passes a "volume > 50 mm3" gate. The gates
     # below check the radius instead of trusting the volume.
-    R_mm = S.D_ROTOR / 2.0 * 1000.0
-    r_hub_mm = S.R_HUB * 1000.0
-
-    hub_len = 1000.0 * (0.014 + 0.004 * (3 - k))
-
-    def poly_pts(row):
-        return [cq.Vector(*p) for p in row["outline"]]
-
     # `section_loop` walks upper-surface then the reversed lower surface, so
     # x/c = 0 and x/c = 1 each appear TWICE. Lofting those raw loops makes a
     # degenerate edge at both ends and OCC returns a solid with a torn pucker
     # (visible in the first render as a blob over one blade). `wires` above is
     # the de-duplicated, reordered version -- it is the one that must be lofted.
     blade = cq.Solid.makeLoft(wires, ruled=False)
+    return blade, rows, spec
+
+
+def build_stage(k, pitches, path_stl=None, n_sec=16, n_pt=30):
+    """Loft one stage's B blades plus hub and spinner into a solid."""
+    import cadquery as cq
+
+    blade, rows, spec = blade_solid(k, pitches, n_sec=n_sec, n_pt=n_pt)
+
+    R_mm = S.D_ROTOR / 2.0 * 1000.0
+    r_hub_mm = S.R_HUB * 1000.0
+
+    hub_len = 1000.0 * (0.014 + 0.004 * (3 - k))
 
     shape = blade
     for j in range(1, spec["B"]):
