@@ -1,0 +1,14 @@
+# Geometry and analysis artefacts are byte-exact deliverables.
+#
+# core.autocrlf is true on this checkout, so a text-ish file such as .step would
+# have its CRLF normalised on commit and rewritten on checkout. STEP is read by
+# CAD software and by our own re-import, and a silently altered line ending in a
+# delivered mould file is a defect that only shows up downstream. Mark the
+# formats that must round-trip unchanged.
+*.step    -text
+*.stp     -text
+*.stl     -text
+*.brep    -text
+*.msh     -text
+*.foam    -text
+*.OpenFOAM -text

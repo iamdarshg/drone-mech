@@ -49,6 +49,30 @@ def naca_half_thickness(xc, t_over_c):
                              - 0.1036 * x ** 4)
 
 
+def canonical_loop(pts, tol=1e-9):
+    """Reorder a raw `section_loop` outline into a closed, de-duplicated loop.
+
+    `section_loop` walks the upper surface from trailing to leading edge and
+    then the reversed lower surface back, so x/c = 0 and x/c = 1 each appear
+    TWICE (a NACA half-thickness is zero at both ends, so those pairs are exact
+    duplicates). Lofting the raw list makes a degenerate edge at both ends and
+    OCC returns a solid with a torn pucker.
+
+    This lives in one place because the blade and the mould cavity must share
+    it. When the cavity was lofted from the raw list while the blade used this
+    reordering, the two solids were anchored differently and the cavity failed
+    to enclose the blade it was grown from (measured 0.43 enclosed).
+    """
+    half = len(pts) // 2
+    ordered = pts[half - 1::-1] + pts[:half - 2:-1]
+    clean = [ordered[0]]
+    for p in ordered[1:]:
+        if (abs(p[0] - clean[-1][0]) > tol or abs(p[1] - clean[-1][1]) > tol
+                or abs(p[2] - clean[-1][2]) > tol):
+            clean.append(p)
+    return clean
+
+
 def section_loop(sec, n_pt=30):
     """Closed section outline in (chordwise, normal) units of chord.
 
@@ -125,18 +149,12 @@ def blade_solid(k, pitches, n_sec=16, n_pt=30):
     spec = dict(spec, beta=pitches[k])
     rows = stage_sections(spec, n_sec=n_sec, n_pt=n_pt)
 
-    half = len(rows[0]["outline"]) // 2
     wires = []
     for row in rows:
-        pts = row["outline"]
-        # reorder so the loop starts at the leading edge and runs upper -> LE ->
-        # lower; makePolygon with a duplicated point produces a degenerate edge
-        ordered = pts[half - 1::-1] + pts[:half - 2:-1]
-        clean = [ordered[0]]
-        for p in ordered[1:]:
-            if abs(p[0] - clean[-1][0]) > 1e-9 or abs(p[1] - clean[-1][1]) > 1e-9 \
-                    or abs(p[2] - clean[-1][2]) > 1e-9:
-                clean.append(p)
+        # see `canonical_loop`: the raw outline repeats the LE and TE points, and
+        # the cavity must use the SAME ordering or the two lofts are anchored
+        # differently and the cavity does not enclose the blade
+        clean = canonical_loop(row["outline"])
         if len(clean) < 3:
             raise ValueError(f"stage {k} section {row['r_mm']:.2f} mm collapsed")
         wires.append(cq.Wire.makePolygon([cq.Vector(*p) for p in clean],
