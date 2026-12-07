@@ -115,6 +115,45 @@ def component_stations(gm, name):
     return s[:, 0], s[:, 1], s[:, 2]
 
 
+# ---------------------------------------------------------------------------
+# Per-component lift shares.
+#
+# THE VLM TABLE CARRIES ONE STRIP SET AND IT IS THE WING'S. Measured: every
+# case's 16 strips span |y| 0.0414..0.4208 m and sum to W, i.e. the wing's
+# semispan and the whole-aircraft lift. So vlm_strip_load() returned the WING
+# distribution for whatever component name it was given, and every fin and
+# canard lift number built on it was the wing's. The sum-to-weight gate passed
+# because the wing is the component that does sum to W, and the others were
+# never checked on their own.
+#
+# These are the shares of the WING's 1 g load, pinned from struct/summary.json
+# rather than re-read, so they survive on a machine without that tree.
+# ---------------------------------------------------------------------------
+CANARD_SHARE_1G = 0.22208190516348814
+A_FIN_M2 = 0.05433532930277588
+A_WING_M2 = 0.11881468061856541
+SHARE_SOURCE = dict(
+    wing="1.0 by definition (the VLM strip set IS the wing)",
+    canard="struct/summary.json loads.canard_share_1g",
+    fin="fin/wing exposed area ratio 0.45732, same local CL -- ASSUMED, "
+        "no measured fin share exists and a vertical fin carries side force, "
+        "not lift, so it is not part of the 1 g balance at all",
+)
+
+
+def component_share(name, cl_fin=None, cl_wing=None):
+    """Fraction of the WING's 1 g lift carried by this component."""
+    if name == "wing":
+        return 1.0
+    if name == "canard":
+        return CANARD_SHARE_1G
+    if name == "fin":
+        return (A_FIN_M2 / A_WING_M2) * (
+            (cl_fin if cl_fin is not None else 1.0) /
+            (cl_wing if cl_wing is not None else 1.0))
+    raise KeyError(name)
+
+
 def build_component(gm, name, t_wall=0.99e-3, rho_shell=1240.0, temp_c=T_REF_C):
     """Section properties, EI, GJ, mass per length, and Ip at one temperature."""
     x, c, tmax = component_stations(gm, name)
@@ -138,13 +177,20 @@ def build_component(gm, name, t_wall=0.99e-3, rho_shell=1240.0, temp_c=T_REF_C):
 
 
 def vlm_strip_load(gm, name, case):
-    """Spanwise lift per unit span from the VLM strips for one load case.
+    """Spanwise lift per unit span for ONE COMPONENT, from the VLM strips.
 
-    The VLM table is in model coordinates with a left/right asymmetry, so the
-    strips are mirror-averaged onto |y| and then interpolated onto the measured
-    stations. Without the mirror-average the two wing halves give different
-    answers for a symmetric aircraft, which is the bug the structural report
-    already recorded.
+    THE VLM TABLE CARRIES ONE STRIP SET AND IT IS THE WING'S. Measured: every
+    case's 16 strips span |y| 0.0414..0.4208 m and sum to W, i.e. the wing's
+    semispan and the whole-aircraft lift. So this function used to return the
+    WING distribution for whatever name it was given, and every fin and canard
+    lift number built on it was the wing's. The sum-to-weight gate passed
+    because the wing is the component that does sum to W, and the others were
+    never checked on their own.
+
+    Each component now gets its own share of the total, spread over its own
+    stations by its own chord and lift slope. That is a distribution model, not
+    a solved fin load: the VLM never solved the fin, and the code says so rather
+    than dressing the wing numbers up.
     """
     strips = case["strips"]
     ys = np.array([abs(s["y_model_m"]) for s in strips])
@@ -168,6 +214,35 @@ def vlm_strip_load(gm, name, case):
     uq = np.array([q_strip[inv == i].mean() for i in range(len(uy))])
 
     x, c, _t = component_stations(gm, name)
+
+    # Apply this component's share. For the wing the share is 1.0 and this is a
+    # no-op, so the wing numbers are unchanged and only the components that
+    # were silently borrowing the wing's load move.
+    share = component_share(name)
+    if share != 1.0:
+        # Distribute over this component's own stations proportional to its own
+        # chord, which is the crudest defensible spanwise model and as much as
+        # the data supports: there is no solved fin or canard strip load to take
+        # a shape from.
+        #
+        # The TARGET integral is share * the WING's integral, not share * this
+        # component's own interpolation of the wing load. Scaling by the latter
+        # made the canard integrate to 0.078 of the wing when its share is
+        # 0.222, because the wing distribution interpolated onto a much shorter
+        # span is a much smaller number. That is the bug this comment prevents
+        # from coming back.
+        xw, qw_wing = x, np.interp(x, uy, uq)
+        wing_w = component_stations(gm, "wing")
+        q_wing = np.interp(wing_w[0], uy, uq)
+        tot = float(np.trapezoid(q_wing, wing_w[0])) if hasattr(np, "trapezoid") \
+            else float(np.trapz(q_wing, wing_w[0]))
+        if tot <= 0.0:
+            raise RuntimeError("non-positive strip load for %s" % name)
+        q_new = c / float(np.mean(c))
+        i_new = float(np.trapezoid(q_new, x)) if hasattr(np, "trapezoid") else float(np.trapz(q_new, x))
+        q_new = q_new * ((share * tot) / i_new)
+        return x, q_new
+
     # Interpolate onto the structural stations. Outside the instrumented span
     # the end values are held rather than extrapolated, which is conservative
     # for a root moment.
