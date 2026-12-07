@@ -94,9 +94,20 @@ drag — 0.992x.** The series sum was 90.047 N, so the proper closure removes
 12.9 % of it, exactly as expected when the same flow stops being charged three
 times.
 
-Electrical: 6,821.4 W shaft / (0.88 × 0.97) = 7,992 W total = **1,332 W per
-motor**, well inside the 2,664 W burst cap. The machine is thrust-limited at this
-speed, not power-limited.
+Electrical, with the arithmetic done per DUCT rather than per aircraft: one duct
+carries three motors, so 6,821.4 W of shaft in that duct / (0.88 × 0.97) =
+7,992 W electrical for that duct = **2,664 W per motor, exactly the 2,664 W burst
+cap** with zero margin. Both ducts: 13,643.9 W shaft, 15,984 W electrical.
+
+**CORRECTION (goal round 9). This paragraph previously said two wrong things.**
+It reported "1,332 W per motor", which took one duct's electrical power and
+divided it by all six motors instead of that duct's three. And it concluded "the
+machine is thrust-limited at this speed, not power-limited", which the cap sweep
+contradicts: every stage reports `capped=True` at 480 km/h, and raising the cap
+raises thrust monotonically — 77.20 N at 2,274 W/motor, 87.72 N at 2,600 W,
+100.36 N at 3,000 W, 130.89 N at 4,000 W. The machine is **power-limited** at
+480 km/h: it sits exactly on the burst cap, and 77.20 N is what that cap buys
+rather than a thrust ceiling.
 
 ## What this does and does not establish
 

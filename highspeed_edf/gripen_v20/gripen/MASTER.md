@@ -231,9 +231,18 @@ flow (`dp = ΣTᵢ/A_fan`, `Vj = √(V0² + 2dp/ρ)`, `mdot = ρA_noz·Vj`,
 | 480 | 165.231 | 6,522.6 | 168.603 | 39.235 | **78.471** | −9.54e-07 |
 
 **At 480 km/h: 78.471 N against 79.10 N drag = 0.992×.** All eight points
-converge (residual ≤ 9.5e-07). Electrical 7,992 W total = **1,332 W per motor**,
-inside the 2,664 W burst cap — the machine is thrust-limited at this speed, not
-power-limited.
+converge (residual ≤ 9.5e-07). Electrical 7,992 W **per duct** (three motors)
+= 2,664 W per motor, exactly on the 2,664 W burst cap with zero margin; both
+ducts 15,984 W.
+
+**CORRECTION (goal round 9).** This read "1,332 W per motor, well inside the
+2,664 W burst cap — the machine is thrust-limited at this speed, not
+power-limited". Both halves were wrong. The 1,332 figure divided one duct's
+electrical power by all six motors instead of that duct's three. And the machine
+is **power-limited**, not thrust-limited: every stage reports `capped=True` here,
+and raising the cap raises thrust monotonically — 77.20 N at 2,274 W/motor,
+87.72 N at 2,600 W, 100.36 N at 3,000 W, 130.89 N at 4,000 W. The 77.20 N is
+what the cap buys, not a ceiling.
 
 Per-stage at 480 km/h: 39,829 rpm / 14.704 N / FM 0.9122; 38,272 rpm / 15.053 N /
 FM 0.9350; 37,682 rpm / 15.266 N / FM 0.9490.
