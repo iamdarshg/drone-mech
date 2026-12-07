@@ -1,0 +1,115 @@
+{
+ "provenance": "NATIVE (momentum-coupled stages + single-flow duct closure)",
+ "A_fan": 0.005496027851896128,
+ "A_nozzle": 0.005386107294858205,
+ "nozzle_ratio": 0.98,
+ "drag_480_n": 79.1,
+ "series_sum_bound_480_n": 90.047,
+ "rows": [
+  {
+   "kmh": 0,
+   "V0": 0.0,
+   "converged": true,
+   "Va_face": 119.30429105721416,
+   "residual": 5.212364158069249e-07,
+   "dp": 9077.496166477013,
+   "vj": 121.7390730392353,
+   "bracketed": true,
+   "mdot": 0.8032321439732288,
+   "T_duct": 97.78473664261847
+  },
+  {
+   "kmh": 100,
+   "V0": 27.77777777777778,
+   "converged": true,
+   "Va_face": 121.45246397592126,
+   "residual": 7.454136863316307e-07,
+   "dp": 8934.726915925423,
+   "vj": 123.9310864503418,
+   "bracketed": true,
+   "mdot": 0.8176950077676138,
+   "T_duct": 78.624080481894
+  },
+  {
+   "kmh": 200,
+   "V0": 55.55555555555556,
+   "converged": true,
+   "Va_face": 127.81065656580031,
+   "residual": 4.868306007210776e-07,
+   "dp": 8527.657222806785,
+   "vj": 130.41903780880708,
+   "bracketed": true,
+   "mdot": 0.8605023903897447,
+   "T_duct": 64.42020543182316
+  },
+  {
+   "kmh": 300,
+   "V0": 83.33333333333333,
+   "converged": true,
+   "Va_face": 138.12055732496083,
+   "residual": -2.8447033173506497e-08,
+   "dp": 7913.165754754534,
+   "vj": 140.93934418011614,
+   "bracketed": true,
+   "mdot": 0.9299151765307923,
+   "T_duct": 53.56870374582077
+  },
+  {
+   "kmh": 350,
+   "V0": 97.22222222222221,
+   "converged": true,
+   "Va_face": 144.63447984332834,
+   "residual": 6.775915721846104e-07,
+   "dp": 7551.835470207121,
+   "vj": 147.5862046131836,
+   "bracketed": true,
+   "mdot": 0.9737710382771924,
+   "T_duct": 49.04298742462071
+  },
+  {
+   "kmh": 400,
+   "V0": 111.11111111111111,
+   "converged": true,
+   "Va_face": 151.96897422888625,
+   "residual": 2.2642720409749018e-07,
+   "dp": 7166.95093975952,
+   "vj": 155.07038209725863,
+   "bracketed": true,
+   "mdot": 1.0231515023823552,
+   "T_duct": 44.97699415310991
+  },
+  {
+   "kmh": 450,
+   "V0": 125.0,
+   "converged": true,
+   "Va_face": 160.05214242748917,
+   "residual": -2.180974831844651e-07,
+   "dp": 6766.861113402646,
+   "vj": 163.31851245856296,
+   "bracketed": true,
+   "mdot": 1.0775725133896095,
+   "T_duct": 41.290975779324754
+  },
+  {
+   "kmh": 480,
+   "V0": 133.33333333333334,
+   "converged": true,
+   "Va_face": 165.2310185963288,
+   "residual": -9.544286001528235e-07,
+   "dp": 6522.647584949076,
+   "vj": 168.60307922642878,
+   "bracketed": true,
+   "mdot": 1.1124399868223545,
+   "T_duct": 39.235475656542874
+  }
+ ],
+ "thrust_480_n_2ducts": 78.47095131308575,
+ "ratio_480": 0.9920474249441941,
+ "checks": {
+  "every speed brackets and converges": true,
+  "installed thrust is below the series-sum bound at 480": true,
+  "duct exit is subsonic at 480": true,
+  "pressure rise is positive at 480": true
+ },
+ "pass_": true
+}
