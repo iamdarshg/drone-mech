@@ -7,72 +7,72 @@
    "stepover_mm": 0.3,
    "frame": {
     "centre_mm": [
-     20.521823,
-     0.939725,
-     3.745532
+     19.416678,
+     1.927576,
+     4.451261
     ],
     "axes_columns": [
      [
-      -0.027905,
-      -0.384276,
-      -0.922796
+      -0.059803,
+      0.50947,
+      0.858408
      ],
      [
-      -0.999471,
-      -0.004708,
-      0.032185
+      0.99255,
+      0.121797,
+      -0.003139
      ],
      [
-      -0.016713,
-      0.923206,
-      -0.383941
+      -0.106151,
+      0.851825,
+      -0.512958
      ]
     ],
     "extents_mm": [
-     22.4496,
-     32.7219,
-     2.4879
+     22.6458,
+     33.7083,
+     8.4438
     ]
    },
    "stock_mm": [
-    22.428,
-    32.7134,
-    2.4216
+    22.5965,
+    33.6517,
+    8.4123
    ],
-   "samples": 54841,
+   "samples": 55429,
    "setups": [
     {
      "up": true,
      "side": "+normal",
      "gcode": "stage1_A.nc",
-     "cutting_moves": 8225,
-     "raster_lines": 110,
-     "tool_positions": 8335,
+     "cutting_moves": 8574,
+     "raster_lines": 113,
+     "tool_positions": 8687,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.4981,
-     "undercut_fraction": 0.5058,
-     "normal_angle_p95_deg": 177.9,
+     "coverage_fraction": 0.4898,
+     "undercut_fraction": 0.5053,
+     "normal_angle_p95_deg": 174.54,
      "pass": true
     },
     {
      "up": false,
      "side": "-normal",
      "gcode": "stage1_B.nc",
-     "cutting_moves": 8225,
-     "raster_lines": 110,
-     "tool_positions": 8335,
+     "cutting_moves": 8574,
+     "raster_lines": 113,
+     "tool_positions": 8687,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.4928,
-     "undercut_fraction": 0.4942,
-     "normal_angle_p95_deg": 178.93,
+     "coverage_fraction": 0.5055,
+     "undercut_fraction": 0.4947,
+     "normal_angle_p95_deg": 172.25,
      "pass": true
     }
    ],
-   "coverage_both_setups": 0.9726,
+   "coverage_both_setups": 0.9757,
    "both_setups_reach_all": true,
    "pass": true
   },
@@ -83,72 +83,72 @@
    "stepover_mm": 0.3,
    "frame": {
     "centre_mm": [
-     26.753512,
-     0.567927,
-     2.988809
+     22.031182,
+     1.80827,
+     4.427318
     ],
     "axes_columns": [
      [
-      0.057989,
-      0.372312,
-      0.926294
+      0.029729,
+      0.540625,
+      0.840738
      ],
      [
-      -0.998183,
-      0.006437,
-      0.059902
+      0.993308,
+      0.077937,
+      -0.08524
      ],
      [
-      0.01634,
-      -0.928085,
-      0.372009
+      -0.111607,
+      0.837646,
+      -0.53469
      ]
     ],
     "extents_mm": [
-     20.354,
-     33.2039,
-     2.3633
+     19.2902,
+     32.8361,
+     6.9047
     ]
    },
    "stock_mm": [
-    20.3447,
-    33.163,
-    2.3516
+    19.2693,
+    32.808,
+    6.8924
    ],
-   "samples": 49568,
+   "samples": 49987,
    "setups": [
     {
      "up": true,
      "side": "+normal",
      "gcode": "stage2_A.nc",
-     "cutting_moves": 7568,
-     "raster_lines": 112,
-     "tool_positions": 7680,
+     "cutting_moves": 7203,
+     "raster_lines": 110,
+     "tool_positions": 7313,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.4918,
-     "undercut_fraction": 0.4956,
-     "normal_angle_p95_deg": 179.25,
+     "coverage_fraction": 0.503,
+     "undercut_fraction": 0.504,
+     "normal_angle_p95_deg": 174.7,
      "pass": true
     },
     {
      "up": false,
      "side": "-normal",
      "gcode": "stage2_B.nc",
-     "cutting_moves": 7568,
-     "raster_lines": 112,
-     "tool_positions": 7680,
+     "cutting_moves": 7203,
+     "raster_lines": 110,
+     "tool_positions": 7313,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.5016,
-     "undercut_fraction": 0.5044,
-     "normal_angle_p95_deg": 178.01,
+     "coverage_fraction": 0.4754,
+     "undercut_fraction": 0.496,
+     "normal_angle_p95_deg": 172.61,
      "pass": true
     }
    ],
-   "coverage_both_setups": 0.9699,
+   "coverage_both_setups": 0.968,
    "both_setups_reach_all": true,
    "pass": true
   },
@@ -159,72 +159,72 @@
    "stepover_mm": 0.3,
    "frame": {
     "centre_mm": [
-     30.202889,
-     0.677682,
-     3.480961
+     25.649845,
+     1.773848,
+     3.922067
     ],
     "axes_columns": [
      [
-      0.019334,
-      0.381276,
-      0.924259
+      0.003141,
+      0.595519,
+      0.803335
      ],
      [
-      0.999515,
-      0.015187,
-      -0.027173
+      0.99372,
+      0.087995,
+      -0.069117
      ],
      [
-      -0.024397,
-      0.924337,
-      -0.380798
+      -0.11185,
+      0.798507,
+      -0.591503
      ]
     ],
     "extents_mm": [
-     17.7724,
-     32.5985,
-     2.4543
+     17.5424,
+     32.8355,
+     6.5331
     ]
    },
    "stock_mm": [
-    17.748,
-    32.5842,
-    2.4414
+    17.5302,
+    32.8131,
+    6.4883
    ],
-   "samples": 45222,
+   "samples": 45549,
    "setups": [
     {
      "up": true,
      "side": "+normal",
      "gcode": "stage3_A.nc",
-     "cutting_moves": 6600,
+     "cutting_moves": 6550,
      "raster_lines": 110,
-     "tool_positions": 6710,
+     "tool_positions": 6660,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.5101,
-     "undercut_fraction": 0.503,
-     "normal_angle_p95_deg": 177.8,
+     "coverage_fraction": 0.5111,
+     "undercut_fraction": 0.5029,
+     "normal_angle_p95_deg": 174.79,
      "pass": true
     },
     {
      "up": false,
      "side": "-normal",
      "gcode": "stage3_B.nc",
-     "cutting_moves": 6600,
+     "cutting_moves": 6550,
      "raster_lines": 110,
-     "tool_positions": 6710,
+     "tool_positions": 6660,
      "min_distance_mm": 3.0,
      "gouges": 0,
      "contact_fraction": 1.0,
-     "coverage_fraction": 0.4891,
-     "undercut_fraction": 0.497,
-     "normal_angle_p95_deg": 178.87,
+     "coverage_fraction": 0.4823,
+     "undercut_fraction": 0.4971,
+     "normal_angle_p95_deg": 173.05,
      "pass": true
     }
    ],
-   "coverage_both_setups": 0.9672,
+   "coverage_both_setups": 0.9715,
    "both_setups_reach_all": true,
    "pass": true
   }

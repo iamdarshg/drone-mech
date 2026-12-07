@@ -114,14 +114,31 @@ def stage_sections(spec, n_sec=16, n_pt=30, D=S.D_ROTOR, r_hub=S.R_HUB):
     rn = 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, n_sec)))
     rr = (r_hub - root_bite) + (R - r_hub + root_bite) * rn
     beta = spec["beta"]
+    if hasattr(beta, "__len__") and len(beta) > 1:
+        beta = np.asarray([float(x) for x in beta], dtype=float)
+        beta_n = len(beta)
+    else:
+        beta_n = 1
     rows = []
     for i, r in enumerate(rr):
         t = max((r - r_hub) / max(R - r_hub, 1e-12), 0.0)
         chord = spec["ctip"] * R * law(float(t))
         sec = spec["sections"].at(float(min(t, 1.0)))
         loop = section_loop(sec, n_pt)
-        # chord in the (tangential y, axial z) plane at pitch beta
-        b = beta[i] if hasattr(beta, "__len__") else beta
+        # chord in the (tangential y, axial z) plane at pitch beta.
+        #
+        # The pitch must be sampled BY STATION, never by loop index. `beta` is
+        # the 60-point twist law from `design_pitches`; `i` here counts the
+        # (usually 16) loft sections. Indexing `beta[i]` therefore took only the
+        # first quarter of the twist and produced a blade that was almost
+        # untwisted (measured stagger 63.0..70.5 deg where the design runs
+        # 36.8..70.5 deg). That single line made the MRF case solve a stalled
+        # blade and draw 8x the momentum-path torque, and it also fed the wrong
+        # geometry to the CAM toolpaths and the mould cavities.
+        if beta_n == 1:
+            b = float(beta[0]) if hasattr(beta, "__len__") else float(beta)
+        else:
+            b = float(np.interp(min(t, 1.0), np.linspace(0.0, 1.0, beta_n), beta))
         pts = []
         for (cx, cy) in loop:
             c_mm = (cx - 0.30) * chord * 1000.0

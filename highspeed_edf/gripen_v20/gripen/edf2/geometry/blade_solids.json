@@ -1,35 +1,62 @@
 {
  "1": {
-  "vol_mm3": 669.32,
-  "bbox_mm": [
-   32.3,
-   9.935,
-   20.541
+  "k": 1,
+  "volume_mm3": 669.307,
+  "bytes": 156484,
+  "x": [
+   11.471,
+   43.829
   ],
-  "valid": true,
-  "stl_bytes": 396184,
-  "stl": "D:\\ep-audit-evidence\\push\\drone-mech\\highspeed_edf\\gripen_v20\\gripen\\edf2\\geometry\\stage1_blade.stl"
+  "y": [
+   -5.294,
+   12.319
+  ],
+  "z": [
+   -5.721,
+   13.32
+  ],
+  "pitch_root": 70.51,
+  "pitch_tip": 36.67,
+  "blade_count": 8
  },
  "2": {
-  "vol_mm3": 460.24,
-  "bbox_mm": [
-   32.3,
-   8.49,
-   18.059
+  "k": 2,
+  "volume_mm3": 460.235,
+  "bytes": 95184,
+  "x": [
+   11.48,
+   43.82
   ],
-  "valid": true,
-  "stl_bytes": 186784,
-  "stl": "D:\\ep-audit-evidence\\push\\drone-mech\\highspeed_edf\\gripen_v20\\gripen\\edf2\\geometry\\stage2_blade.stl"
+  "y": [
+   -4.63,
+   10.776
+  ],
+  "z": [
+   -5.036,
+   11.721
+  ],
+  "pitch_root": 71.56,
+  "pitch_tip": 37.07,
+  "blade_count": 7
  },
  "3": {
-  "vol_mm3": 313.55,
-  "bbox_mm": [
-   32.3,
-   6.937,
-   16.477
+  "k": 3,
+  "volume_mm3": 313.544,
+  "bytes": 72984,
+  "x": [
+   11.483,
+   43.817
   ],
-  "valid": true,
-  "stl_bytes": 155184,
-  "stl": "D:\\ep-audit-evidence\\push\\drone-mech\\highspeed_edf\\gripen_v20\\gripen\\edf2\\geometry\\stage3_blade.stl"
+  "y": [
+   -4.119,
+   9.59
+  ],
+  "z": [
+   -4.628,
+   10.777
+  ],
+  "pitch_root": 72.11,
+  "pitch_tip": 36.99,
+  "blade_count": 6
  }
 }

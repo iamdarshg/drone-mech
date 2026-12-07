@@ -13,62 +13,62 @@
    "radial_extend_mm": 0.6,
    "clearance_refinement": {
     "history": [
-     0.9284,
-     0.998
+     0.9796,
+     0.9992
     ],
     "per_ring_mm": [
      0.05,
      0.05,
      0.05,
      0.05,
-     0.1328,
-     0.1658,
+     0.1222,
+     0.2164,
      0.05,
      0.05,
      0.05,
      0.05,
-     0.2006,
-     0.3291,
-     0.2953,
-     0.1335,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
      0.05,
      0.05
     ],
-    "covered": 0.998,
+    "covered": 0.9992,
     "iterations": 2
    },
    "cavity_valid": true,
-   "cavity_volume_mm3": 881.41,
+   "cavity_volume_mm3": 802.09,
    "cavity_clearance": {
     "min_clearance_mm": 0.05,
-    "max_clearance_mm": 0.32911,
+    "max_clearance_mm": 0.21641,
     "min_buffer_mm": 0.06132,
-    "max_buffer_mm": 0.33954,
+    "max_buffer_mm": 0.23256,
     "stations": 160,
     "sections": 18
    },
    "blade_watertight": true,
-   "blade_area_mm2": 1371.05,
+   "blade_area_mm2": 1385.74,
    "cavity_watertight": true,
    "cavity_export_tol_mm": 0.005,
    "enclosure": {
-    "covered": 0.998,
-    "worst_outside_mm": 0.05,
-    "median_inside_mm": 0.094,
+    "covered": 0.9992,
+    "worst_outside_mm": 0.0027,
+    "median_inside_mm": 0.0675,
     "samples": 2500
    },
    "enclosure_holdout": {
-    "covered": 0.9968,
-    "worst_outside_mm": 0.0341,
-    "median_inside_mm": 0.0943,
+    "covered": 0.9984,
+    "worst_outside_mm": 0.0013,
+    "median_inside_mm": 0.0671,
     "samples": 2500
    },
    "enclosure_control": {
-    "covered": 0.032,
-    "worst_outside_mm": 0.5204,
-    "median_inside_mm": -0.3869,
+    "covered": 0.0204,
+    "worst_outside_mm": 0.3731,
+    "median_inside_mm": -0.3025,
     "samples": 2500,
-    "push_out_mm": 0.4791
+    "push_out_mm": 0.3664
    },
    "halves": [
     {
@@ -77,23 +77,23 @@
      "step": "stage1_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 21799.0,
+     "volume_mm3": 25375.0,
      "block_mm": [
-      45.579,
-      21.347,
-      23.755
+      45.568,
+      26.403,
+      22.128
      ],
      "dowels_mm": [
       [
-       13.86,
-       -0.74
+       13.87,
+       0.82
       ],
       [
-       13.86,
-       6.52
+       13.87,
+       9.8
       ]
      ],
-     "cavity_volume_mm3": 598.72
+     "cavity_volume_mm3": 553.87
     },
     {
      "side": "lower",
@@ -101,23 +101,23 @@
      "step": "stage1_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 10323.1,
+     "volume_mm3": 11022.9,
      "block_mm": [
-      45.769,
-      15.774,
-      15.354
+      45.687,
+      17.949,
+      14.256
      ],
      "dowels_mm": [
       [
-       13.77,
-       -4.02
+       13.81,
+       -5.55
       ],
       [
-       13.77,
-       1.34
+       13.81,
+       0.55
       ]
      ],
-     "cavity_volume_mm3": 282.76
+     "cavity_volume_mm3": 248.26
     }
    ],
    "step_roundtrip": {
@@ -125,13 +125,13 @@
      "step": "stage1_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 21799.0
+     "volume_mm3": 25375.0
     },
     "lower": {
      "step": "stage1_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 10323.1
+     "volume_mm3": 11022.9
     },
     "interference_mm3": 0.0,
     "closes": true,
@@ -151,62 +151,62 @@
    "radial_extend_mm": 0.6,
    "clearance_refinement": {
     "history": [
-     0.9452,
-     0.9988
+     0.9904,
+     1.0
     ],
     "per_ring_mm": [
      0.05,
      0.05,
      0.05,
      0.05,
-     0.0827,
-     0.0747,
+     0.0774,
+     0.0905,
      0.05,
      0.05,
      0.05,
      0.05,
-     0.2067,
-     0.3113,
-     0.2536,
-     0.1177,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
      0.05,
      0.05
     ],
-    "covered": 0.9988,
+    "covered": 1.0,
     "iterations": 2
    },
    "cavity_valid": true,
-   "cavity_volume_mm3": 626.93,
+   "cavity_volume_mm3": 557.51,
    "cavity_clearance": {
     "min_clearance_mm": 0.05,
-    "max_clearance_mm": 0.31131,
+    "max_clearance_mm": 0.09049,
     "min_buffer_mm": 0.05716,
-    "max_buffer_mm": 0.31841,
+    "max_buffer_mm": 0.10382,
     "stations": 160,
     "sections": 18
    },
    "blade_watertight": true,
-   "blade_area_mm2": 1239.21,
+   "blade_area_mm2": 1249.7,
    "cavity_watertight": true,
    "cavity_export_tol_mm": 0.005,
    "enclosure": {
-    "covered": 0.9988,
-    "worst_outside_mm": 0.0193,
-    "median_inside_mm": 0.0751,
+    "covered": 1.0,
+    "worst_outside_mm": -0.0266,
+    "median_inside_mm": 0.0646,
     "samples": 2500
    },
    "enclosure_holdout": {
-    "covered": 0.9984,
-    "worst_outside_mm": 0.0206,
-    "median_inside_mm": 0.0756,
+    "covered": 1.0,
+    "worst_outside_mm": -0.0251,
+    "median_inside_mm": 0.0644,
     "samples": 2500
    },
    "enclosure_control": {
-    "covered": 0.0272,
-    "worst_outside_mm": 0.4832,
-    "median_inside_mm": -0.3895,
+    "covered": 0.0192,
+    "worst_outside_mm": 0.2179,
+    "median_inside_mm": -0.1796,
     "samples": 2500,
-    "push_out_mm": 0.4613
+    "push_out_mm": 0.2405
    },
    "halves": [
     {
@@ -215,23 +215,23 @@
      "step": "stage2_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 19350.6,
+     "volume_mm3": 21942.9,
      "block_mm": [
-      45.622,
-      20.308,
-      22.013
+      45.619,
+      24.832,
+      20.29
      ],
      "dowels_mm": [
       [
        13.84,
-       -1.03
+       0.31
       ],
       [
        13.84,
-       5.87
+       8.76
       ]
      ],
-     "cavity_volume_mm3": 430.8
+     "cavity_volume_mm3": 393.23
     },
     {
      "side": "lower",
@@ -239,23 +239,23 @@
      "step": "stage2_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 9401.0,
+     "volume_mm3": 9642.6,
      "block_mm": [
-      45.576,
-      14.864,
-      14.802
+      45.558,
+      16.655,
+      13.452
      ],
      "dowels_mm": [
       [
-       13.86,
-       -3.85
+       13.87,
+       -5.33
       ],
       [
-       13.86,
-       1.21
+       13.87,
+       0.33
       ]
      ],
-     "cavity_volume_mm3": 196.1
+     "cavity_volume_mm3": 164.28
     }
    ],
    "step_roundtrip": {
@@ -263,13 +263,13 @@
      "step": "stage2_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 19350.6
+     "volume_mm3": 21942.9
     },
     "lower": {
      "step": "stage2_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 9401.0
+     "volume_mm3": 9642.6
     },
     "interference_mm3": 0.0,
     "closes": true,
@@ -289,7 +289,6 @@
    "radial_extend_mm": 0.6,
    "clearance_refinement": {
     "history": [
-     0.956,
      1.0
     ],
     "per_ring_mm": [
@@ -303,48 +302,48 @@
      0.05,
      0.05,
      0.05,
-     0.1946,
-     0.2856,
-     0.2072,
-     0.1027,
+     0.05,
+     0.05,
+     0.05,
+     0.05,
      0.05,
      0.05
     ],
     "covered": 1.0,
-    "iterations": 2
+    "iterations": 1
    },
    "cavity_valid": true,
-   "cavity_volume_mm3": 448.75,
+   "cavity_volume_mm3": 393.38,
    "cavity_clearance": {
     "min_clearance_mm": 0.05,
-    "max_clearance_mm": 0.28558,
+    "max_clearance_mm": 0.05,
     "min_buffer_mm": 0.05656,
-    "max_buffer_mm": 0.29039,
+    "max_buffer_mm": 0.06173,
     "stations": 160,
     "sections": 18
    },
    "blade_watertight": true,
-   "blade_area_mm2": 1130.55,
+   "blade_area_mm2": 1138.75,
    "cavity_watertight": true,
    "cavity_export_tol_mm": 0.005,
    "enclosure": {
     "covered": 1.0,
-    "worst_outside_mm": -0.0135,
-    "median_inside_mm": 0.0675,
+    "worst_outside_mm": -0.0261,
+    "median_inside_mm": 0.063,
     "samples": 2500
    },
    "enclosure_holdout": {
-    "covered": 0.9996,
-    "worst_outside_mm": 0.0141,
-    "median_inside_mm": 0.0675,
+    "covered": 1.0,
+    "worst_outside_mm": -0.0271,
+    "median_inside_mm": 0.0631,
     "samples": 2500
    },
    "enclosure_control": {
-    "covered": 0.0272,
-    "worst_outside_mm": 0.4249,
-    "median_inside_mm": -0.3719,
+    "covered": 0.0164,
+    "worst_outside_mm": 0.1779,
+    "median_inside_mm": -0.1407,
     "samples": 2500,
-    "push_out_mm": 0.4356
+    "push_out_mm": 0.2
    },
    "halves": [
     {
@@ -353,23 +352,23 @@
      "step": "stage3_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 17816.3,
+     "volume_mm3": 19956.2,
      "block_mm": [
-      45.572,
-      19.788,
-      20.981
+      45.553,
+      23.792,
+      19.264
      ],
      "dowels_mm": [
       [
-       13.86,
-       -1.26
+       13.87,
+       -0.08
       ],
       [
-       13.86,
-       5.47
+       13.87,
+       8.01
       ]
      ],
-     "cavity_volume_mm3": 311.89
+     "cavity_volume_mm3": 283.47
     },
     {
      "side": "lower",
@@ -377,23 +376,23 @@
      "step": "stage3_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 8812.9,
+     "volume_mm3": 8807.3,
      "block_mm": [
-      45.57,
-      14.218,
-      14.462
+      45.554,
+      15.727,
+      13.036
      ],
      "dowels_mm": [
       [
        13.87,
-       -3.78
+       -5.12
       ],
       [
        13.87,
-       1.05
+       0.23
       ]
      ],
-     "cavity_volume_mm3": 136.85
+     "cavity_volume_mm3": 109.91
     }
    ],
    "step_roundtrip": {
@@ -401,13 +400,13 @@
      "step": "stage3_mould_upper.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 17816.3
+     "volume_mm3": 19956.2
     },
     "lower": {
      "step": "stage3_mould_lower.step",
      "valid": true,
      "solids": 1,
-     "volume_mm3": 8812.9
+     "volume_mm3": 8807.3
     },
     "interference_mm3": 0.0,
     "closes": true,

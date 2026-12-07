@@ -12,3 +12,13 @@
 *.msh     -text
 *.foam    -text
 *.OpenFOAM -text
+
+# Shell scripts that run inside WSL must keep LF. With core.autocrlf=true a
+# committed .sh is checked out with CRLF, and bash then fails on every line with
+#   line 25: $'\r': command not found
+# We lost one OpenFOAM run this way: the driver aborted inside its first block
+# with "syntax error: unexpected end of file", which reads like a broken script
+# rather than a line-ending artefact. Also `set -o pipefail` became
+# `set: pipefail\n: invalid option name` because the CR landed inside the token.
+*.sh      text eol=lf
+*.bash    text eol=lf
