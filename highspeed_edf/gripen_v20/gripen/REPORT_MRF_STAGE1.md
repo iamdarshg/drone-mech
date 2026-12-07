@@ -143,3 +143,82 @@ momentum gate (`FM <= 1`) must stay in `mrf_compare.py` as a hard check. The
 strip model's induced-velocity formulation is the suspect: it is the same
 closure that was abandoned in `staged_blades.py` for having multiple roots, and
 here it is visibly failing to charge for induced power.
+
+## THE DEFECT IS LOCATED: the fast path never solves induced velocity
+
+`edf2/code/strip_consistency.py` proves it by running both paths on the same
+blade, sections, omega and Va, and scoring each against momentum theory.
+
+| stage | T_fast (N) | T_bemt (N) | ratio | FM_fast | FM_bemt |
+|---|---|---|---|---|---|
+| 1 | 38.5430 | 9.9665 | 0.259 | **1.0600** | 0.7738 |
+| 2 | 42.0668 | 13.9480 | 0.332 | **1.0795** | 0.8067 |
+| 3 | 38.1177 | 15.8297 | 0.415 | **1.0708** | 0.8111 |
+
+All 9 checks PASS, and the verdict is confirmed: the fast path is optimistic by
+2.4x–3.9x and breaches momentum theory on every stage, while the
+momentum-coupled path stays admissible.
+
+The mechanism is one line of `staged_blades.evaluate_stage`:
+
+```python
+phi = math.atan2(Va, vt)      # Va is the FREESTREAM; vi is never solved
+```
+
+The blade is evaluated at the freestream inflow angle. In operation the flow is
+slowed through the disk, so the real incidence is lower, the real lift is lower,
+and the induced power that would pay for the extra lift is never charged. That
+is precisely a figure of merit above 1.
+
+`bemt.solve_rotor` does solve the axial momentum equation for `vi`, and its
+numbers are the admissible ones.
+
+## What this invalidates, stated plainly
+
+Every absolute thrust number produced through the fast path inherits this
+optimism, including:
+
+- the "77.20 N at 480 km/h = 0.976x drag" conclusion;
+- the stage thrusts in `staged_duct.json` (38.60 N/duct at 480 km/h);
+- the per-stage power table in `power_closure.py`'s cap sweep.
+
+Those numbers are not wrong as *ratios between duty points at fixed blade
+geometry*, because the same omission applies at every point. They are wrong as
+*absolute thrust*, and the 480 km/h coverage claim rests on absolute thrust.
+It must be re-derived through the momentum-coupled path.
+
+## The three estimates, side by side at one point
+
+Stage 1, 45,509 rpm, Va 149.77 m/s, mdot 1.12222 kg/s:
+
+| model | thrust (N) | power (W) | FM | note |
+|---|---|---|---|---|
+| fast blade element | 38.5430 | 6,070.07 | 1.0600 | **invalid**, FM > 1 |
+| BEMT with vi | 9.9665 | 1,986.33 | 0.7738 | admissible, P_ind 1,555.03 + P_prof 140.40 |
+| MRF (OpenFOAM) | 81.9945 | 30,710.4 | 0.4974 | admissible, but lossy |
+
+Measured with `edf2/code/bemt_detail.py` (all three stages, exact values):
+
+| stage | T (N) | Q (N·m) | P (W) | FM | P_ind (W) | P_prof (W) |
+|---|---|---|---|---|---|---|
+| 1 | 9.9665 | 0.41680 | 1,986.33 | 0.7738 | 1,555.03 | 140.40 |
+| 2 | 13.9480 | 0.56593 | 2,697.03 | 0.8067 | 2,213.48 | 106.46 |
+| 3 | 15.8297 | 0.64219 | 3,060.46 | 0.8111 | 2,537.43 | 81.94 |
+
+Note that stage 1 now sits comfortably inside the 2,274 W per-motor shaft cap,
+while stages 2 and 3 exceed it at this rpm — the momentum-coupled path changes
+which stage is the binding constraint, which is exactly why the old fast-path
+cap table cannot be reused.
+
+An 8.2x spread between the lowest and highest thrust at one operating point is
+not a modelling subtlety. Two things are now clear and one is not:
+
+- clear: the fast path cannot be used for absolute thrust (proven above);
+- clear: the MRF domain loses most of its shaft work before it appears as
+  pressure rise — `mdot·dp/rho` = 10,327 W against 30,710 W of shaft power is
+  34 %, so 66 % is dissipated, which the y+ range (11.6–925.0) and 162,756
+  cells in a 0.9-solidity cascade make plausible;
+- NOT clear: whether the true thrust is nearer 10 N or nearer 40 N. That needs
+  the momentum-coupled path re-run across the duty range, and an MRF case with
+  a proper inlet/outlet length, a resolved boundary layer, and a mesh
+  refinement study before its 82 N can be trusted.
