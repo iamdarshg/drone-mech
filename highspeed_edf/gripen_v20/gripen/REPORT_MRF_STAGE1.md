@@ -1,26 +1,39 @@
 # MRF vs blade-element: the first real solver result, and it does not agree
 
-> **SUPERSEDED ON THE NUMBERS — kept for the defect finding.** Every load figure
-> in this document (81.9945 N thrust, 6.4440 N·m torque, 30,710 W shaft power,
-> 11,274.82 Pa pressure rise, 162,756 cells) comes from a case whose tip gap was
-> 0.3 mm. That gap is inside `snappyHexMesh`'s snapping tolerance for its
-> 48×18×56 base mesh (radial cell ≈1.72 mm), so the blade tip snapped through the
-> casing: measured radial overlap **−0.01561 mm**. The run converged, its figure
-> of merit was admissible, and it was a rotor grinding the wall.
+> **WITHDRAWN: this case is not a fan, and no load figure here may be quoted.**
 >
-> The corrected case is `/root/aero/mrf1_v4` (1.2 mm gap, measured +1.10558 mm =
-> 5.05 % of chord, 159,031 cells, 900 iterations, residual 2.39e-09):
-> **T 9.60 N, Q −0.1276 N·m, P 608 W, dp 1,710 Pa, mdot 1.007 kg/s** against the
-> momentum path's 21.40 N / 0.7783 N·m / 3,709 W / 3,893 Pa / 1.075 kg/s. Current
-> record: `edf2/cfd/mrf_stage1.json`, `edf2/mrf_compare.json`,
-> `edf2/code/mrf_reconcile.py` (7 checks, 0 failed), and the correction section in
-> `MASTER.md` §2.2.1.
+> Two corrections, both from re-reading the case rather than from new solving.
 >
-> What still stands here: the momentum-theory audit that found the
-> `phi = atan2(Va, vt)` defect in the fast path, and the finding that the strip
-> model's loading is not solver-confirmed. What does not stand: the magnitude of
-> the disagreement (it was 8.8× on a degenerate gap, 2.28× on a resolvable one),
-> and the claim that the design point is not power-feasible in either model.
+> *First*, every load figure in this document (81.9945 N thrust, 6.4440 N·m
+> torque, 30,710 W shaft power, 11,274.82 Pa pressure rise, 162,756 cells) comes
+> from a 0.3 mm tip gap — inside `snappyHexMesh`'s snapping tolerance for its
+> 48×18×56 base mesh. The measured radial overlap was **−0.01561 mm**: the blade
+> tip went through the casing and the rotor ground the wall.
+>
+> *Second*, its replacement (`mrf1_v4`, 1.2 mm gap, converged to 2.4e-09) is also
+> invalid, and more instructively so. From its own recorded data: FOM on
+> forward-flight ideal power is **2.4343** (>1 is impossible); `Q·ω = +608 W`, so
+> the **fluid drives the rotor** (a turbine); static pressure **falls** 1681.9 Pa
+> along the flow, so the duct throttles; and rotor-plane Mach is **0.481**, where
+> incompressible `simpleFoam` is not defensible. The original 0.4168 figure of
+> merit that made this look admissible came from applying the **static** formula
+> `T^1.5/√(2ρA)` to a 149.77 m/s case.
+>
+> Root cause is the boundary set-up: `inlet` is `fixedValue U` and `outlet` is
+> `fixedValue p = 0`, so flow rate and pressure drop are both imposed and the
+> solver has nothing to balance. A valid run needs a compressible solver
+> (`rhoPimpleFoam`), an inlet total-pressure/total-temperature condition, and an
+> outlet pressure set by the flight condition.
+>
+> **What still stands:** the momentum-theory audit of the *fast path* — that
+> `phi = atan2(Va, vt)` never solves induced velocity and breaches FM ≤ 1 on every
+> stage — is independent of the MRF and is untouched. **What does not stand:** the
+> magnitude of any MRF-vs-strip disagreement, and any coupled-model band derived
+> from it (`edf2/code/mrf_coupling_band.json` is withdrawn with this case).
+>
+> Gate status: `edf2/code/mrf_reconcile.py` fails 4 of 10 checks and exits 1,
+> which is correct and is now proven reachable. Annotated current state:
+> `edf2/cfd/mrf_stage1.json` (`CASE_IS_WITHDRAWN`).
 
 Provenance: **NATIVE** (OpenFOAM 2406 `simpleFoam`, MRF) compared against
 **SURROGATE** (blade-element strip model). Case: `aero3/of-mrf.sh`.

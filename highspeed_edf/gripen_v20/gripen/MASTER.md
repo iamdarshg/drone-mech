@@ -416,46 +416,54 @@ The MRF's own numbers are not yet a rotor-load measurement either: it absorbs
 dissipated before it appears as pressure rise, with y⁺ spanning 11.6–925.0 and no
 mesh-refinement study.
 
-#### Correction (tip gap): the 81.9945 N MRF point is withdrawn
+#### Correction (both MRF cases are withdrawn): neither was a fan
 
-The run behind the numbers above — and behind the "5.06× on torque" figure — has
-since been shown invalid on a parameter nobody had checked: **tip gap**. That case
-ran a 0.3 mm gap, which sits inside `snappyHexMesh`'s snapping tolerance for its
-48×18×56 base mesh (radial cell ≈1.72 mm). Measuring the mesh afterwards gave a
-radial **overlap of −0.01561 mm**: the blade tip had snapped *through* the casing
-and the rotor was grinding the wall. It converged, its FM was admissible, and it
-was not a fan.
+Two MRF runs have now been retracted. They failed on opposite ends, and the second
+one is the more instructive failure because it *looked* clean.
 
-With the gap opened to 1.2 mm — resolvable, measured **+1.10558 mm = 5.05 % of the
-21.9 mm tip chord** — the same case (`/root/aero/mrf1_v4`, 159,031 cells, 900
-iterations, Ux residual 2.39e-09) gives:
+**Run 1 (this section's numbers, 81.9945 N):** tip gap 0.3 mm — inside
+`snappyHexMesh`'s snapping tolerance for its own base mesh. The measured radial
+overlap was **−0.01561 mm**: the tip went through the casing and the rotor ground
+the wall.
 
-| quantity | MRF v4 | momentum path | ratio |
-|---|---|---|---|
-| mass flow | 1.007 kg/s | 1.075 kg/s | 0.94 |
-| pressure rise | 1,710 Pa | 3,893 Pa | 0.44 |
-| rotor thrust | 9.60 N | 21.40 N | 0.45 |
-| torque | −0.1276 N·m | 0.7783 N·m | 0.16 (magnitude) |
-| shaft power | 608 W | 3,709 W | 0.16 |
+**Run 2 (`mrf1_v4`, 9.60 N, which briefly replaced it):** the tip gap was fixed to
+a resolvable 1.2 mm and the case converged to 2.4e-09 — and it is still not a
+propulsor. Four independent checks, all computed from its own recorded data:
 
-Three consequences, stated rather than absorbed:
+| check | measured | a fan requires |
+|---|---|---|
+| FOM on forward-flight ideal power `T(Va+vi)` | **2.4343** | ≤ 1 (2.43 is impossible) |
+| `Q·ω` (aero moment on rotor) | **+608 W** | < 0, i.e. rotor spends power |
+| static pressure change inlet→outlet | **−1681.9 Pa** | > 0, duct adds pressure |
+| rotor-plane Mach | **0.481** | ≲ 0.30 for an incompressible solver |
 
-1. **The 81.99 N / 6.44 N·m / 30.71 kW point is arithmetically fine and physically
-   meaningless.** It is not an upper bound either; it is a rotor with its tip in
-   the wall.
-2. **Tip gap is first-order on this rotor, not a detail.** Closing the gap from
-   1.2 mm to the degenerate case roughly doubled the loading. Since a printed EDF
-   runs 0.3–0.5 % of chord and this mesh can only resolve 5 %, the mesh cannot
-   reach the real clearance: this result **brackets** the rotor, it does not
-   predict it.
-3. **"Not power-feasible in either model" is withdrawn.** That claim rested on the
-   30.7 kW figure. The two models now *disagree* about feasibility — momentum
-   1.67× nominal, MRF 0.27× — which is the honest state of knowledge and is what
-   `edf2/code/mrf_reconcile.py` asserts (7 checks, 0 failed, exit 0).
+The FOM result is the part that indicts the *check* rather than the case. The
+figure of merit had been computed with the **static** ideal power
+`T^1.5/√(2ρA)`, which is only valid at `Va = 0`. On a 149.77 m/s case it reads
+0.4168 (passes) where the correct forward-flight form reads 2.4343 (impossible).
+A gate that is wrong in the permissive direction will always pass.
 
-What survives from §2.2.1 is the defect finding itself: the fast path's
-`phi = atan2(Va, vt)` never solves induced velocity and breaches momentum theory
-(FM > 1 on every stage). That is independent of the MRF and is untouched.
+**Root cause, from the boundary conditions in `aero3/of-mrf.sh`:** the inlet is
+`fixedValue U` and the outlet is `fixedValue p = 0`. Both the flow rate and the
+pressure drop are therefore imposed independently of what the rotor does, so the
+solver converges because there is nothing left to balance. `mdot` compounds it —
+it came from the inlet-patch flux over the **inlet** area and was then divided by
+the **annulus** area, so the mass-flow ratio (0.94, the one number that looked
+like agreement) is confounded too.
+
+**What this means for every downstream claim.** The "mirror, but the loading
+differs by 2.28×" conclusion, and the coupled-model band derived from it
+(`edf2/code/mrf_coupling_band.json`: 480 km/h margin −1.86 N → −46.61 N), both
+rest on a turbine. They are withdrawn. The strip/momentum path is unaffected —
+it is an independent model — but it is now, again, **unvalidated by any solver**.
+
+The gate `edf2/code/mrf_reconcile.py` fails 4 of 10 checks on this case and exits
+1, which is the correct behaviour and is now proven to be reachable.
+
+**What a valid run needs**, none of which exists yet: a compressible solver
+(`rhoPimpleFoam`/`rhoSimpleFoam`), an inlet total-pressure/total-temperature
+condition, and an outlet static pressure set by the flight condition instead of
+zero. Until then no MRF number from this project may be quoted.
 
 ### 2.3 The superseded 78.1 mm article — retained only for the aero3 reports
 

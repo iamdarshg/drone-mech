@@ -43,5 +43,13 @@
   "dP_measured_Pa": 1681.912,
   "dP_two_definitions_ratio": 1.0168394601600759
  },
- "note": "VALID CASE as far as setup goes: negative omega, 1.2 mm resolvable tip gap, MRF zone 2.47 chords long, inlet scaled to the rotor-plane velocity. But the tip gap is 5 % of chord, which is an order of magnitude larger than a printed EDF, and the resulting loads (T 9.60 N, Q 0.128 N.m) are about half the 0.3 mm-gap run's -- so tip clearance is a first-order lever and this mesh cannot resolve the real gap. Use these numbers as a bracket, not a prediction."
+ "note": "VALID CASE as far as setup goes: negative omega, 1.2 mm resolvable tip gap, MRF zone 2.47 chords long, inlet scaled to the rotor-plane velocity. But the tip gap is 5 % of chord, which is an order of magnitude larger than a printed EDF, and the resulting loads (T 9.60 N, Q 0.128 N.m) are about half the 0.3 mm-gap run's -- so tip clearance is a first-order lever and this mesh cannot resolve the real gap. Use these numbers as a bracket, not a prediction.",
+ "CASE_IS_WITHDRAWN": "THIS CASE IS NOT A FAN AND NONE OF ITS LOADS MAY BE QUOTED. Four independent checks fail on the same data: (1) FOM on forward-flight ideal power T(Va+vi) is 2.4343 -- above 1, which momentum theory forbids; the earlier 0.4168 came from wrongly applying the STATIC formula T^1.5/sqrt(2 rho A) to a 149.77 m/s case. (2) Q.omega = +608 W, i.e. the fluid drives the rotor: a turbine. (3) static pressure FALLS 1681.9 Pa from inlet to outlet along the flow, so the duct throttles instead of adding pressure. (4) rotor-plane Mach is 0.481, where the incompressible simpleFoam assumption (rho constant) is not defensible. Root cause is the boundary set-up: inlet is fixedValue U and outlet is fixedValue p=0, so flow rate AND pressure drop are both imposed independently of the rotor and the solver converges (residual 2.4e-09) with nothing left to balance. T 9.60 N / Q -0.1276 N.m / P 608 W / dp 1710 Pa above are therefore records of a throttled turbine, not of a propulsor. Also note mdot_kg_s was derived from the INLET-patch flux over the inlet area, then divided by the ANNULUS area, so the mass-flow comparison is confounded too. A valid forward-flight MRF needs a compressible solver (rhoPimpleFoam/rhoSimpleFoam), a proper inlet total-pressure/total-temperature condition, and the duct exit pressure set by the flight condition rather than zero.",
+ "superseded_loads": {
+  "rotor_force_axial_N": 9.596949,
+  "rotor_moment_axial_Nm": -0.1276366,
+  "shaft_power_W": 608.2777446199999,
+  "pressure_rise_Pa": 1681.912,
+  "status": "withdrawn - see CASE_IS_WITHDRAWN"
+ }
 }

@@ -1,0 +1,10 @@
+  300 km/h  drag  30.94 N | strip thrust 108.64 margin  +77.70 | MRF-band thrust  45.66 margin  +14.72 | structure moves: False
+  400 km/h  drag  54.92 N | strip thrust  90.15 margin  +35.24 | MRF-band thrust  37.89 margin  -17.03 | structure moves: False
+  480 km/h  drag  79.05 N | strip thrust  77.20 margin   -1.86 | MRF-band thrust  32.44 margin  -46.61 | structure moves: False
+
+VERDICT: the structure does NOT move, but this model has no path for it to move: drag is CL-driven, CL is weight-driven, and incidence is not re-solved. So the invariance is a wiring property, not evidence that the real airframe is insensitive to propulsion loading
+Thrust margin (the quantity this study can actually answer):
+    300 km/h  strip  +77.70 N -> MRF band  +14.72 N  (drag 30.94 N)
+    400 km/h  strip  +35.24 N -> MRF band  -17.03 N  (drag 54.92 N)
+    480 km/h  strip   -1.86 N -> MRF band  -46.61 N  (drag 79.05 N)
+wrote D:\ep-audit-evidence\push\drone-mech\highspeed_edf\gripen_v20\gripen\edf2\code\mrf_coupling_band.json

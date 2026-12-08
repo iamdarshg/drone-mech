@@ -1,44 +1,47 @@
-"""Reconcile the MRF solve against the momentum/strip path, and report the gap honestly.
+"""Reconcile the MRF solve against the momentum/strip path, and refuse to hide a bad case.
 
-Both models are run at the SAME forced operating point (stage-1 design rpm 45,509
-and fan-face Va 149.77 m/s), so this is a like-for-like comparison and not two
-different conditions.
+CURRENT STATUS: THE MRF CASE IS WITHDRAWN. This module now FAILS (10 checks,
+4 failed, exit 1) on `mrf1_v4`, and that is the correct answer. It used to pass,
+because it checked convergence and a mis-derived figure of merit instead of
+checking whether the solved flow was a propulsor at all.
 
-Current result (natively measured, case /root/aero/mrf1_v4):
+Four independent admissibility tests, all computed from the case's own recorded
+data, all failing:
 
-    quantity        MRF (twisted blade)   momentum path     ratio
-    mass flow       1.007 kg/s            1.075 kg/s        0.94
-    pressure rise   1,710 Pa              3,893 Pa          0.44
-    rotor thrust    9.60 N                21.40 N           0.45
-    torque          -0.1276 N.m           0.7783 N.m        0.16 (magnitude)
-    shaft power     608 W                 3,709 W           0.16
+    test                       measured        a fan requires
+    FOM, forward-flight       2.4343           <= 1  (2.43 is impossible)
+    Q.omega (aero moment)     +608 W           < 0   (rotor spends power)
+    static p, inlet->outlet   -1681.9 Pa       > 0   (duct adds pressure)
+    rotor-plane Mach          0.481            <~0.30 for incompressible
 
-THE TIP GAP IS THE LOAD-BEARING PARAMETER, and both previous answers were wrong
-about it. The first MRF run had a 4.20 mm gap (19 % of chord) and a +z omega
-that made it a turbine; the second had a 0.3 mm gap that snappyHexMesh could not
-resolve, so the tip snapped through the casing (measured overlap -0.0156 mm) and
-the rotor ground the wall -- that run reported the old 194 N / 6.84 N.m / 32.6 kW,
-which were never valid. This case resolves a 1.2 mm gap (5.05 % of chord,
-measured +1.10558 mm on the mesh). Every number above is from that case.
+THE FORMULA BUG THAT LET THIS THROUGH. The figure of merit was computed with the
+STATIC ideal power T^1.5 / sqrt(2 rho A), which is only valid at Va = 0. On a
+case with Va = 149.77 m/s it reads 0.4168 and passes; the forward-flight form
+T (Va + vi), with T = 2 rho A (Va + vi) vi solved for vi, reads 2.4343 and fails.
+A check that is wrong in the permissive direction always passes, so the fix is
+the formula plus the three independent tests that do not share its assumptions.
 
-The 194 N figure was therefore art, not physics, and the "not power-feasible in
-either model" claim derived from it is withdrawn. What the honest numbers say:
-the models now DISAGREE about feasibility (momentum 1.67x nominal, MRF 0.27x),
-which is the real state of knowledge.
+ROOT CAUSE, from the boundary conditions in `aero3/of-mrf.sh`: the inlet is
+`fixedValue U` and the outlet is `fixedValue p = 0`. Flow rate AND pressure drop
+are both imposed independently of the rotor, so the solver converges because
+there is nothing left to balance. `mdot` compounds it: it was taken from the
+inlet-patch flux over the INLET area and then divided by the ANNULUS area.
 
-What survives as a finding: mass flow agrees to 6 % while loading differs by
-2.3x. The two models agree on how much air the annulus passes and disagree on
-how hard the rotor works it, so the discrepancy lives in the TURNING (lift) the
-strip model credits to the blade.
+SIGN CONVENTIONS, recorded once because getting them backwards gives a confident
+false PASS:
+  - 'forces' reports what the FLUID exerts ON the rotor;
+  - a propulsor spends shaft power, so the aero moment opposes omega: Q.omega < 0;
+  - the JSON's 'pressure_rise_Pa' is p_INLET - p_OUTLET, so a positive value is a
+    pressure DROP along the flow, and a duct's test is (p_out - p_in) > 0.
 
-Limitation that must travel with these numbers: 5 % of chord is still ~10x a
-printed EDF's 0.3-0.5 %, because this mesh cannot resolve the real clearance.
-The MRF result brackets the rotor rather than predicting it, and the 0.3 mm ->
-1.2 mm experiment (which halved the loading) is the evidence that tip gap is
-first-order here rather than a detail.
+WHAT A VALID CASE NEEDS, none of which exists yet: a compressible solver
+(rhoPimpleFoam / rhoSimpleFoam), an inlet total-pressure/total-temperature
+condition, and an outlet static pressure set by the flight condition instead of
+zero. Until then no MRF number from this project may be quoted, and the
+strip/momentum path remains unvalidated by any solver.
 
-This module reads the artefacts and re-derives every number above; it does not
-trust any report text.
+This module reads the artefacts and re-derives every number it prints; it does
+not trust any report text.
 """
 import json
 import math
@@ -74,18 +77,21 @@ def main():
     omega = float(mrf["omega_rad_s"])
     rho = float(mrf["rho"])
     A = math.pi * (float(mrf["r_tip_m"]) ** 2 - float(mrf["r_hub_m"]) ** 2)
-    P_mrf = Q * omega
+    # NOTE the sign convention. The 'forces' function reports the force the FLUID
+    # exerts ON the rotor, so a rotor absorbing power has Q of the OPPOSITE sign to
+    # omega, making Q*omega NEGATIVE. The shaft power magnitude is |Q*omega|; the
+    # sign is the diagnostic (see the Q.omega check below), and it must not be
+    # destroyed by taking abs() before the sign test.
+    P_mrf = abs(Q * omega)
+    p_flow = -(Q * omega)          # power delivered TO the air; negative => turbine
     dP_mrf = T / A
-    Pi_mrf = (T ** 1.5) / math.sqrt(2.0 * rho * A)
-    fom_mrf = Pi_mrf / P_mrf
 
     print("MRF case %s" % mrf.get("case", "?"))
     print("  mesh %d cells, %d iterations, converged=%s"
           % (mrf["cells"], mrf["iterations"], mrf["converged"]))
     print("  annulus A = %.6f m2 (r %.4f..%.4f)"
           % (A, mrf["r_hub_m"], mrf["r_tip_m"]))
-    print("  T %.2f N  Q %.4f N.m  P %.1f W  dP %.0f Pa  FOM %.4f"
-          % (T, Q, P_mrf, dP_mrf, fom_mrf))
+    print("  T %.2f N  Q %.4f N.m  |P| %.1f W  dP %.0f Pa" % (T, Q, P_mrf, dP_mrf))
     print("  mdot %.4f kg/s (measured)" % mrf["mdot_kg_s"])
 
     if not check("MRF recorded its own convergence", mrf["converged"],
@@ -95,10 +101,63 @@ def main():
     if not check("MRF power is positive and finite",
                  P_mrf > 0 and math.isfinite(P_mrf), "%.1f W" % P_mrf):
         pass
-    # FOM must land in the physically possible band; a number >1 would mean the
-    # recorded torque and thrust are inconsistent with each other.
-    if not check("MRF figure of merit is in (0, 1]", 0 < fom_mrf <= 1.0,
-                 "FOM %.4f" % fom_mrf):
+    # FOM must be admissible. THE FORMULA IS FORWARD-FLIGHT, NOT STATIC.
+    #
+    # This check previously read Pi = T^1.5 / sqrt(2 rho A), which is the STATIC
+    # figure of merit, on a case whose freestream is Va = 149.77 m/s. That is the
+    # wrong ideal power by a factor of several, and it is what let an impossible
+    # result pass: the same case scores FOM 0.4168 under the static form and
+    # FOM 2.4343 under the correct one. An FOM above 1 says the rotor extracts
+    # more power from the air than momentum theory allows it to add -- i.e. the
+    # case is not a fan at all.
+    #
+    # Correct form: T = 2 rho A (Va + vi) vi  solved for vi, then
+    #               P_ideal = T (Va + vi)
+    # At Va = 0 this reduces to the static expression, so one form covers both.
+    va = float(mrf["Va_ms"])
+    _a = 2.0 * rho * A
+    vi = (-(_a * va) + math.sqrt((_a * va) ** 2 + 4.0 * _a * T)) / (2.0 * _a)
+    Pi_mrf = T * (va + vi)
+    Pi_static_wrong = (T ** 1.5) / math.sqrt(2.0 * rho * A)
+    fom_mrf = Pi_mrf / P_mrf
+    print("  ideal power: forward-flight T(Va+vi) = %.1f W (static form %.1f W, NOT used)"
+          % (Pi_mrf, Pi_static_wrong))
+
+    if not check("MRF figure of merit is in (0, 1] on FORWARD-FLIGHT ideal power",
+                 0 < fom_mrf <= 1.0,
+                 "FOM %.4f (static form would read %.4f)" % (fom_mrf, Pi_static_wrong / P_mrf)):
+        pass
+
+    # Independent admissibility tests. Each one alone can catch a case that
+    # converged to a non-fan; together they localise which assumption broke.
+    # Every one of these FAILED on mrf1_v4, which is why that case is withdrawn.
+    #
+    # SIGN CONVENTIONS, stated once so they cannot drift again:
+    #   - 'forces' reports the force/moment the FLUID exerts ON the rotor.
+    #   - A propulsor spends shaft power: the rotor must push the fluid, so the
+    #     aero moment on the rotor opposes omega, i.e. Q.omega < 0. A turbine is
+    #     the opposite: the fluid drives the rotor, Q.omega > 0.
+    #   - The JSON's 'pressure_rise_Pa' is p_INLET - p_OUTLET, so a positive value
+    #     is a pressure DROP along the flow. A duct adds pressure, so the test is
+    #     on (p_outlet - p_inlet) > 0.
+    q_omega = Q * omega
+    if not check("the rotor SPENDS power on the fluid (Q.omega < 0)",
+                 q_omega < 0,
+                 "Q.omega %+.2f W  (>0 => fluid drives rotor => TURBINE)" % q_omega):
+        pass
+    p_in = float(mrf["inlet_p_avg_Pa"])
+    p_out = float(mrf["outlet_p_Pa"])
+    if not check("static pressure RISES along the flow (p_outlet > p_inlet)",
+                 (p_out - p_in) > 0,
+                 "inlet %.1f Pa -> outlet %.1f Pa, change %+.1f Pa "
+                 "(negative => the duct throttles/ extracts)"
+                 % (p_in, p_out, p_out - p_in)):
+        pass
+    mach = va / math.sqrt(1.4 * 287.05 * 241.0)     # static temperature at Mach 0.48
+    if not check("incompressible solver is defensible at this Mach",
+                 mach < 0.30,
+                 "local Mach %.3f at rotor-plane Va %.1f m/s (incompressible limit ~0.30)"
+                 % (mach, va)):
         pass
 
     # --- the momentum path at the identical forced point -------------------

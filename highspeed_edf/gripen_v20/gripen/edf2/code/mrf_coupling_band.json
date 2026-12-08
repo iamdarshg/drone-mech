@@ -1,0 +1,145 @@
+{
+ "provenance": "NATIVE closure + PROPAGATED structural solve",
+ "band_basis": {
+  "mdot_ratio": 0.936,
+  "thrust_ratio": 0.449,
+  "source": "edf2/cfd/mrf_stage1.json (case mrf1_v4)"
+ },
+ "limitation": "measured on a mesh that can only resolve a 5.05 %-of-chord tip gap (~10x a printed EDF), so this is a sensitivity estimate, not a coverage interval",
+ "rows": [
+  {
+   "speed_kmh": 300.0,
+   "drag_N": 30.937588695944587,
+   "strip": {
+    "thrust_N": 108.64091196396693,
+    "margin_N": 77.70332326802234,
+    "moment_Nm": 18.40615419650077,
+    "duct_mdot_kg_s": 0.9319558053319061
+   },
+   "mrf": {
+    "thrust_N": 45.65786422562461,
+    "margin_N": 14.72027552968002,
+    "moment_Nm": 7.7354439872382,
+    "duct_mdot_kg_s": 0.8723106337906642
+   },
+   "delta": {
+    "thrust_N": -62.98304773834232,
+    "margin_N": -62.98304773834232
+   },
+   "structure_delta": {
+    "wing": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "canard": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "fin": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    }
+   },
+   "structure_depends_on_propulsion": false,
+   "structure_invariant_by_construction": true
+  },
+  {
+   "speed_kmh": 400.0,
+   "drag_N": 54.91712735328465,
+   "strip": {
+    "thrust_N": 90.15271934184614,
+    "margin_N": 35.23559198856149,
+    "moment_Nm": 15.273848713551308,
+    "duct_mdot_kg_s": 1.0214571942019308
+   },
+   "mrf": {
+    "thrust_N": 37.88794244148163,
+    "margin_N": -17.02918491180302,
+    "moment_Nm": 6.419048755751927,
+    "duct_mdot_kg_s": 0.9560839337730073
+   },
+   "delta": {
+    "thrust_N": -52.26477690036451,
+    "margin_N": -52.26477690036451
+   },
+   "structure_delta": {
+    "wing": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "canard": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "fin": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    }
+   },
+   "structure_depends_on_propulsion": false,
+   "structure_invariant_by_construction": true
+  },
+  {
+   "speed_kmh": 480.0,
+   "drag_N": 79.05201080854847,
+   "strip": {
+    "thrust_N": 77.19531101406233,
+    "margin_N": -1.856699794486147,
+    "moment_Nm": 13.078579441996276,
+    "duct_mdot_kg_s": 1.1064471170663406
+   },
+   "mrf": {
+    "thrust_N": 32.44241018801388,
+    "margin_N": -46.60960062053459,
+    "moment_Nm": 5.496456110611121,
+    "duct_mdot_kg_s": 1.0356345015740949
+   },
+   "delta": {
+    "thrust_N": -44.752900826048446,
+    "margin_N": -44.752900826048446
+   },
+   "structure_delta": {
+    "wing": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "canard": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    },
+    "fin": {
+     "tip_mm_delta": 0.0,
+     "twist_deg_delta": 0.0,
+     "root_M_delta": 0.0,
+     "Vf_delta_mps": 0.0
+    }
+   },
+   "structure_depends_on_propulsion": false,
+   "structure_invariant_by_construction": true
+  }
+ ],
+ "verdict": {
+  "structure_depends_on_propulsion": null,
+  "speeds_where_it_moves": [],
+  "invariant_by_construction": true,
+  "statement": "WITHDRAWN as a propulsion finding. The structural invariance is a property of this trim's wiring (no thrust path into the aeroelastic side), not evidence about the real airframe. The thrust-margin band is invalid because the MRF case it came from is not a fan.",
+  "thrust_margin_is_the_real_finding": true
+ },
+ "CASE_IS_WITHDRAWN": "The thrust ratio 0.449 and mdot ratio 0.936 used as this study's band came from mrf1_v4, which fails forward-flight momentum admissibility (FOM 2.4343), has Q.omega = +608 W (a turbine), shows a pressure FALL along the flow instead of a rise, and runs at rotor-plane Mach 0.481 under an incompressible solver. Every number in this file inherits that defect and must NOT be quoted: the thrust-margin column (480 km/h: strip -1.86 N -> 'MRF band' -46.61 N) is a comparison against a throttled turbine, not against a fan. Retained only so the withdrawal is auditable. The structural-invariance finding survives independently of the band, because it is a property of trim_solve's wiring (drag from CL, CL from weight, incidence not re-solved) and does not use the ratio at all -- but that makes it a statement about the MODEL, not about the airframe."
+}

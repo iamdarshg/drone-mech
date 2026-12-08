@@ -63,5 +63,6 @@
   "tip gap is representative of a printed EDF (<=1 % of chord)": false
  },
  "pass_": false,
- "limitation": "Fails the last check on purpose: 5.05 % of chord is ~10x a printed EDF's 0.3-0.5 %, so this mesh brackets the rotor instead of predicting it. The 0.3 mm -> 1.2 mm experiment halved the loading, which is why tip gap is treated as first-order here."
+ "limitation": "Fails the last check on purpose: 5.05 % of chord is ~10x a printed EDF's 0.3-0.5 %, so this mesh brackets the rotor instead of predicting it. The 0.3 mm -> 1.2 mm experiment halved the loading, which is why tip gap is treated as first-order here.",
+ "CASE_IS_WITHDRAWN": "Same withdrawal as cfd/mrf_stage1.json: the MRF side is a throttled turbine at Mach 0.481 under an incompressible solver, so no ratio computed against it is a statement about a fan. Do not cite the ratios in this file."
 }
