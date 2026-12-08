@@ -144,7 +144,14 @@ def main(argv):
     system = os.path.join(case, "system")
 
     U = read(os.path.join(zero, "U"))
+    # Compressible cases carry p_rgh, not p: the hydrostatic part is split out of
+    # the pressure so buoyancy/gravity are handled separately. Requiring "p" would
+    # reject every compressible case, which is exactly what this lint is for.
     p = read(os.path.join(zero, "p"))
+    p_field = "p"
+    if p is None:
+        p = read(os.path.join(zero, "p_rgh"))
+        p_field = "p_rgh"
     T = read(os.path.join(zero, "T"))
     control = read(os.path.join(system, "controlDict"))
     fvSol = read(os.path.join(system, "fvSolution"))
@@ -153,8 +160,9 @@ def main(argv):
     mrf = read(os.path.join(const, "fvOptions")) or (read(os.path.join(const, "MRFProperties")) or "")
 
     if U is None or p is None:
-        print("MISSING 0/U or 0/p under " + case)
+        print("MISSING 0/U or 0/p (or 0/p_rgh) under " + case)
         return 2
+    print("  pressure field: 0/%s" % p_field)
     U = strip_comments(U)
     p = strip_comments(p)
     control_s = strip_comments(control or "")
@@ -282,6 +290,52 @@ def main(argv):
     else:
         c.check("MRF zone declared for a rotor case", False,
                 "no cellZone found in fvOptions/MRFProperties")
+
+    # ---- 7. MRF zone size ---------------------------------------------------
+    # THE FAILURE THIS CATCHES: an MRF zone spanning most of the domain. The
+    # 2026-12-08 compressible run inherited a rotorZone of 128,791 of 159,031
+    # cells (81 %) from an earlier mesh. With that little stationary fluid, the
+    # inlet and outlet sit effectively at the rotating boundary, the swirl is
+    # imposed almost everywhere, and the pressure rise has nowhere to develop.
+    # That run converged its residuals to 1.5e-4 and failed mass balance by
+    # -5,285 kg/s, while the rotor showed 0.20 N of mostly VISCOUS force -- which
+    # is what a rotating box of air looks like, not a fan.
+    zone_cells = None
+    total_cells = None
+    cz = read(os.path.join(const, "polyMesh", "cellZones"))
+    own = read(os.path.join(const, "polyMesh", "owner"))
+    if cz:
+        m = re.search(r"cellLabels\s+List<label>\s*(\d+)", cz)
+        if m:
+            zone_cells = int(m.group(1))
+    if own:
+        m = re.search(r"nCells:(\d+)", own)
+        if m:
+            total_cells = int(m.group(1))
+    if zone_cells is not None and total_cells:
+        frac = float(zone_cells) / total_cells
+        c.check("MRF zone is a modest fraction of the domain (<50% of cells)",
+                frac < 0.50,
+                "%d of %d cells rotate (%.1f %%). A zone this large puts the "
+                "inlet/outlet effectively inside the rotating frame"
+                % (zone_cells, total_cells, 100.0 * frac))
+    else:
+        print("  (MRF zone fraction not checked: cellZones %s, nCells %s)"
+              % ("present" if cz else "absent",
+                 total_cells if total_cells else "unreadable"))
+
+    # ---- 8. the fields present must be the fields solved -------------------
+    # The compressible run shipped BOTH 0/p and 0/p_rgh; the lint validated
+    # p_rgh while rhoSimpleFoam solved p (logged "Solving for p", zero p_rgh
+    # solves). A gate that validates a field the solver ignores is decoration.
+    has_p = os.path.exists(os.path.join(zero, "p"))
+    has_prgh = os.path.exists(os.path.join(zero, "p_rgh"))
+    c.check("exactly one pressure field is declared (no ambiguous p/p_rgh pair)",
+            not (has_p and has_prgh),
+            "0/p %s, 0/p_rgh %s -> %s"
+            % ("present" if has_p else "absent", "present" if has_prgh else "absent",
+               "the solver picks one and the other is silently unchecked"
+               if (has_p and has_prgh) else "unambiguous"))
 
     fails = c.fail_all()
     print("\n%d checks, %d failed" % (len(c.results), len(fails)))
