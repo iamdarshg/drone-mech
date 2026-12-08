@@ -1,0 +1,68 @@
+{
+ "S_ref_m2": 0.25214,
+ "AR": 2.0494666099190932,
+ "oswald": 0.85,
+ "CD0": 0.0206,
+ "gap_being_closed": "the shipped CL is W/(qS) to 8 dp: a requirement, not a result. This module re-evaluates on the converged deflected shape.",
+ "conservation_note": "At fixed weight and speed the AIRPLANE's CL is fixed by physics; deflection cannot change it. What deflection changes is the angle of attack required, the CD at that CL, and the stall margin. Reporting a dCL here would be a modelling error dressed as a result.",
+ "states": [
+  {
+   "kmh": 200.0,
+   "cl": 0.14407119674013308,
+   "twist_deg": -0.09689068867440964,
+   "alpha_rigid_deg": 0.7259486689512653,
+   "alpha_elastic_deg": 0.8092746612112576,
+   "d_alpha_deg": 0.0833259922599923,
+   "cd_rigid": 0.024392666728816688,
+   "cd_elastic": 0.024610331762638285,
+   "d_cd": 0.00021766503382159713,
+   "e_eff": 0.8038653433932753,
+   "stall_margin_deg": 18.40098292722545
+  },
+  {
+   "kmh": 300.0,
+   "cl": 0.0640316429956147,
+   "twist_deg": -0.0992658314301778,
+   "alpha_rigid_deg": -0.9440228137994375,
+   "alpha_elastic_deg": -0.8586541987694847,
+   "d_alpha_deg": 0.0853686150299529,
+   "cd_rigid": 0.021349168736556384,
+   "cd_elastic": 0.021383042615863598,
+   "d_cd": 3.387387930721408e-05,
+   "e_eff": 0.813229590793883,
+   "stall_margin_deg": 20.068911787206194
+  },
+  {
+   "kmh": 400.0,
+   "cl": 0.03601779918503327,
+   "twist_deg": -0.09993977762609445,
+   "alpha_rigid_deg": -1.5285128327621835,
+   "alpha_elastic_deg": -1.4425646240037424,
+   "d_alpha_deg": 0.08594820875844122,
+   "cd_rigid": 0.020837041670551042,
+   "cd_elastic": 0.020843706087499157,
+   "d_cd": 6.6644169481148985e-06,
+   "e_eff": 0.8267557943914077,
+   "stall_margin_deg": 20.65282221244045
+  },
+  {
+   "kmh": 480.00000000000006,
+   "cl": 0.025012360545161986,
+   "twist_deg": -0.10041847033197085,
+   "alpha_rigid_deg": -1.7581339116404053,
+   "alpha_elastic_deg": -1.6717740271549104,
+   "d_alpha_deg": 0.08635988448549493,
+   "cd_rigid": 0.020714314077233335,
+   "cd_elastic": 0.02071712164064601,
+   "d_cd": 2.8075634126746574e-06,
+   "e_eff": 0.8296243556048997,
+   "stall_margin_deg": 20.882031615591618
+  }
+ ],
+ "provenance": {
+  "cl_alpha": "v10_vlm.json 0.04793 /deg (NATIVE)",
+  "twist": "airframe_coupling.json components.wing.tip_twist_deg (NATIVE)",
+  "ind_drag": "e 0.85 ASSUMED, penalised by twist-induced loading flattening (ANALYTICAL)",
+  "not_measured": "the e_eff penalty coefficient 0.5 is a modelling choice, not fitted; the induced-drag delta should be read as an order-of-magnitude, not a certified increment"
+ }
+}

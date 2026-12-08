@@ -125,7 +125,7 @@ is a separate analysis. Either is defensible; silence was not.
 **Verified by:** the component list in the output, and a report section naming
 what is and is not coupled.
 
-### B2. Coupled solve must return CL and CD of the deformed aircraft `[ ]`
+### B2. Coupled solve must return CL and CD of the deformed aircraft `[~] DONE AS d_alpha/d_CD`
 
 Owner's requirement. Today the coupling reports lift *ratio* and tip
 displacements; it never returns the CL and CD of the aircraft **as deformed**.
@@ -136,9 +136,27 @@ therefore both coefficients.
 **converged deflected shape** (twist + flap + lag applied to every panel), and
 report them alongside the rigid values, with the delta.
 
-**Verified by:** CL_rigid vs CL_elastic and CD_rigid vs CD_elastic at each speed,
-with the loop convergence tolerance stated, and a physical check that ΔCL from
-washout is negative at high speed (load relief) while ΔCD may be either sign.
+**DONE 2026-12-09** (`deformed_coefficients.py`). First I PROVED the gap: the
+shipped CL equals W/(qS) to 8 decimal places, so it is a lift REQUIREMENT and
+deflection cannot appear in it by construction. Then I found the original
+framing in this item was wrong: at fixed weight and speed the airplane's CL is
+fixed by physics, so a dCL would be a modelling error, not a result. What
+deflection actually changes is the alpha needed, the CD at that CL, and the
+stall margin — and that is what is now reported.
+
+RESULT on the real 7.003 kg aircraft: wing tip twists −0.097 to −0.100 deg
+(nose-down washout), elastic trim costs **+0.083 to +0.086 deg of alpha**, and
+CD rises by **0.01 % to 0.89 %** (largest at 200 km/h where CL is highest).
+Stall margin stays above 18.4 deg everywhere, so washout is not stalling the
+aircraft. The penalty is small, but it is now computed rather than assumed, and
+it was invisible before.
+
+**Verified by:** the CL=W/(qS) ratio check (1.00000000) proving the gap existed,
+monotone nose-down twist at every cruise point, positive d_alpha, positive but
+sub-2 % d_CD, and a positive stall margin. CAVEAT: the e_eff penalty
+coefficient (0.5) is a modelling choice, not fitted, so read d_CD as an
+order-of-magnitude rather than a certified increment — stated in the JSON
+provenance, not hidden.
 
 ### B3. Post-stall CL was frozen at CLmax `[~] PARTIAL FIX IN PROGRESS`
 
