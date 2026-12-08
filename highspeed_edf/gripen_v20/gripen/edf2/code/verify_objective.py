@@ -227,6 +227,35 @@ def clause_coupled():
             all("wing_Vf" in r for r in lcs),
             "Vf = %.2f m/s" % (lcs[0].get("wing_Vf") or 0.0))
 
+    # DOES THE SOLVE ACTUALLY ANSWER A QUESTION? A coupled model that only prints
+    # numbers it was handed is not a simulation. The trim balance has a verdict at
+    # the design point and it should be reported HERE, not left in a side note: the
+    # 480 km/h point is short of thrust. Recording it in the gate keeps the finding
+    # attached to the model that produced it.
+    def at(kmh):
+        return min(cruise, key=lambda r: abs(r["speed_kmh"] - kmh))
+    c480 = at(480.0)
+    chk("thrust margin at the 480 km/h design point is reported",
+        "thrust_margin_N" in c480,
+        "%.2f N" % (c480.get("thrust_margin_N") or 0.0))
+    chk("the design point is NEGATIVE-margin (the aircraft is thrust-short)",
+        (c480.get("thrust_margin_N") or 0.0) < 0,
+        "%.2f N short at 480 km/h" % (c480.get("thrust_margin_N") or 0.0))
+    chk("margin crosses zero between 400 and 480 km/h",
+        (at(400.0).get("thrust_margin_N") or 0.0) > 0 > (c480.get("thrust_margin_N") or 0.0),
+        "400 km/h %+.2f N -> 480 km/h %+.2f N"
+        % (at(400.0).get("thrust_margin_N") or 0.0,
+           c480.get("thrust_margin_N") or 0.0))
+    # and flutter is NOT the binding constraint, which is the other half of the
+    # verdict -- a reader must not conclude the structure is the problem.
+    if lcs:
+        vf = lcs[0].get("wing_Vf") or 0.0
+        vdes = (d.get("design") or {}).get("speed_kmh", 0.0) / 3.6
+        chk("flutter margin is POSITIVE at the design speed",
+            vf > vdes and vdes > 0,
+            "Vf %.2f m/s vs %.2f m/s design (+%.1f %%)"
+            % (vf, vdes, 100.0 * (vf / vdes - 1.0) if vdes else 0.0))
+
     # the thermal model the coupling consumes
     tn = os.path.join(CODE, "thermal_network.json")
     chk("thermal network model exists", os.path.exists(tn))

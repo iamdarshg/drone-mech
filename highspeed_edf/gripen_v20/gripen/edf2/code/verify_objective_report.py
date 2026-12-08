@@ -206,6 +206,36 @@ def main():
             "%.1f actual, cell %r present=%s"
             % (v, tris_needle, tris_needle in doc))
 
+    # ---- the coupled solve's own VERDICT (section 3b) ------------------
+    # These are the numbers a reader will act on, so they are pinned like the rest.
+    # KEY BY NEAREST SPEED, not exact float equality: the stored keys are
+    # 200.0/300.0/400.0/480.00000000000006 because the code writes 480/3.6*3.6.
+    # An exact `cr[480.0]` raised KeyError on a perfectly good file.
+    def cruise_at(kmh):
+        return min(ac_["cruise"], key=lambda r: abs(r["speed_kmh"] - kmh))
+    cr = {200.0: cruise_at(200.0), 300.0: cruise_at(300.0),
+          400.0: cruise_at(400.0), 480.0: cruise_at(480.0)}
+    pin("480 km/h drag 79.35 N", "79.35 N", cr[480.0]["drag_N"], 0.01)
+    pin("480 km/h thrust 77.20 N", "77.20 N", cr[480.0]["thrust_available_N"], 0.01)
+    # the margin is NEGATIVE and the document must show the minus sign, not just
+    # the digits -- "2.16 N" appears in the prose too, so check the signed string.
+    m480 = cr[480.0]["thrust_margin_N"]
+    chk("480 km/h margin is NEGATIVE in fact",
+        m480 < 0, "%.4f N" % m480)
+    chk("480 km/h margin is shown as negative in the doc",
+        "−2.16 N" in doc and near(m480, -2.16, 0.01),
+        "source %.4f, doc has minus=%s" % (m480, "−2.16 N" in doc))
+    pin("200 km/h margin +115.80 N", "115.80 N", cr[200.0]["thrust_margin_N"], 0.01)
+    pin("400 km/h margin +34.80 N", "34.80 N", cr[400.0]["thrust_margin_N"], 0.01)
+    # the margin must cross zero between 400 and 480 -- the doc says so
+    chk("margin crosses zero between 400 and 480 km/h",
+        cr[400.0]["thrust_margin_N"] > 0 > cr[480.0]["thrust_margin_N"])
+    vf = ac_["load_cases"][0]["wing_Vf"]
+    vdes = ac_["design"]["speed_kmh"] / 3.6
+    pin("flutter speed 190.58 m/s", "190.58 m/s", vf, 0.01)
+    pin("flutter margin +42.9 %", "42.9 %", 100.0 * (vf / vdes - 1.0), 0.05)
+    pin("Vf/V 1.429", "1.429", vf / vdes, 0.002)
+
     # ---- the limits the doc states must still be true -------------------
     src = open(os.path.join(HERE, "airframe_coupling.py"),
                encoding="utf-8", errors="replace").read()

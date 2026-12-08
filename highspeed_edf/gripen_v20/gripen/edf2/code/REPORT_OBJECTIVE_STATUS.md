@@ -77,6 +77,29 @@ not a per-point thermal solve. Temperature does not vary with flight speed in th
 model, and the JSON shows that because it never varies. Saying "coupled" without
 that qualifier would overstate it.
 
+### 3b. What the coupled solve actually says about the aircraft
+
+Simulating the whole airframe is only worth doing if it answers a question, so here
+is what the trim balance returns at the four cruise points:
+
+| speed | drag | thrust available | **margin** |
+|---|---|---|---|
+| 200 km/h | 15.60 N | 131.41 N | +115.80 N |
+| 300 km/h | 31.71 N | 108.64 N | +76.93 N |
+| 400 km/h | 55.35 N | 90.15 N | +34.80 N |
+| **480 km/h** | **79.35 N** | **77.20 N** | **−2.16 N** |
+
+**The 480 km/h design point is not achievable: the aircraft is short 2.16 N of
+thrust.** The margin crosses zero between 400 and 480 km/h. This is not a new
+discovery — the programme already records a ~302 km/h ceiling and a 480 km/h gap —
+but it is now visible in the coupled solve rather than in a separate note, and it is
+the same conclusion reached from the propulsion side (79.10 N needed, the duct
+delivers 77.20 N).
+
+Flutter is *not* the binding limit at the design point: Vf = 190.58 m/s against
+133.33 m/s design speed, a **+42.9 % margin (Vf/V = 1.429)**. The structure is
+adequate; the propulsion is not.
+
 ### 4. CAM output for each blade — PRESENT
 
 Two programs per stage, six in total, all real G-code with rapids, feed moves and a
