@@ -51,10 +51,15 @@ VA="${VA:-149.77}"            # m/s, velocity AT THE ROTOR PLANE at 350 km/h
 
 NEED_MB="${NEED_MB:-700}"
 END_TIME="${END_TIME:-900}"
-MAX_CELLS=260000
-NTH=48
-NR=18
-NZ=56
+MAX_CELLS="${MAX_CELLS:-260000}"
+NTH="${NTH:-48}"
+NR="${NR:-18}"
+# NZ was 56, which set a 2.52 mm axial cell over the old 141.4 mm domain. With the
+# duct extended to 1 D either side (203.0 mm) the same resolution needs 80, which
+# costs 69,120 base cells instead of 48,384. Stated rather than silently coarsened:
+# keeping NZ=56 would have stretched the axial cell to 3.62 mm, i.e. it would have
+# bought duct room by paying for it in resolution.
+NZ="${NZ:-80}"
 
 avail=$(awk '/MemAvailable/ {printf "%d", $2/1024}' /proc/meminfo)
 echo "MemAvailable ${avail} MB (floor ${NEED_MB})"
@@ -152,10 +157,27 @@ PY
 echo "surface radii $RMIN .. $RMAX m, axial $ZMIN .. $ZMAX m"
 if [ -z "$RMIN" ]; then echo "FAILED to read the wrapped surface"; exit 5; fi
 
-# axial domain: 50 mm upstream, 75 mm downstream of the blade row
-Z0=$(python3 -c "print(round($ZMIN - 0.050, 6))")
-Z1=$(python3 -c "print(round($ZMAX + 0.075, 6))")
+# axial domain: parameterised, because the old hard-coded 50 mm / 75 mm was a
+# MESH decision that I had been misreading as an airframe limit.
+#
+# Measured 2026-12-08: the airframe is 1.35 m long and, with the two ducts running
+# side by side along the fuselage, each duct can have the full axial length. The
+# station list a duct actually wants at D = 92 mm is 0.5 D lip + 1.0 D inlet +
+# 0.37 D stack + 1.0 D diffuser + 0.4 D nozzle = 3.27 D = 300.7 mm. The old case
+# was 141.4 mm total (1.54 D), so it was 159 mm short and the inlet and outlet
+# were sitting inside the rotor's own influence. The airframe was never the limit.
+#
+# Defaults below give 1 D upstream and 1 D downstream of the blade row, with D
+# taken from the surface itself, so the duct is fed and exhausted properly.
+D_REF="${D_REF:-0.092}"                 # duct inner diameter, m
+Z_UP="${Z_UP:-}"                        # upstream room, m (default 1.0 D)
+Z_DN="${Z_DN:-}"                        # downstream room, m (default 1.0 D)
+[ -z "$Z_UP" ] && Z_UP="$D_REF"
+[ -z "$Z_DN" ] && Z_DN="$D_REF"
+Z0=$(python3 -c "print(round($ZMIN - $Z_UP, 6))")
+Z1=$(python3 -c "print(round($ZMAX + $Z_DN, 6))")
 ZMID=$(python3 -c "print(round(0.5*($Z0+$Z1), 6))")
+echo "axial room: ${Z_UP} m up, ${Z_DN} m down ($(python3 -c "print(round(($Z_UP)/$D_REF,2))") D / $(python3 -c "print(round(($Z_DN)/$D_REF,2))") D at D=$D_REF)"
 # CASE RADIUS = blade tip + a REAL tip clearance.
 #
 # The first two runs used max(RMAX, 0.046)+0.002, i.e. a 4.20 mm gap on a
