@@ -3,7 +3,7 @@
   "speed_kmh": 480.0,
   "per_motor_electrical_W": 2664.0,
   "motors": 6,
-  "shaft_total_W": 6821.341484749745
+  "shaft_total_W": 6821.341484749753
  },
  "cruise": [
   {
@@ -25,7 +25,7 @@
     "thrust_per_duct_N": 65.703303569863,
     "total_thrust_N": 131.406607139726,
     "mdot_kg_s": 0.8652481215370137,
-    "shaft_power_total_W": 6821.541308374373,
+    "shaft_power_total_W": 6821.541308374375,
     "stage_rpm": [
      38875.732421875,
      37456.6650390625,
@@ -232,7 +232,7 @@
     "thrust_per_duct_N": 54.320455981983464,
     "total_thrust_N": 108.64091196396693,
     "mdot_kg_s": 0.9319558053319061,
-    "shaft_power_total_W": 6821.436711585863,
+    "shaft_power_total_W": 6821.436711585854,
     "stage_rpm": [
      40866.69921875,
      39167.48046875,
@@ -646,7 +646,7 @@
     "thrust_per_duct_N": 38.59765550703116,
     "total_thrust_N": 77.19531101406233,
     "mdot_kg_s": 1.1064471170663406,
-    "shaft_power_total_W": 6821.341484749745,
+    "shaft_power_total_W": 6821.341484749753,
     "stage_rpm": [
      46606.4453125,
      44258.4228515625,
