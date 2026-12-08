@@ -1,0 +1,44 @@
+[
+ {
+  "clmax": 1.0,
+  "tets": 4530,
+  "nodes": 1568,
+  "peak_MPa": 1630.7979288785207,
+  "max_above_0.0mm_MPa": 1630.7979288785207,
+  "mean_above_0.0mm_MPa": 25.784695252858576,
+  "max_above_0.5mm_MPa": 1630.7979288785207,
+  "mean_above_0.5mm_MPa": 28.117217325516318,
+  "max_above_1.0mm_MPa": 1630.7979288785207,
+  "mean_above_1.0mm_MPa": 27.668518381607413,
+  "max_above_2.0mm_MPa": 1621.896786648674,
+  "mean_above_2.0mm_MPa": 15.921289955532057
+ },
+ {
+  "clmax": 0.7,
+  "tets": 4530,
+  "nodes": 1568,
+  "peak_MPa": 1630.7979288785207,
+  "max_above_0.0mm_MPa": 1630.7979288785207,
+  "mean_above_0.0mm_MPa": 25.784695252858576,
+  "max_above_0.5mm_MPa": 1630.7979288785207,
+  "mean_above_0.5mm_MPa": 28.117217325516318,
+  "max_above_1.0mm_MPa": 1630.7979288785207,
+  "mean_above_1.0mm_MPa": 27.668518381607413,
+  "max_above_2.0mm_MPa": 1621.896786648674,
+  "mean_above_2.0mm_MPa": 15.921289955532057
+ },
+ {
+  "clmax": 0.5,
+  "tets": 4530,
+  "nodes": 1568,
+  "peak_MPa": 1630.798128332989,
+  "max_above_0.0mm_MPa": 1630.798128332989,
+  "mean_above_0.0mm_MPa": 25.784720830512455,
+  "max_above_0.5mm_MPa": 1630.798128332989,
+  "mean_above_0.5mm_MPa": 28.117245316936515,
+  "max_above_1.0mm_MPa": 1630.798128332989,
+  "mean_above_1.0mm_MPa": 27.668546748879628,
+  "max_above_2.0mm_MPa": 1621.9000747341054,
+  "mean_above_2.0mm_MPa": 15.921318723577174
+ }
+]

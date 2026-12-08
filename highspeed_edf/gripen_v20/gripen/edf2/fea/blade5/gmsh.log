@@ -1,0 +1,119 @@
+Info    : Running 'gmsh -3 /mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.geo -format msh2 -o /mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.msh' [Gmsh 4.12.1, 1 node, max. 1 thread]
+Info    : Started on Tue Dec  8 21:08:25 2026
+Info    : Reading '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.geo'...
+Info    : Reading '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/geometry/stage1_blade.stl'...
+Info    : Mesh is in binary format
+Info    : 3128 facets in solid 0 STL Exported by Open CASCADE Technology [dev.opencascade.org]
+Info    : Done reading '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/geometry/stage1_blade.stl'
+Info    : Meshing 1D...
+Info    : Done meshing 1D (Wall 0.000131735s, CPU 4.9e-05s)
+Info    : Meshing 2D...
+Info    : Done meshing 2D (Wall 0.0094282s, CPU 0.000439s)
+Info    : Meshing 3D...
+Info    : 3D Meshing 1 volume with 1 connected component
+Info    : Tetrahedrizing 1566 nodes...
+Info    : Done tetrahedrizing 1574 nodes (Wall 0.0629315s, CPU 0.04908s)
+Info    : Reconstructing mesh...
+Info    :  - Creating surface mesh
+Info    :  - Identifying boundary edges
+Info    :  - Recovering boundary
+Info    : Done reconstructing mesh (Wall 0.244089s, CPU 0.202896s)
+Info    : Found volume 1
+Info    : It. 0 - 0 nodes created - worst tet radius 3499.67 (nodes removed 0 0)
+Info    : It. 500 - 0 nodes created - worst tet radius 2.63957 (nodes removed 0 500)
+Info    : 3D refinement terminated (1570 nodes total):
+Info    :  - 4 Delaunay cavities modified for star shapeness
+Info    :  - 874 nodes could not be inserted
+Info    :  - 4788 tetrahedra created in 0.0139355 sec. (343583 tets/s)
+Info    : 1 node relocations
+Info    : Done meshing 3D (Wall 0.428695s, CPU 0.335348s)
+Info    : Optimizing mesh...
+Info    : Optimizing volume 1
+Info    : Optimization starts (volume = 669.066) with worst = 2.98052e-09 / average = 0.338999:
+Info    : 0.00 < quality < 0.10 :       997 elements
+Info    : 0.10 < quality < 0.20 :       997 elements
+Info    : 0.20 < quality < 0.30 :       627 elements
+Info    : 0.30 < quality < 0.40 :       406 elements
+Info    : 0.40 < quality < 0.50 :       322 elements
+Info    : 0.50 < quality < 0.60 :       354 elements
+Info    : 0.60 < quality < 0.70 :       424 elements
+Info    : 0.70 < quality < 0.80 :       351 elements
+Info    : 0.80 < quality < 0.90 :       247 elements
+Info    : 0.90 < quality < 1.00 :        63 elements
+Info    : 513 edge swaps, 5 node relocations (volume = 669.066): worst = 2.98052e-09 / average = 0.352246 (Wall 0.0958801s, CPU 0.091444s)
+Info    : 718 edge swaps, 11 node relocations (volume = 669.066): worst = 2.98052e-09 / average = 0.359024 (Wall 0.176748s, CPU 0.172259s)
+Info    : 0.00 < quality < 0.10 :       509 elements
+Info    : 0.10 < quality < 0.20 :       835 elements
+Info    : 0.20 < quality < 0.30 :       579 elements
+Info    : 0.30 < quality < 0.40 :       392 elements
+Info    : 0.40 < quality < 0.50 :       317 elements
+Info    : 0.50 < quality < 0.60 :       386 elements
+Info    : 0.60 < quality < 0.70 :       418 elements
+Info    : 0.70 < quality < 0.80 :       347 elements
+Info    : 0.80 < quality < 0.90 :       200 elements
+Info    : 0.90 < quality < 1.00 :        45 elements
+Info    : Done optimizing mesh (Wall 0.195538s, CPU 0.191046s)
+Info    : 1570 nodes 7582 elements
+Info    : Done reading '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.geo'
+Info    : Meshing 3D...
+Info    : 3D Meshing 1 volume with 1 connected component
+Info    : Tetrahedrizing 1566 nodes...
+Info    : Done tetrahedrizing 1574 nodes (Wall 0.0532213s, CPU 0.053219s)
+Info    : Reconstructing mesh...
+Info    :  - Creating surface mesh
+Info    :  - Identifying boundary edges
+Info    :  - Recovering boundary
+Info    : Done reconstructing mesh (Wall 0.486547s, CPU 0.486719s)
+Info    : Found volume 1
+Info    : It. 0 - 0 nodes created - worst tet radius 3499.67 (nodes removed 0 0)
+Info    : It. 500 - 0 nodes created - worst tet radius 2.33361 (nodes removed 0 500)
+Info    : 3D refinement terminated (1568 nodes total):
+Info    :  - 2 Delaunay cavities modified for star shapeness
+Info    :  - 650 nodes could not be inserted
+Info    :  - 4961 tetrahedra created in 0.00907488 sec. (546673 tets/s)
+Info    : 0 node relocations
+Info    : Done meshing 3D (Wall 0.601884s, CPU 0.602249s)
+Info    : Optimizing mesh...
+Info    : Optimizing volume 1
+Info    : Optimization starts (volume = 669.066) with worst = 2.98052e-09 / average = 0.329776:
+Info    : 0.00 < quality < 0.10 :      1103 elements
+Info    : 0.10 < quality < 0.20 :      1046 elements
+Info    : 0.20 < quality < 0.30 :       650 elements
+Info    : 0.30 < quality < 0.40 :       393 elements
+Info    : 0.40 < quality < 0.50 :       321 elements
+Info    : 0.50 < quality < 0.60 :       357 elements
+Info    : 0.60 < quality < 0.70 :       419 elements
+Info    : 0.70 < quality < 0.80 :       360 elements
+Info    : 0.80 < quality < 0.90 :       249 elements
+Info    : 0.90 < quality < 1.00 :        63 elements
+Info    : 562 edge swaps, 9 node relocations (volume = 669.066): worst = 2.98052e-09 / average = 0.347284 (Wall 0.0634481s, CPU 0.063622s)
+Info    : 778 edge swaps, 13 node relocations (volume = 669.066): worst = 2.98052e-09 / average = 0.354551 (Wall 0.126789s, CPU 0.127144s)
+Info    : 0.00 < quality < 0.10 :       574 elements
+Info    : 0.10 < quality < 0.20 :       869 elements
+Info    : 0.20 < quality < 0.30 :       544 elements
+Info    : 0.30 < quality < 0.40 :       388 elements
+Info    : 0.40 < quality < 0.50 :       334 elements
+Info    : 0.50 < quality < 0.60 :       389 elements
+Info    : 0.60 < quality < 0.70 :       423 elements
+Info    : 0.70 < quality < 0.80 :       358 elements
+Info    : 0.80 < quality < 0.90 :       205 elements
+Info    : 0.90 < quality < 1.00 :        46 elements
+Info    : Done optimizing mesh (Wall 0.140998s, CPU 0.141399s)
+Info    : 1568 nodes 7658 elements
+Info    : Writing '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.msh'...
+Info    : Done writing '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/blade5/blade.msh'
+Info    : Stopped on Tue Dec  8 21:08:27 2026 (From start: Wall 1.6902s, CPU 1.48114s)
+Warning : 110 ill-shaped tets are still in the mesh
+Warning : ------------------------------
+Warning : Mesh generation error summary
+Warning :     1 warning
+Warning :     0 errors
+Warning : Check the full log for details
+Warning : ------------------------------
+Warning : 156 ill-shaped tets are still in the mesh
+Warning : ------------------------------
+Warning : Mesh generation error summary
+Warning :     1 warning
+Warning :     0 errors
+Warning : Check the full log for details
+Warning : ------------------------------

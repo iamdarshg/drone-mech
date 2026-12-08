@@ -1,0 +1,46 @@
+{
+ "mesh": {
+  "nodes": 1568,
+  "tets": 4530,
+  "surface_tris": 3128,
+  "source_stl": "stage1_blade.stl"
+ },
+ "root_nodes": 170,
+ "loads_applied": {
+  "centrifugal_rpm": 45500.0,
+  "omega_rad_s": 4764.74885794452,
+  "gravity_m_s2": 9.80665,
+  "aero_N_total": 25.0,
+  "thermal_C": [
+   20.0,
+   29.6
+  ],
+  "cte_per_K": 2e-06
+ },
+ "loads_not_applied": {
+  "actuation_hinge": "hinge_moments are null in vlm_loads_auw.json -- the source values were at another design deflection and rescaling them would be an unverified claim",
+  "motor_hub_conduction": "thermal_network.json has no blade/hub/airframe node, so hub conduction cannot be included"
+ },
+ "result": {
+  "rows": 4530,
+  "mean_abs_sxx_MPa": 20.751353986396577,
+  "max_vm_MPa": 1630.7979288785207,
+  "sum_rf_N": 0.0
+ },
+ "control_mass_free": {
+  "rows": 4530,
+  "mean_abs_sxx_MPa": 2.232321957983311,
+  "max_vm_MPa": 165.5234418619245,
+  "sum_rf_N": 0.0
+ },
+ "body_force_share_pct": 89.24252383990607,
+ "material": {
+  "rho": 1550.0,
+  "E_GPa": 55.0,
+  "nu": 0.3,
+  "provenance": "ASSUMED -- the mould receipt states no material or layup"
+ },
+ "allowable_MPa": 350.0,
+ "safety_factor": 0.21461886466871502,
+ "certified_pipeline": "fea_certify.py: mean Sxx ratio 0.9977 AND RF ratio 0.9977"
+}

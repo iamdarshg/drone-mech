@@ -1,0 +1,16 @@
+base STL triangles: 3128
+
+ subdiv  tris     tets   peak_MPa   p99_MPa   p95_MPa   median
+  x1       3128    4527     1528.7     160.2      77.4     10.7
+  x4      12512   20378     2220.4     149.9      90.9     12.9
+Traceback (most recent call last):
+  File "/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/refine2/fea_refine2.py", line 252, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/refine2/fea_refine2.py", line 207, in main
+    nodes, tets = parse_msh(msh)
+                  ^^^^^^^^^^^^^^
+  File "/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/refine2/fea_refine2.py", line 99, in parse_msh
+    for line in open(path, errors="replace"):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/fea/refine2/s2/b.msh'

@@ -1,0 +1,61 @@
+{
+ "loads": {
+  "centrifugal_N": 654.0105898059039,
+  "centrifugal_M_Nm": 2.795084974068275,
+  "rpm": 45500.0,
+  "aero_lift_N": 618.04842561,
+  "aero_q_Pa": 11815.20061728395,
+  "aero_n": 9.0,
+  "aero_CL": 0.20746408937244568,
+  "aero_source": "VLM strip loads (vlm_loads_auw.json) -- NOT converged CFD",
+  "cfd_status": "diverges; empty-box control converged, so the BC set is eliminated and the aircraft mesh is implicated",
+  "gravity_W_N": 68.67204729000001,
+  "gravity_note": "carried by the aero term through n; not added twice",
+  "actuation": "ABSENT -- hinge moments are null in the load data; servo bound 2.4 N.m",
+  "thermal_winding_C": 601.8240086777096,
+  "thermal_stator_C": 434.50994530871884,
+  "structural_skin_C": 29.59707634666175,
+  "stagnation_dT_K": 9.597076346661753,
+  "strength_retained": 1.0,
+  "thermal_limit": "motor stator 434.5 C is a MOTOR limit; the network has no blade/hub/airframe node, so hub conduction is unmodelled"
+ },
+ "stress_MPa": {
+  "centrifugal": 203.46401082218117,
+  "aero_bending": 7.540590227541964,
+  "aero_tension": 0.5657961565036639,
+  "combined_peak": 211.5703972062268
+ },
+ "margins": {
+  "cfrp_woven": {
+   "allow_derated_lo_MPa": 350.0,
+   "allow_derated_hi_MPa": 550.0,
+   "sf_against_lo": 1.6542957078198415,
+   "sf_against_hi": 2.599607540859751
+  },
+  "cfrp_ud": {
+   "allow_derated_lo_MPa": 900.0,
+   "allow_derated_hi_MPa": 1500.0,
+   "sf_against_lo": 4.253903248679593,
+   "sf_against_hi": 7.089838747799321
+  },
+  "pacf": {
+   "allow_derated_lo_MPa": 120.0,
+   "allow_derated_hi_MPa": 200.0,
+   "sf_against_lo": 0.5671870998239457,
+   "sf_against_hi": 0.9453118330399095
+  },
+  "pla": {
+   "allow_derated_lo_MPa": 30.0,
+   "allow_derated_hi_MPa": 50.0,
+   "sf_against_lo": 0.14179677495598642,
+   "sf_against_hi": 0.23632795825997738
+  }
+ },
+ "binding": {
+  "material": "cfrp_woven",
+  "safety_factor": 1.6542957078198415,
+  "structural_verdict": "OK"
+ },
+ "material_provenance": "ASSUMED -- the mould receipt states no material or layup; allowables are published-value BANDS and the margin uses the low end",
+ "not_done": "FEA proper (CalculiX on a meshed solid with the five loads mapped to nodal loads); actuation hinges; thermal strain as a field rather than a uniform soak"
+}

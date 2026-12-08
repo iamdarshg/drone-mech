@@ -1,0 +1,24 @@
+{
+ "s0": {
+  "tets": 4527,
+  "peak_MPa": 1528.7066589002943,
+  "p99_MPa": 160.18745579718092,
+  "peak_over_p99": 9.543235775189817,
+  "peak_at_radial_mm": 3.363476991653444,
+  "blade_span_mm": 32.29999923706055,
+  "peak_at_frac_of_span": 0.10413241706192487,
+  "pct_over_allowable_all": 0.5964214711729622,
+  "pct_over_allowable_excluding_top1pct": 0.0
+ },
+ "s1": {
+  "tets": 20378,
+  "peak_MPa": 2220.3737564059497,
+  "p99_MPa": 149.91708326087561,
+  "peak_over_p99": 14.810678730603401,
+  "peak_at_radial_mm": 1.347484350204469,
+  "blade_span_mm": 32.29999923706055,
+  "peak_at_frac_of_span": 0.04171778272546785,
+  "pct_over_allowable_all": 0.36313671606634607,
+  "pct_over_allowable_excluding_top1pct": 0.0
+ }
+}

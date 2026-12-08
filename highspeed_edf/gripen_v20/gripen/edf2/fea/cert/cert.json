@@ -1,0 +1,8 @@
+{
+ "certified": true,
+ "mean_sxx_MPa": 39.1591425,
+ "closed_MPa": 39.25000000000001,
+ "sum_rfx_N": -978.978494,
+ "expected_N": 981.2500000000002,
+ "quarter_ratio": 0.2500000509714977
+}

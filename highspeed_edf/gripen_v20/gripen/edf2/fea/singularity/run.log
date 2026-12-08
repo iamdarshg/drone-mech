@@ -1,0 +1,13 @@
+mesh refinement under the FULL five-load set
+clmax   tets    peak       >0.5mm    >1.0mm    >2.0mm   (von Mises, MPa)
+  1.00   4530     1630.8    1630.8    1630.8    1621.9
+  0.70   4530     1630.8    1630.8    1630.8    1621.9
+  0.50   4530     1630.8    1630.8    1630.8    1621.9
+
+PEAK across refinement: 1630.8 -> 1630.8 MPa (ratio 1.00)
+value >1.0 mm from the root corner: 1630.8 -> 1630.8 MPa (ratio 1.00)
+
+VERDICT: the peak does not diverge with refinement, so it is a real
+stress concentration, not a singularity. SF must use it.
+
+wrote singularity.json

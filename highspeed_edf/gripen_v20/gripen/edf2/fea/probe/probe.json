@@ -1,0 +1,21 @@
+{
+ "hand_MPa": 39.25000000000001,
+ "variants": {
+  "A_point_dir_w2": {
+   "sxx_MPa": 0.0,
+   "err_pct": 100.0,
+   "match": false
+  },
+  "B_w2_point_dir": {
+   "sxx_MPa": 79059640000000.0,
+   "err_pct": 201425834394804.4,
+   "match": false
+  },
+  "C_point_dir_w": {
+   "sxx_MPa": 0.0,
+   "err_pct": 100.0,
+   "match": false
+  }
+ },
+ "winners": []
+}

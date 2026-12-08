@@ -1,0 +1,71 @@
+{
+ "hand_MPa": 39.25000000000001,
+ "results": {
+  "P_AX_w2": {
+   "line": "EALL, CENTRIF, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.000000e+06",
+   "rc": 0,
+   "sxx": 0.0,
+   "rows": 96,
+   "warn": [
+    "*WARNING reading *STEP: parameter not recognized:",
+    "*WARNING reading *STEP. Card image:",
+    "*WARNING reading *STATIC:"
+   ],
+   "err_pct": 100.0,
+   "match": false
+  },
+  "w2_P_AX": {
+   "line": "EALL, CENTRIF, 1.000000e+06, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0",
+   "rc": 0,
+   "sxx": 79059640000000.0,
+   "rows": 96,
+   "warn": [
+    "*WARNING reading *STEP: parameter not recognized:",
+    "*WARNING reading *STEP. Card image:",
+    "*WARNING reading *STATIC:"
+   ],
+   "err_pct": 201425834394804.4,
+   "match": false
+  },
+  "AX_P_w2": {
+   "line": "EALL, CENTRIF, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.000000e+06",
+   "rc": 0,
+   "sxx": 0.0,
+   "rows": 96,
+   "warn": [
+    "*WARNING reading *STEP: parameter not recognized:",
+    "*WARNING reading *STEP. Card image:",
+    "*WARNING reading *STATIC:"
+   ],
+   "err_pct": 100.0,
+   "match": false
+  },
+  "P_AX_w": {
+   "line": "EALL, CENTRIF, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.000000e+03",
+   "rc": 0,
+   "sxx": 0.0,
+   "rows": 96,
+   "warn": [
+    "*WARNING reading *STEP: parameter not recognized:",
+    "*WARNING reading *STEP. Card image:",
+    "*WARNING reading *STATIC:"
+   ],
+   "err_pct": 100.0,
+   "match": false
+  },
+  "w2_AX": {
+   "line": "EALL, CENTRIF, 1.000000e+06, 0.0, 0.0, 1.0",
+   "rc": 0,
+   "sxx": 0.0,
+   "rows": 96,
+   "warn": [
+    "*WARNING reading *STEP: parameter not recognized:",
+    "*WARNING reading *STEP. Card image:",
+    "*WARNING reading *STATIC:"
+   ],
+   "err_pct": 100.0,
+   "match": false
+  }
+ },
+ "winners": []
+}
