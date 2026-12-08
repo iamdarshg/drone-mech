@@ -1,0 +1,50 @@
+{
+ "rpm": 45500.0,
+ "omega_rad_s": 4764.74885794452,
+ "material": {
+  "rho_kg_m3": 1550.0,
+  "provenance": "ASSUMED CFRP 1550; the mould receipt states no material or layup anywhere -- see A5"
+ },
+ "geometry_file": "stage1_blade.stl",
+ "mesh": {
+  "volume_mm3": 669.0657843937915,
+  "mass_g": 1.0370519658103767,
+  "com_mm": [
+   27.778208425711053,
+   1.184793078126462,
+   2.2895601097836256
+  ],
+  "r_perp_massavg_mm": 4.475340048359262
+ },
+ "root_section": {
+  "chord_mm": 21.9,
+  "thickness_mm": 2.0147999999999997,
+  "area_mm2": 44.12412,
+  "Z_mm3": 14.816879495999997
+ },
+ "loads": {
+  "F_N": 654.0105898059039,
+  "M_root_Nm": 2.795084974068275
+ },
+ "stress_MPa": {
+  "tension": 14.822065342173486,
+  "bending": 188.64194548000768,
+  "combined": 203.46401082218117,
+  "bending_over_tension": 12.727102541051508
+ },
+ "margins": {
+  "cfrp_ud": 7.3723111715857,
+  "cfrp_woven": 2.94892446863428,
+  "pacf": 0.294892446863428,
+  "pla": 0.17202059400366634
+ },
+ "min_fillet_mm_for_sf": null,
+ "joint_as_modelled": "blade surface meets the hub cylinder at a sharp re-entrant corner: a SINGULAR stress field (sigma ~ r^-lambda). No mesh can sign this off; A1 must change the geometry, not refine the mesh.",
+ "hand_model_overprediction": "my first hand model gave 617-963 MPa, 4.3x high: 2.13x from assuming a uniform chord, 2.0x from assuming the flat-plate offset is c/2*sin(beta).",
+ "assumed": [
+  "rectangular weakest-case root section",
+  "handbook allowables, not coupons",
+  "Inglis/Neuber Kt as a bracket, not a design value"
+ ],
+ "not_done": "FEA (A3 proper): the converged fillet stress, blade modes and the Campbell diagram are still outstanding"
+}
