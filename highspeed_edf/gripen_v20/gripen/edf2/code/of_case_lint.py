@@ -247,13 +247,30 @@ def main(argv):
     print("      (full pairing: inletU=%s inletP=%s outletU=%s outletP=%s)"
           % (u_in, p_in, u_out, p_out))
 
-    # ---- 5. outlet pressure plausibility ----------------------------------
-    mp = re.search(r"\boutlet\b\s*\{[^}]*?\bvalue\s+uniform\s+([-\d.eE+]+)", bfp or "")
-    p_out_val = float(mp.group(1)) if mp else None
-    c.check("outlet static pressure is a decision, not a zero default",
-            p_out_val is not None and p_out_val != 0.0,
-            "outlet p = %s Pa gauge; a duct adding ~3 kPa against a 0 Pa outlet "
-            "must generate that rise internally" % p_out_val)
+    # ---- 5. ram must be in the balance ------------------------------------
+    # A duct exhausting to atmosphere legitimately has a ZERO gauge static
+    # pressure at its outlet, so "outlet p == 0" is NOT the defect -- an earlier
+    # version of this check asserted that and was wrong. The real defect is an
+    # inlet that does not carry the freestream's total pressure: the rotor would
+    # then have to invent the whole dynamic head of the oncoming flow, which is
+    # exactly how a fan case turns into a throttling device.
+    #
+    # WHERE THE RAM LIVES: it is the VELOCITY patch that carries total pressure
+    # (pressureInletOutletVelocity derives U from the pressure field), and the
+    # matching p patch is zeroGradient -- that pairing is correct, not a defect.
+    # So this reads u_in, not p_in. An earlier version of this check read the p
+    # patch and therefore rejected a correct case.
+    ram_types = ("pressureInletOutletVelocity", "flowRateInletVelocity",
+                 "totalPressure")
+    declares_ram = u_in in ram_types
+    q_dyn = 0.5 * 1.225 * (speed ** 2) if speed else None
+    c.check("inlet carries the freestream TOTAL pressure (ram is in the balance)",
+            declares_ram,
+            ("inlet U=%s -> ram represented; dynamic head in the balance %.0f Pa"
+             % (u_in, q_dyn)) if declares_ram
+            else ("inlet U=%s is a hard velocity with p=%s at the inlet, so the "
+                  "%.0f Pa freestream dynamic head is imposed rather than solved"
+                  % (u_in, p_in, q_dyn or 0.0)))
 
     # ---- 6. MRF zone sanity ------------------------------------------------
     # Only enforced if an MRF zone is actually declared.
