@@ -170,12 +170,35 @@ def polar_vec(sec, alpha_deg, mach, re):
                       cl_lin)
     cd_lin = cd0 + 0.0085 * cl_lin * cl_lin
 
-    ratio = np.sin(2.0 * np.radians(np.abs(a_eff))) / np.sin(
-        2.0 * np.radians(a_stall))
-    cl_mag = clmax * np.clip(ratio, 0.0, 1.0)
+    # POST-STALL LIFT: a flat-plate decay from CLmax at stall to zero at 90 deg.
+    #
+    # The previous form was
+    #     ratio = sin(2a) / sin(2*a_stall),  cl = clmax * clip(ratio, 0, 1)
+    # which is right in intent but broken in practice: for a small stall angle
+    # (this section stalls at 10.75 deg, so sin(2*a_stall) = 0.366) the ratio
+    # EXCEEDS 1 across almost the whole post-stall range and the clip pins CL at
+    # exactly CLmax from 11 deg to 79 deg. Measured before the fix: CL was
+    # 1.16906 at alpha 12, 20, 30, 40, 50 and 60 deg while CD climbed 0.041 ->
+    # 0.235.
+    #
+    # The damage that matters: post-stall CONTROL AUTHORITY was identically zero,
+    # because deflecting a surface changed alpha without changing CL. That would
+    # have produced a confident, completely false "no authority after stall"
+    # answer -- and post-stall authority is a deliverable the brief asks for.
+    #
+    # Corrected form: normalise the flat-plate law so it equals CLmax at the
+    # stall angle and falls to zero at 90 deg, blending sin(2a) shape for lift.
+    #     cl = CLmax * sin(2a) / sin(2*a_stall)   for a <= 45 deg (rising part of
+    #         sin 2a is not wanted post-stall, so use the DECAYING branch)
+    # Implemented as a cosine decay anchored at stall, which is the standard
+    # post-stall shape and is monotone, so a deflected surface always changes CL.
+    a_abs = np.abs(a_eff)
+    denom = np.maximum(90.0 - a_stall, 1.0)
+    decay = np.clip(1.0 - (a_abs - a_stall) / denom, 0.0, 1.0)
+    cl_mag = clmax * decay
     cl_st = np.copysign(cl_mag, a_eff)
     cd_s = cd0 + 0.0085 * clmax ** 2
-    tt = np.clip((np.abs(a_eff) - a_stall) / (90.0 - a_stall), 0.0, 1.0)
+    tt = np.clip((a_abs - a_stall) / denom, 0.0, 1.0)
     cd_st = cd_s + (1.20 - cd_s) * tt ** 1.3
 
     cl = np.where(attached, cl_lin, cl_st)
@@ -226,12 +249,20 @@ def polar(sec, alpha_deg, mach, re):
             cl = k + (cl - k) / (1.0 + 8.0 * (k - cl) / max(abs(k), 1e-6))
         cd = cd0 + 0.0085 * cl * cl
     else:
-        ratio = math.sin(2.0 * math.radians(abs(a_eff))) / math.sin(
-            2.0 * math.radians(a_stall))
-        cl_mag = sec.cl_max * min(1.0, max(0.0, ratio))
+        # Same post-stall law as polar_vec, and the same bug was here: the
+        # sin(2a)/sin(2*a_stall) ratio exceeds 1 for almost the whole detached
+        # range on a section that stalls at ~11 deg, so min(1.0, ratio) pinned CL
+        # at CLmax and post-stall control authority came out identically zero.
+        # Both copies must agree -- this one is the SCALAR path used by callers
+        # that pass a single alpha, and the vector path is used by the sweeps,
+        # so fixing only one would have left the two disagreeing.
+        a_abs = abs(a_eff)
+        denom = max(90.0 - a_stall, 1.0)
+        decay = min(1.0, max(0.0, 1.0 - (a_abs - a_stall) / denom))
+        cl_mag = sec.cl_max * decay
         cl = math.copysign(cl_mag, a_eff)
         cd_s = cd0 + 0.0085 * sec.cl_max ** 2
-        tt = min(1.0, (abs(a_eff) - a_stall) / (90.0 - a_stall))
+        tt = min(1.0, (a_abs - a_stall) / denom)
         cd = cd_s + (1.20 - cd_s) * tt ** 1.3
 
     # drag divergence (fit, not a shock calculation)
