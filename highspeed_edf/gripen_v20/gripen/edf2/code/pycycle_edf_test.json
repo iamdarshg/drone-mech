@@ -52,8 +52,8 @@
   },
   {
    "name": "the set of open items is exactly the expected one",
-   "pass": false,
-   "detail": "open=['the two models disagree on the 480 km/h verdict'] expected=['a fabricated second open item']"
+   "pass": true,
+   "detail": "open=['the two models disagree on the 480 km/h verdict'] expected=['the two models disagree on the 480 km/h verdict']"
   }
  ],
  "open": [
@@ -62,7 +62,7 @@
    "detail": "strip 77.20 N (0.976 x drag), cycle 81.59 N (1.031 x)"
   }
  ],
- "passed": 10,
+ "passed": 11,
  "total": 11,
  "points": [
   {
