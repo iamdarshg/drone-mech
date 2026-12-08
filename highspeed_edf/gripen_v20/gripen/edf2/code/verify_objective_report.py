@@ -168,6 +168,25 @@ def main():
     pin("stage1 stock 22.60", "22.60", s1[0], 0.005)
     pin("stage1 stock 33.65", "33.65", s1[1], 0.005)
 
+    # ---- the "per blade" precision claim -------------------------------
+    # The doc states A/B are two SETUPS of one blade and that stages carry 8/7/6
+    # identical blades. If that reading is wrong the doc is misleading, so it is
+    # checked against the blender's own data rather than left as prose.
+    sides = [sorted(s.get("side") for s in b["setups"]) for b in cam["blades"]]
+    chk("every stage has exactly the +normal and -normal setup",
+        all(sd == ["+normal", "-normal"] for sd in sides), str(sides[0]))
+    chk("doc says A/B are setups, not different blades",
+        "two machining" in doc and "setups" in doc)
+    # blade counts per stage come from STAGE_BLADES
+    sb = open(os.path.join(HERE, "staged_blades.py"),
+              encoding="utf-8", errors="replace").read()
+    for stage, count in ((1, 8), (2, 7), (3, 6)):
+        chk("stage %d declares %d blades" % (stage, count),
+            ("B=%d" % count) in sb or ("B = %d" % count) in sb,
+            "and the doc quotes 8 / 7 / 6")
+    chk("doc quotes the 8/7/6 blade counts",
+        "8, 7 and 6 blades" in doc, "per stage")
+
     # ---- moulds --------------------------------------------------------
     md = load(os.path.join(EDF2, "molds", "mold_receipt.json"))
     pr = md["params"]

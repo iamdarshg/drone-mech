@@ -321,6 +321,12 @@ def clause_cam():
             bool(b.get("stock_mm")) and bool(b.get("tool_diameter_mm")),
             "tool %s mm, stock %s" % (b.get("tool_diameter_mm"),
                                       b.get("stock_mm")))
+        # A/B are the two machining SETUPS of one blade (+normal / -normal), not two
+        # blades. Recorded explicitly so "CAM for each blade" is read precisely: one
+        # program per blade TYPE, which machines all B copies.
+        sides = sorted(s.get("side") for s in setups)
+        chk("stage %s: both setups present (+normal / -normal)" % stage,
+            sides == ["+normal", "-normal"], str(sides))
 
     # every .nc on disk must be real G-code: G0/G1 motion and a spindle command
     ncs = sorted(f for f in os.listdir(CAM) if f.endswith(".nc"))

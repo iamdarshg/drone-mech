@@ -111,6 +111,17 @@ spindle command:
 | 2 | stage2_A.nc, stage2_B.nc | 7,653 | 14,406 | 6.0 mm ball |
 | 3 | stage3_A.nc, stage3_B.nc | 7,000 | 13,100 | 6.0 mm ball |
 
+**What "for each blade" means here, stated precisely.** A and B are the two machining
+*setups* of the same blade (`setup: +normal` and `setup: -normal`), not two different
+blades — a three-axis machine cannot reach the underside without turning the part
+over, so each blade needs both programs. The rotors carry **8, 7 and 6 blades per
+stage** (`STAGE_BLADES` B values), and every blade within a stage is geometrically
+identical (same section schedule, same CFD-derived incidence). So there is one CAM
+program *per blade type*, and that program machines all 8 / 7 / 6 copies. If the
+goal meant "one file for every individual blade", that would be 21 copies of three
+programs and would machine nothing different — I am reading it as per blade type and
+saying so rather than silently claiming 21 outputs.
+
 Each stage records its own stock billet (e.g. stage 1: 22.60 × 33.65 × 8.41 mm) and
 a per-blade machining frame. Two setups per blade (A/B), three-axis drop-cutter
 raster finishing — the receipt states that a full five-axis path was not attempted.
