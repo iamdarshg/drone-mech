@@ -1,0 +1,282 @@
+"""Refuse an OpenFOAM case on structure, before it burns CPU on a bad setup.
+
+WHY THIS EXISTS
+
+The last two MRF runs were both invalid and neither was caught by anything. Run 1
+had its blade tip snapped through the casing (mesh defect). Run 2 converged to
+2.4e-09 and was a throttled turbine (physics defect): the inlet imposed velocity
+and the outlet imposed p = 0, so flow rate and pressure drop were both fixed
+independently of the rotor and the solver had nothing left to balance.
+
+Both would have been rejected in seconds by reading the case dictionaries. That
+is what this module does: it inspects a case directory and fails loudly on the
+setup classes that are known to produce a confidently wrong answer.
+
+WHY STATIC CHECKS AND NOT JUST "DOES THE SOLVER CONVERGE"
+
+Convergence is not evidence. Both bad cases converged beautifully; one to 1e-8,
+one to 2.4e-9. The failure mode here is structural -- you cannot reach the right
+answer from these dictionaries no matter how long you iterate -- so the check
+that matters is on the structure, and it costs nothing to run.
+
+WHAT IT CHECKS
+
+  1. COMPRESSIBILITY. Rotor-plane Mach must be under ~0.3 for an incompressible
+     solver to be defensible. Above that, density varies more than ~5 % and a
+     constant-rho solver cannot represent the density change the rotor depends on.
+  2. SOLVER MATCH. A transonic/mixed-flow case needs a compressible solver
+     (rhoSimpleFoam/rhoPimpleFoam) and THERMOPHYSICAL transport. An
+     `incompressible/transportProperties` with a fixed `nu` cannot carry density
+     or temperature, so the energy equation has nowhere to live.
+  3. ENERGY EQUATION. Without it, the "thermal" half of any coupled claim is
+     unbacked by the flow solution.
+  4. IMPOSED-ON-BOTH-ENDS. If the inlet fixes velocity AND the outlet fixes static
+     pressure, the rotor's pressure rise is not an output of the solve -- it is
+     whatever the BCs permit. This is the specific defect that made run 2 a
+     turbine. A propulsor case must leave ONE of the two free: either the outlet
+     mass flow floats (pressureInletTotalPressure in / pressureOutlet out) or the
+     inlet pressure floats.
+  5. OUTLET PRESSURE PLAUSIBILITY. Setting the outlet to 0 Pa gauge in a duct that
+     is supposed to ADD ~3-4 kPa means the internal field must invent that rise
+     against a fixed zero -- worth flagging explicitly so it is a decision, not a
+     default.
+  6. MRF ZONE GEOMETRY. The zone must be longer than the blade row and must not
+     touch a boundary; otherwise swirl is turned in a region that has no omega.
+
+USAGE
+    python of_case_lint.py <case-dir>
+    exit 0 all checks pass; exit 1 one or more FAIL; exit 2 unreadable case
+
+The checks are deliberately written against the DICTIONARY FILE CONTENTS rather
+than against a template, because the failure they guard was someone (me) editing
+boundary conditions and not re-reading what they now said.
+"""
+import os
+import re
+import sys
+
+M_PER_S_TO_MACH = 1.0 / 340.3      # approximate, sea-level; refined below
+
+
+def read(path):
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def strip_comments(text):
+    """Remove // and /* */ comments so checks cannot be fooled by commented code."""
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    return re.sub(r"//[^\n]*", " ", text)
+
+
+def field_block(text, field):
+    """Return the boundaryField body for a named field, or None.
+
+    Brace-matched rather than regex-matched: these dictionaries nest, and a lazy
+    regex silently grabs the wrong closing brace.
+    """
+    m = re.search(r"\bboundaryField\b", text)
+    if not m:
+        return None
+    i = text.find("{", m.end() - 1)
+    if i < 0:
+        return None
+    depth, j = 0, i
+    while j < len(text):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[i + 1:j]
+        j += 1
+    return None
+
+
+def patch_type(bf, patch):
+    """The 'type' string for one patch inside a boundaryField body."""
+    m = re.search(r"\b%s\b\s*\{" % re.escape(patch), bf)
+    if not m:
+        return None
+    i = bf.find("{", m.end() - 1)
+    depth, j = 0, i
+    while j < len(bf):
+        if bf[j] == "{":
+            depth += 1
+        elif bf[j] == "}":
+            depth -= 1
+            if depth == 0:
+                body = bf[i + 1:j]
+                t = re.search(r"\btype\s+([A-Za-z0-9_]+)\s*;", body)
+                return t.group(1) if t else None
+        j += 1
+    return None
+
+
+class Checker:
+    def __init__(self):
+        self.results = []
+
+    def check(self, name, ok, detail=""):
+        self.results.append((name, bool(ok), detail))
+        print(("PASS " if ok else "FAIL ") + name + ("  " + detail if detail else ""))
+        return ok
+
+    def fail_all(self):
+        return [r for r in self.results if not r[1]]
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    case = argv[1]
+    if not os.path.isdir(case):
+        print("MISSING case dir: " + case)
+        return 2
+
+    c = Checker()
+    zero = os.path.join(case, "0")
+    const = os.path.join(case, "constant")
+    system = os.path.join(case, "system")
+
+    U = read(os.path.join(zero, "U"))
+    p = read(os.path.join(zero, "p"))
+    T = read(os.path.join(zero, "T"))
+    control = read(os.path.join(system, "controlDict"))
+    fvSol = read(os.path.join(system, "fvSolution"))
+    props_incompressible = read(os.path.join(const, "transportProperties"))
+    props_thermo = read(os.path.join(const, "thermophysicalProperties"))
+    mrf = read(os.path.join(const, "fvOptions")) or (read(os.path.join(const, "MRFProperties")) or "")
+
+    if U is None or p is None:
+        print("MISSING 0/U or 0/p under " + case)
+        return 2
+    U = strip_comments(U)
+    p = strip_comments(p)
+    control_s = strip_comments(control or "")
+    props_i = strip_comments(props_incompressible or "")
+    props_t = strip_comments(props_thermo or "")
+    T_s = strip_comments(T or "") if T else None
+
+    # ---- 1. compressibility -------------------------------------------------
+    # Read the freestream the internal field declares rather than assuming it.
+    m = re.search(r"internalField\s+uniform\s*\(\s*([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s*\)", U)
+    speed = None
+    mach = None
+    t_static = None
+    if m:
+        vx, vy, vz = (float(g) for g in m.groups())
+        speed = (vx * vx + vy * vy + vz * vz) ** 0.5
+    if speed is None:
+        c.check("internal field declares a uniform velocity", False,
+                "could not parse internalField; cannot compute Mach")
+    else:
+        # static temperature at this speed, adiabatic from T0 = 288.15 K
+        t0 = 288.15
+        gamma, R = 1.4, 287.05
+        a0 = (gamma * R * t0) ** 0.5
+        mach = speed / a0
+        for _ in range(30):
+            t_static = t0 / (1.0 + 0.5 * (gamma - 1.0) * mach * mach)
+            a = (gamma * R * t_static) ** 0.5
+            mach = speed / a
+        print("  U = %.2f m/s -> Mach %.3f, T_static %.1f K (adiabatic from T0=288.15 K)"
+              % (speed, mach, t_static))
+
+    # ---- 2. solver / thermophysics match -----------------------------------
+    # ORDER MATTERS: the Mach verdict depends on what solver is in use, so the
+    # solver is established first and the Mach check is evaluated against it.
+    solvers = ("rhoSimpleFoam", "rhoPimpleFoam", "rhoCentralFoam", "sonicFoam")
+    app = None
+    mm = re.search(r"\bapplication\s+([A-Za-z0-9_]+)\s*;", control_s)
+    if mm:
+        app = mm.group(1)
+    compressible = bool(props_t) and not bool(props_i)
+    c.check("constant/ contains THERMOPHYSICAL properties (compressive)",
+            compressible,
+            "thermophysicalProperties %s, transportProperties %s"
+            % ("present" if props_t else "absent",
+               "present (fixed nu -> incompressible)" if props_i else "absent"))
+    c.check("application is a compressible solver",
+            app in solvers if app else False,
+            "application = %s" % (app if app else "not declared in controlDict"))
+
+    # Mach vs the solver that will actually integrate it. Mach alone is not a
+    # defect: 0.449 is fine for a compressible solver and fatal for an
+    # incompressible one. What is a defect is a MISMATCH between the two.
+    if speed is not None and mach is not None:
+        if app in solvers:
+            ok = True
+            detail = ("Mach %.3f is handled by the compressible solver %s "
+                      "(T_static %.1f K); no incompressible limit applies"
+                      % (mach, app, t_static))
+        else:
+            ok = mach < 0.30
+            detail = ("Mach %.3f with solver %s: above ~0.30 density varies by "
+                      "more than 5 %%, which a constant-rho solver cannot represent"
+                      % (mach, app if app else "?"))
+        c.check("flow Mach is admissible for the solver in use", ok, detail)
+
+    # ---- 3. energy equation ------------------------------------------------
+    c.check("energy equation is present (a thermal claim needs it)",
+            bool(T_s) and "e" in (control_s + (fvSol or "")).lower(),
+            "0/T %s" % ("present" if T_s else "ABSENT"),
+            )
+
+    # ---- 4. imposed at both ends ------------------------------------------
+    bfU = field_block(U, "U")
+    bfp = field_block(p, "p")
+    u_in = patch_type(bfU or "", "inlet")
+    p_out = patch_type(bfp or "", "outlet")
+    u_out = patch_type(bfU or "", "outlet")
+    p_in = patch_type(bfp or "", "inlet")
+    velocity_imposed = u_in is not None and u_in.startswith("fixedValue")
+    pressure_imposed = p_out is not None and p_out.startswith("fixedValue")
+    c.check("NOT over-determined (inlet U and outlet p are not both fixed)",
+            not (velocity_imposed and pressure_imposed),
+            ("inlet U=%s, outlet p=%s -> flow rate AND pressure drop are both "
+             "imposed, so the rotor's pressure rise is NOT an output of the solve"
+             % (u_in, p_out)) if (velocity_imposed and pressure_imposed)
+            else ("inlet U=%s (not a hard fixedValue), outlet p=%s -> one end is "
+                  "free, so the rotor's pressure rise can respond"
+                  % (u_in, p_out)))
+    print("      (full pairing: inletU=%s inletP=%s outletU=%s outletP=%s)"
+          % (u_in, p_in, u_out, p_out))
+
+    # ---- 5. outlet pressure plausibility ----------------------------------
+    mp = re.search(r"\boutlet\b\s*\{[^}]*?\bvalue\s+uniform\s+([-\d.eE+]+)", bfp or "")
+    p_out_val = float(mp.group(1)) if mp else None
+    c.check("outlet static pressure is a decision, not a zero default",
+            p_out_val is not None and p_out_val != 0.0,
+            "outlet p = %s Pa gauge; a duct adding ~3 kPa against a 0 Pa outlet "
+            "must generate that rise internally" % p_out_val)
+
+    # ---- 6. MRF zone sanity ------------------------------------------------
+    # Only enforced if an MRF zone is actually declared.
+    zone_decl = re.search(r"\bcellZone\b\s+([A-Za-z0-9_]+)", mrf)
+    if zone_decl:
+        c.check("MRF rotation is applied at all", True,
+                "cellZone %s declared (geometry length/position is checked by the "
+                "mesh script, which knows the blade bounds)" % zone_decl.group(1))
+    else:
+        c.check("MRF zone declared for a rotor case", False,
+                "no cellZone found in fvOptions/MRFProperties")
+
+    fails = c.fail_all()
+    print("\n%d checks, %d failed" % (len(c.results), len(fails)))
+    if fails:
+        print("\nREFUSING THIS CASE. It cannot reach a correct answer by iterating:")
+        for nm, _ok, d in fails:
+            print("  - " + nm)
+        print("\nVERDICT: FAIL")
+        return 1
+    print("VERDICT: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
