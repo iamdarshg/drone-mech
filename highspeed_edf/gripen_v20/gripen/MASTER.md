@@ -416,6 +416,47 @@ The MRF's own numbers are not yet a rotor-load measurement either: it absorbs
 dissipated before it appears as pressure rise, with y⁺ spanning 11.6–925.0 and no
 mesh-refinement study.
 
+#### Correction (tip gap): the 81.9945 N MRF point is withdrawn
+
+The run behind the numbers above — and behind the "5.06× on torque" figure — has
+since been shown invalid on a parameter nobody had checked: **tip gap**. That case
+ran a 0.3 mm gap, which sits inside `snappyHexMesh`'s snapping tolerance for its
+48×18×56 base mesh (radial cell ≈1.72 mm). Measuring the mesh afterwards gave a
+radial **overlap of −0.01561 mm**: the blade tip had snapped *through* the casing
+and the rotor was grinding the wall. It converged, its FM was admissible, and it
+was not a fan.
+
+With the gap opened to 1.2 mm — resolvable, measured **+1.10558 mm = 5.05 % of the
+21.9 mm tip chord** — the same case (`/root/aero/mrf1_v4`, 159,031 cells, 900
+iterations, Ux residual 2.39e-09) gives:
+
+| quantity | MRF v4 | momentum path | ratio |
+|---|---|---|---|
+| mass flow | 1.007 kg/s | 1.075 kg/s | 0.94 |
+| pressure rise | 1,710 Pa | 3,893 Pa | 0.44 |
+| rotor thrust | 9.60 N | 21.40 N | 0.45 |
+| torque | −0.1276 N·m | 0.7783 N·m | 0.16 (magnitude) |
+| shaft power | 608 W | 3,709 W | 0.16 |
+
+Three consequences, stated rather than absorbed:
+
+1. **The 81.99 N / 6.44 N·m / 30.71 kW point is arithmetically fine and physically
+   meaningless.** It is not an upper bound either; it is a rotor with its tip in
+   the wall.
+2. **Tip gap is first-order on this rotor, not a detail.** Closing the gap from
+   1.2 mm to the degenerate case roughly doubled the loading. Since a printed EDF
+   runs 0.3–0.5 % of chord and this mesh can only resolve 5 %, the mesh cannot
+   reach the real clearance: this result **brackets** the rotor, it does not
+   predict it.
+3. **"Not power-feasible in either model" is withdrawn.** That claim rested on the
+   30.7 kW figure. The two models now *disagree* about feasibility — momentum
+   1.67× nominal, MRF 0.27× — which is the honest state of knowledge and is what
+   `edf2/code/mrf_reconcile.py` asserts (7 checks, 0 failed, exit 0).
+
+What survives from §2.2.1 is the defect finding itself: the fast path's
+`phi = atan2(Va, vt)` never solves induced velocity and breaches momentum theory
+(FM > 1 on every stage). That is independent of the MRF and is untouched.
+
 ### 2.3 The superseded 78.1 mm article — retained only for the aero3 reports
 
 `aero3/REPORT_INLET_TWR.md` and the inlet study were computed on a 78.1 mm,

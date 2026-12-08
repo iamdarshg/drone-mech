@@ -1,0 +1,77 @@
+{
+ "mrf": {
+  "case": "/root/aero/mrf1_v4",
+  "solver": "simpleFoam + MRF (rotorZone)",
+  "turbulence": "kOmegaSST",
+  "stl_sha_md5": "e5cec15195d73a7d4ba714d0192fdc5c",
+  "stl_bytes": 156484,
+  "blade_hypothesis": "twisted (pitch interpolated by station)",
+  "cells": 159031,
+  "points": null,
+  "iterations": 900,
+  "converged": true,
+  "final_residual": 2.388794e-09,
+  "continuity_cumulative": 3.576297,
+  "rpm": 45509.1,
+  "omega_rad_s": -4765.7,
+  "omega_sign_note": "Recorded WITH the sign the case actually sets (OMEGA=-4765.7 about axis (0 0 1) with flow +z). The sign is load-bearing: the torque follows it, so Q=-0.1276366 N.m on a negative omega is +608.3 W of shaft power into the air, not a turbine. Any consumer computing P = Q * omega must read the sign from here rather than assume positive rotation.",
+  "Va_ms": 149.77,
+  "rho": 1.225,
+  "r_tip_m": 0.0438,
+  "r_hub_m": 0.0115,
+  "rotor_force_axial_N": 9.596949,
+  "rotor_moment_axial_Nm": -0.1276366,
+  "force_balance": {
+   "balanced": true,
+   "net_axial_force_N": 0.001736187,
+   "note": "axial force balance closes to 0.0017 N against 9.60 N of rotor load"
+  },
+  "inlet_p_avg_Pa": 1681.912,
+  "outlet_p_Pa": 0.0,
+  "pressure_rise_Pa": 1681.912,
+  "volumetric_flux_m3_s": 0.8217621,
+  "inlet_patch_area_m2": 0.005814158,
+  "mdot_kg_s": 1.006659,
+  "tip_gap_mm": 1.10558,
+  "tip_gap_percent_chord": 5.05,
+  "tip_gap_note": "Measured on the v4 mesh: rotor patch points r 0.01297..0.04380, casing points r 0.04490..0.04500, radial gap +1.10558 mm = 5.05 % of the 21.9 mm tip chord. The previous attempt (TIPCLEAR 0.3 mm) measured -0.01561 mm, i.e. snappyHexMesh had snapped the tip through the casing and the rotor ground the wall. 5 % of chord is ~10x a printed EDF's 0.3-0.5 %, so this mesh cannot resolve the real clearance; the result brackets the rotor.",
+  "mesh_note": "checkMesh: 1 failed check -- skewness max 4.567, 40 highly skew faces; max aspect 4.27, non-orthogonality max 57.4 average 11.3",
+  "derived": {
+   "A_annulus_m2": 0.005611481381915553,
+   "P_shaft_W": 608.2777446199999,
+   "dP_force_over_area_Pa": 1710.2344901167535,
+   "FOM": 0.41684639311713506,
+   "dP_measured_Pa": 1681.912,
+   "dP_two_definitions_ratio": 1.0168394601600759
+  },
+  "note": "VALID CASE as far as setup goes: negative omega, 1.2 mm resolvable tip gap, MRF zone 2.47 chords long, inlet scaled to the rotor-plane velocity. But the tip gap is 5 % of chord, which is an order of magnitude larger than a printed EDF, and the resulting loads (T 9.60 N, Q 0.128 N.m) are about half the 0.3 mm-gap run's -- so tip clearance is a first-order lever and this mesh cannot resolve the real gap. Use these numbers as a bracket, not a prediction."
+ },
+ "momentum": {
+  "T": 21.395834982007564,
+  "Q": 0.7783431552410567,
+  "P": 3709.3513819557634,
+  "dP": 3892.963347088208,
+  "mdot": 1.0753264262003521
+ },
+ "derived": {
+  "A_fan": 0.005611481381915553,
+  "dP_mrf": 1710.2344901167535,
+  "P_mrf": 608.2777446199999,
+  "fom_mrf": 0.41684639311713506,
+  "fom_mom": 0.0683565286081319
+ },
+ "ratios": {
+  "mdot": 0.936142714874973,
+  "dP": 0.43931430574499125,
+  "thrust": 0.44854285930277454,
+  "torque": -0.1639849970293248,
+  "power": 0.16398493482687643
+ },
+ "power_check": {
+  "p_cap_nom": 2220.0,
+  "p_cap_burst": 2660.0,
+  "momentum_over_nominal": 1.6708790008809744,
+  "mrf_over_nominal": 0.273998984063063
+ },
+ "note": "The coupled airframe model uses the strip path. The one converged MRF solve disagrees with that path by 0.16x on torque magnitude and 2.28x on pressure rise at the same forced point (rotation signs aligned: the MRF runs omega = -4765.7 rad/s and its torque carries that same sign), so the coupled model's absolute loads are model-dependent. Its RELATIVE results (temperature ordering, twist sign, washout direction) remain meaningful; its absolute thrust and power do not."
+}

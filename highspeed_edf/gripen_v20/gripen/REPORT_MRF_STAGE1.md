@@ -1,5 +1,27 @@
 # MRF vs blade-element: the first real solver result, and it does not agree
 
+> **SUPERSEDED ON THE NUMBERS — kept for the defect finding.** Every load figure
+> in this document (81.9945 N thrust, 6.4440 N·m torque, 30,710 W shaft power,
+> 11,274.82 Pa pressure rise, 162,756 cells) comes from a case whose tip gap was
+> 0.3 mm. That gap is inside `snappyHexMesh`'s snapping tolerance for its
+> 48×18×56 base mesh (radial cell ≈1.72 mm), so the blade tip snapped through the
+> casing: measured radial overlap **−0.01561 mm**. The run converged, its figure
+> of merit was admissible, and it was a rotor grinding the wall.
+>
+> The corrected case is `/root/aero/mrf1_v4` (1.2 mm gap, measured +1.10558 mm =
+> 5.05 % of chord, 159,031 cells, 900 iterations, residual 2.39e-09):
+> **T 9.60 N, Q −0.1276 N·m, P 608 W, dp 1,710 Pa, mdot 1.007 kg/s** against the
+> momentum path's 21.40 N / 0.7783 N·m / 3,709 W / 3,893 Pa / 1.075 kg/s. Current
+> record: `edf2/cfd/mrf_stage1.json`, `edf2/mrf_compare.json`,
+> `edf2/code/mrf_reconcile.py` (7 checks, 0 failed), and the correction section in
+> `MASTER.md` §2.2.1.
+>
+> What still stands here: the momentum-theory audit that found the
+> `phi = atan2(Va, vt)` defect in the fast path, and the finding that the strip
+> model's loading is not solver-confirmed. What does not stand: the magnitude of
+> the disagreement (it was 8.8× on a degenerate gap, 2.28× on a resolvable one),
+> and the claim that the design point is not power-feasible in either model.
+
 Provenance: **NATIVE** (OpenFOAM 2406 `simpleFoam`, MRF) compared against
 **SURROGATE** (blade-element strip model). Case: `aero3/of-mrf.sh`.
 Evidence: `/root/aero/mrf1/log.simpleFoam`, `edf2/code/mrf_compare.py`,

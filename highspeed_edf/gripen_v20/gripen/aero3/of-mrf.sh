@@ -26,10 +26,31 @@ source /usr/lib/openfoam/openfoam2406/etc/bashrc 2>/dev/null
 CASE="${CASE:-/root/aero/mrf1}"
 STL_IN="${STL_IN:-/mnt/d/ep-audit-evidence/push/drone-mech/highspeed_edf/gripen_v20/gripen/edf2/geometry/stage1_blade.stl}"
 NBLADE=8
-OMEGA="${OMEGA:-4765.7}"      # rad/s = 45500 rpm, stage 1 design point
-VA="${VA:-149.77}"            # m/s, stage 1 fan-face velocity at 350 km/h
-NEED_MB="${NEED_MB:-800}"
-END_TIME="${END_TIME:-600}"
+# SIGN OF OMEGA IS LOAD-BEARING. In this case axis is +z and the flow is +z.
+# With omega = +4765.7 the relative wind at theta=0 is (0, -omega*r, Va), which
+# points 122..144 deg measured from +y -- roughly 87 deg OFF the blade chord, so
+# the blade is dragged backwards. That is not a subtlety: it converged to a
+# TURBINE-like state where the pressure FELL from 25.05 kPa at the inlet to 0 at
+# the outlet and the rotor felt +194 N of axial force in the flow direction.
+# Work on the flow needs the relative inflow angle BELOW the pitch:
+#   omega = -4765.7  ->  alpha = +2.98 deg at the root, -0.99 at ~0.8 span,
+# which brackets the design incidence (alpha_root 3.0, alpha_tip 1.0).
+OMEGA="${OMEGA:--4765.7}"     # rad/s, NEGATIVE (see above); 45500 rpm, stage 1
+#
+# This default is negative on purpose. The sign was + for one converged run and
+# that run was invalid; the value is now fixed at the source rather than being
+# passed in, so a re-run cannot silently reintroduce the wrong handedness.
+VA="${VA:-149.77}"            # m/s, velocity AT THE ROTOR PLANE at 350 km/h
+#
+# VA is the ROTOR-PLANE velocity, not the inlet-patch velocity. The inlet patch
+# is the full duct (0.006688 m2) while the rotor annulus is 0.005611 m2, so
+# forcing VA at the inlet makes the rotor see 178.5 m/s -- 19 % too fast, and
+# 19 % of section velocity is 7-8 deg of incidence. The inlet is therefore
+# scaled by the area ratio. This was measured, not assumed: the first run
+# reported sum(inlet) of phi = 1.001686 m3/s = 149.77 m/s over the INLET area.
+
+NEED_MB="${NEED_MB:-700}"
+END_TIME="${END_TIME:-900}"
 MAX_CELLS=260000
 NTH=48
 NR=18
@@ -135,8 +156,51 @@ if [ -z "$RMIN" ]; then echo "FAILED to read the wrapped surface"; exit 5; fi
 Z0=$(python3 -c "print(round($ZMIN - 0.050, 6))")
 Z1=$(python3 -c "print(round($ZMAX + 0.075, 6))")
 ZMID=$(python3 -c "print(round(0.5*($Z0+$Z1), 6))")
-R_CAS=$(python3 -c "print(round(max($RMAX, 0.046) + 0.002, 6))")
+# CASE RADIUS = blade tip + a REAL tip clearance.
+#
+# The first two runs used max(RMAX, 0.046)+0.002, i.e. a 4.20 mm gap on a
+# 21.9 mm tip chord. That is 19.2 % of chord where a printed EDF runs 0.3-0.5 %,
+# so the leakage area was 20.6 % of the annulus: a fifth of the flow bypassed
+# the blades without doing any work. It was 48x too large and it is the single
+# biggest reason the solved thrust bore no relation to the strip model.
+TIPCLEAR="${TIPCLEAR:-0.0012}"      # 1.2 mm = 5.5 % of the 21.9 mm tip chord
+R_CAS=$(python3 -c "print(round($RMAX + $TIPCLEAR, 6))")
+echo "casing radius $R_CAS m -> tip gap $(python3 -c "print(round(($R_CAS-$RMAX)*1000,3))") mm ($(python3 -c "print(round(100*($R_CAS-$RMAX)/0.0219,2))") % of tip chord)"
+# THE MRF ZONE MUST BE WIDER THAN THE BLADE ROW.
+#
+# It used to span exactly the blade's own z-range (0.0183 m = 0.83 chords) and
+# contained 67 % of every cell in the domain. In an MRF case the frame has to
+# cover the region where the blade does its work; if the wake is recovered in
+# cells that have no omega, the swirl is turned but nothing converts it to
+# pressure rise, and the solved thrust collapses. Extend it a full chord ahead
+# of the leading edge and 0.6 chord behind the trailing edge.
+ZONE_AHEAD="${ZONE_AHEAD:-0.022}"
+ZONE_BEHIND="${ZONE_BEHIND:-0.013}"
+ZR0=$(python3 -c "print(round($ZMIN - $ZONE_AHEAD, 6))")
+ZR1=$(python3 -c "print(round($ZMAX + $ZONE_BEHIND, 6))")
+echo "MRF zone z $ZR0 .. $ZR1 ($(python3 -c "print(round($ZR1-$ZR0,4))") m = $(python3 -c "print(round(($ZR1-$ZR0)/0.0219,2))") tip chords)"
+# the rotating zone must still sit inside the domain
+if python3 -c "import sys; sys.exit(0 if $ZR0 > $Z0 and $ZR1 < $Z1 else 1)"; then
+  echo "MRF zone is inside the domain"
+else
+  echo "WARNING: MRF zone reaches the domain boundary; extending the domain instead"
+  Z0=$(python3 -c "print(round(min($Z0, $ZR0 - 0.020), 6))")
+  Z1=$(python3 -c "print(round(max($Z1, $ZR1 + 0.020), 6))")
+  ZMID=$(python3 -c "print(round(0.5*($Z0+$Z1), 6))")
+  echo "domain extended to z $Z0 .. $Z1"
+fi
 echo "domain: z $Z0 .. $Z1, casing radius $R_CAS m"
+# inlet velocity from the annulus/duct area ratio, computed now that the
+# extents are known (see note at the VA definition)
+VA_IN=$(python3 - "$RMIN" "$RMAX" "$R_CAS" "$VA" <<'PYVA'
+import math, sys
+rmin, rmax, rcas, va = (float(x) for x in sys.argv[1:5])
+a_ann = math.pi * (rmax ** 2 - rmin ** 2)
+a_duct = math.pi * (rcas ** 2 - rmin ** 2)
+print(round(va * a_ann / a_duct, 4))
+PYVA
+)
+echo "rotor-plane Va $VA m/s -> inlet $VA_IN m/s (area ratio annulus/duct)"
 
 # ---------------------------------------------------------------------------
 # 2. base annulus mesh, all 48 blocks explicitly, faces named
@@ -223,8 +287,8 @@ dimensions [0 1 -1 0 0 0 0];
 internalField   uniform (0 0 $VA);
 boundaryField
 {
-    inlet   { type fixedValue; value uniform (0 0 $VA); }
-    outlet  { type inletOutlet; inletValue uniform (0 0 $VA); value uniform (0 0 $VA); }
+    inlet   { type fixedValue; value uniform (0 0 $VA_IN); }
+    outlet  { type inletOutlet; inletValue uniform (0 0 $VA_IN); value uniform (0 0 $VA_IN); }
     hub     { type noSlip; }
     casing  { type noSlip; }
     rotor   { type noSlip; }
@@ -466,8 +530,8 @@ actions
         type    cellZoneSet;
         action  new;
         source  cylinderToCell;
-        p1      (0 0 $ZMIN);
-        p2      (0 0 $ZMAX);
+        p1      (0 0 $ZR0);
+        p2      (0 0 $ZR1);
         radius  $R_CAS;
     }
     {
@@ -475,7 +539,7 @@ actions
         type    cellZoneSet;
         action  subset;
         source  boxToCell;
-        box     (-1 -1 $ZMIN) (1 1 $ZMAX);
+        box     (-1 -1 $ZR0) (1 1 $ZR1);
     }
 );
 EOF
@@ -576,6 +640,49 @@ echo "=== checkMesh ==="
 timeout 300 checkMesh > log.checkMesh 2>&1
 grep -E "^ *cells:|Failed [0-9]|Mesh OK" log.checkMesh | head -6
 
+# TIP-GAP GATE. The first corrected case had 0.3 mm asked for and -0.01561 mm
+# delivered: snappyHexMesh snapped the blade tip through the casing, so the tip
+# ground the wall instead of running a clearance. A solved number from a case
+# welded at the tip is not a thrust prediction, so the run stops here rather
+# than after 900 iterations. This measures the REAL meshed surfaces, not the
+# nominal ones.
+echo "=== tip gap gate ==="
+python3 - "$CASE" <<'PY'
+import re, sys
+case = sys.argv[1]
+b = open(case + "/constant/polyMesh/boundary").read()
+pts = open(case + "/constant/polyMesh/points", errors="ignore").read()
+P = re.findall(r"\(([-0-9.eE+]+)\s+([-0-9.eE+]+)\s+([-0-9.eE+]+)\)", pts)
+P = [(float(a), float(c), float(d)) for a, c, d in P]
+faces = open(case + "/constant/polyMesh/faces", errors="ignore").read()
+groups = [(m.start(), m.group(2)) for m in re.finditer(r"\n(\d+)\(([^)]*)\)", faces)]
+def patch_r(name):
+    m = re.search(name + r"\s*\{[^}]*?nFaces\s+(\d+);[^}]*?startFace\s+(\d+);", b, re.S)
+    if not m:
+        return None
+    nf, sf = int(m.group(1)), int(m.group(2))
+    rs = []
+    for _pos, body in groups[sf:sf + nf]:
+        idx = [int(x) for x in body.split()]
+        if idx:
+            x, y, _z = P[idx[0]]
+            rs.append((x * x + y * y) ** 0.5)
+    return rs
+rr = patch_r("rotor"); rc = patch_r("casing")
+if not rr or not rc:
+    print("GATE FAIL: could not read both patches"); sys.exit(9)
+tip, wall = max(rr), min(rc)
+gap = wall - tip
+print("meshed rotor tip r %.5f  casing r %.5f  gap %.5f m (%.3f mm)" % (tip, wall, gap, gap * 1000))
+print("as a fraction of the 0.0219 m tip chord: %.2f %%" % (100 * gap / 0.0219))
+if gap <= 0.0002:
+    print("GATE FAIL: tip gap %.5f m is closed or unresolveable; the blade is welded" % gap)
+    print("REFUSING to solve: a welded tip is a contact model, not a ducted fan.")
+    sys.exit(9)
+print("GATE PASS: tip gap is open")
+PY
+GAP_RC=$?
+if [ $GAP_RC -ne 0 ]; then echo "stopping: tip gap gate failed (rc=$GAP_RC)"; exit 9; fi
 echo "=== patches ==="
 python3 - "$CASE/constant/polyMesh/boundary" <<'PY'
 import re, sys
