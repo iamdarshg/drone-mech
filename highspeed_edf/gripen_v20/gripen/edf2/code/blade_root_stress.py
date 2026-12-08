@@ -203,6 +203,43 @@ def main():
           ("minimum %.1f mm fillet" % fillet_ok) if fillet_ok
           else "NO fillet radius in 0.3-3.0 mm clears SF -- redesign the joint")
 
+    # --- the actual fix: thicken the ROOT SECTION, not the fillet ---------
+    #
+    # A fillet alone cannot do it (above). What works is a root platform that
+    # increases the section thickness, because Z = c*t^2/6 is quadratic in t.
+    # Solve for the thickness that clears SF at a manufacturable fillet.
+    print()
+    print("  THE FIX -- root section thickness required (Z = c*t^2/6):")
+    print("  %-9s %-10s %-9s %-10s %-11s %s"
+          % ("r_f mm", "Kt", "t req mm", "t/t0", "peak MPa", "woven SF"))
+    plat = {}
+    t0_mm = T_ROOT * 1e3
+    c_mm = C_ROOT * 1e3
+    for rf_mm in (1.0, 1.5, 2.0):
+        kt = 1.0 + 2.0 * math.sqrt(t0_mm / rf_mm)
+        need = None
+        for i in range(10, 61):
+            mult = i * 0.1
+            t_mm = t0_mm * mult
+            Z_mm3 = c_mm * t_mm * t_mm / 6.0
+            peak = (p["M_root_Nm"] * 1e3 / Z_mm3 + F / (c_mm * t_mm)) * kt
+            if UTS_CFRP_WOVEN / (peak * 1e6) >= SF_REQUIRED:
+                need = (t_mm, mult, peak)
+                break
+        if need:
+            print("  %-9.1f %-10.2f %-9.2f %-10.2f %-11.0f %.2fx"
+                  % (rf_mm, kt, need[0], need[1], need[2],
+                     UTS_CFRP_WOVEN / (need[2] * 1e6)))
+            plat[rf_mm] = dict(t_req_mm=need[0], thickness_ratio=need[1],
+                               peak_MPa=need[2])
+        else:
+            print("  %-9.1f %-10.2f  no t up to 6x clears SF" % (rf_mm, kt))
+    check("a root platform thickness exists that clears SF at a 1.0 mm fillet",
+          bool(plat),
+          ("t >= %.2f mm (%.2fx the current %.2f mm) at r_f 1.0 mm"
+           % (plat[1.0]["t_req_mm"], plat[1.0]["thickness_ratio"], t0_mm))
+          if 1.0 in plat else "no platform thickness clears SF -- change material")
+
     out = dict(
         rpm=RPM, omega_rad_s=OMEGA,
         material=dict(rho_kg_m3=RHO_CFRP,
@@ -223,6 +260,7 @@ def main():
                      cfrp_woven=UTS_CFRP_WOVEN / sig_comb,
                      pacf=UTS_PACF / sig_comb, pla=UTS_PLA / sig_comb),
         min_fillet_mm_for_sf=fillet_ok,
+        platform_option=plat,
         joint_as_modelled="blade surface meets the hub cylinder at a sharp "
                           "re-entrant corner: a SINGULAR stress field (sigma ~ "
                           "r^-lambda). No mesh can sign this off; A1 must change "

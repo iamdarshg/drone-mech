@@ -39,6 +39,23 @@
   "pla": 0.17202059400366634
  },
  "min_fillet_mm_for_sf": null,
+ "platform_option": {
+  "1.0": {
+   "t_req_mm": 3.0221999999999998,
+   "thickness_ratio": 1.5,
+   "peak_MPa": 359.7877840791098
+  },
+  "1.5": {
+   "t_req_mm": 2.8207199999999997,
+   "thickness_ratio": 1.4000000000000001,
+   "peak_MPa": 354.46469326408857
+  },
+  "2.0": {
+   "t_req_mm": 2.6192399999999996,
+   "thickness_ratio": 1.3,
+   "peak_MPa": 369.98082492659984
+  }
+ },
  "joint_as_modelled": "blade surface meets the hub cylinder at a sharp re-entrant corner: a SINGULAR stress field (sigma ~ r^-lambda). No mesh can sign this off; A1 must change the geometry, not refine the mesh.",
  "hand_model_overprediction": "my first hand model gave 617-963 MPa, 4.3x high: 2.13x from assuming a uniform chord, 2.0x from assuming the flat-plate offset is c/2*sin(beta).",
  "assumed": [

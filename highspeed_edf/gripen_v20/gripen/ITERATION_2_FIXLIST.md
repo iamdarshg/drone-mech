@@ -15,7 +15,7 @@ Status key: `[ ]` open, `[~]` partial, `[x]` done and verified.
 
 ## PART A — MECHANICAL (blocks everything else)
 
-### A1. Blade-to-hub attachment does not exist `[ ] CRITICAL`
+### A1. Blade-to-hub attachment does not exist `[~] REQUIREMENT QUANTIFIED`
 
 **Observed, not inferred.** In `edf2/geometry/staged_stack.png` the blades are
 thin plates that simply touch a smooth conical spinner. Measured on
@@ -31,9 +31,23 @@ disk), a fillet of at least 1.5 mm radius from blade to platform, and a defined
 retention method (bonded + mechanical shoulder, or a dovetail slot). The hub gets
 a disk with per-blade sockets, a bore, and a boss for the shaft.
 
+
+
+**QUANTIFIED 2026-12-09** (`blade_root_stress.py`): the root fails on BENDING,
+not tension -- 188.6 MPa bending vs 14.8 MPa tension, 12.7x. Combined peak fibre
+203.46 MPa. No fillet in 0.3-3.0 mm clears SF 1.5 against CFRP woven (best is
+3.0 mm -> 537 MPa -> 1.12x). **The fix is a root PLATFORM, not a bigger fillet:**
+Z = c*t^2/6 is quadratic in t, so the requirement is root thickness >= 3.02 mm
+(1.50x the current 2.01 mm) with a 1.0 mm fillet -> peak 360 MPa -> SF 1.67.
+At 2.0 mm fillet the requirement eases to 2.62 mm thickness (1.30x).
+Against PA-CF the margin is 0.29x and PLA 0.17x, so if the blade is printed
+rather than laid up it fails outright -- and the mould receipt states no material
+(A5), so this cannot yet be closed either way.
+
 **Verified by:** vertex census showing a continuous attachment footprint on the
-hub (not zero), plus a fillet radius measured off the exported solid, plus a
-Section-1 render that shows the root as a solid feature.
+hub (not zero), the root thickness measured off the exported solid at >= 3.02 mm,
+a fillet radius >= 1.0 mm measured on the solid, and a Section-1 render that
+shows the root as a solid feature.
 
 ### A2. Hub is geometrically illogical `[ ] CRITICAL`
 
