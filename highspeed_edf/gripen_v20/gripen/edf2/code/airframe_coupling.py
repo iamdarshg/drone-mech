@@ -187,7 +187,23 @@ def build_component(gm, name, t_wall=0.99e-3, rho_shell=1240.0, temp_c=T_REF_C):
                 E=e, G=gg, temp_c=temp_c)
 
 
-def vlm_strip_load(gm, name, case):
+def _source_mass(case):
+    """The mass the strip FORCES were computed at.
+
+    The strips in vlm_loads.json sum to 19.6133 N, which is 2.0 kg * G -- the PLA
+    shell. That is the mass baked into lift_N_model, whatever file the case came
+    from, because the rebuild carries the same normalised shape and re-writes the
+    same convention. Derived from the case itself rather than hard-coded, so a
+    future file with a different convention is detected instead of assumed.
+    """
+    tot = sum(float(s["lift_N_model"]) for s in case["strips"])
+    n_case = float(case.get("n", 1.0)) or 1.0
+    if tot <= 0:
+        raise RuntimeError("case strips sum to %.6f N" % tot)
+    return tot / n_case / G
+
+
+def vlm_strip_load(gm, name, case, mass_scale=1.0):
     """Spanwise lift per unit span for ONE COMPONENT, from the VLM strips.
 
     THE VLM TABLE CARRIES ONE STRIP SET AND IT IS THE WING'S. Measured: every
@@ -206,6 +222,11 @@ def vlm_strip_load(gm, name, case):
     strips = case["strips"]
     ys = np.array([abs(s["y_model_m"]) for s in strips])
     lift = np.array([s["lift_N_model"] for s in strips])
+    # mass_scale converts from the source mass baked into lift_N_model to the
+    # aircraft actually being analysed. Applied to the FORCES here, before
+    # binning/interpolation, so the station-projection ratio is untouched.
+    if mass_scale != 1.0:
+        lift = lift * float(mass_scale)
     span = np.array([s["span_m"] for s in strips])
 
     # lift_N_model is the FORCE on that strip, not a load per unit span. The
@@ -261,7 +282,7 @@ def vlm_strip_load(gm, name, case):
     return x, q
 
 
-def applied_load(gm, name, case, n_load):
+def applied_load(gm, name, case, n_load, mass_kg):
     """Spanwise lift per unit span at load factor n, at the structural stations.
 
     The VLM case ALREADY carries its own load factor: at 40 m/s the n=1 strips
@@ -273,7 +294,26 @@ def applied_load(gm, name, case, n_load):
     so the SHAPE of the span load comes from the VLM solution that matches this
     speed and only the magnitude is asserted.
     """
-    x, q = vlm_strip_load(gm, name, case)
+    # WEIGHT RESCALE on the FORCES, not on the interpolated integral.
+    #
+    # The strips carry an absolute FORCE computed at the source file's own mass
+    # (vlm_loads.json: mass_kg = 2.0, the PLA shell). Rescaling by n_load/n_case
+    # alone changes the load FACTOR but leaves the magnitude tied to that source
+    # mass, so a rebuild at 7.003 kg moved the answer 3.14-3.20x when the load
+    # rose 3.5015x.
+    #
+    # The correct target is the aircraft's real weight. But the rescale has to be
+    # applied to the strip FORCES before they are binned and interpolated, because
+    # the interpolated integral is NOT the strip sum: measured at V=40, n=1, the
+    # strips sum to 19.6133 N while trapz(q, x) over the structural stations is
+    # 6.9071 N, a ratio of 0.352. That is inherent to bin-and-average then
+    # interpolate onto a different station set, so forcing the integral to equal
+    # n*W would multiply the model by 2.84 and silently "fix" nothing.
+    #
+    # Scaling the forces by (m_aircraft / m_source) is the honest version: it
+    # changes the magnitude by exactly the mass ratio and leaves the shape and the
+    # station-projection ratio untouched.
+    x, q = vlm_strip_load(gm, name, case, mass_scale=(mass_kg / _source_mass(case)))
     n_case = float(case.get("n", 1.0))
     if n_case <= 0:
         return x, q * n_load
@@ -291,7 +331,12 @@ def trim_solve(gm, v_mps, n_load, thrust_n, thermal_temp_c=T_REF_C,
     is the reason this function reports which quantities are converged and
     which are propagated rather than solved.
     """
-    load = load_json("vlm_loads.json")
+    # WHICH LOADS FILE. Default stays vlm_loads.json so existing results are
+    # reproducible. GRIPEN_LOADS=vlm_loads_auw.json selects the 2026-12-08 rebuild,
+    # which fixes two defects in the shipped file: it flies at mass_kg = 2.0 (the
+    # PLA shell, not the 7.003 kg aircraft) and it holds only six speeds, so 400
+    # and 480 km/h both resolved to the single 134 m/s case.
+    load = load_json(os.environ.get("GRIPEN_LOADS", "vlm_loads.json"))
     mass_kg = load["mass_kg"]
     w_n = mass_kg * G
 
@@ -304,7 +349,7 @@ def trim_solve(gm, v_mps, n_load, thrust_n, thermal_temp_c=T_REF_C,
     comps = {}
     for nm in ("wing", "canard", "fin"):
         comp = build_component(gm, nm, temp_c=thermal_temp_c)
-        x, q = applied_load(gm, nm, case, n_load)
+        x, q = applied_load(gm, nm, case, n_load, mass_kg)
         # torque about the elastic axis: lift acts at 0.25c, EA at 0.45c
         mz = -q * (0.45 - 0.25) * comp["c"]
         res = B.solve_beam(x, comp["EI"], comp["GJ"], comp["m"], comp["Ip"], q, mz)
@@ -490,7 +535,16 @@ def main(argv):
                constants=dict(X_CG_M=X_CG_M, X_DUCT_M=X_DUCT_M, X_TAIL_M=X_TAIL_M,
                               T_REF_C=T_REF_C, T_SOFT_C=T_SOFT_C,
                               E_LOSS_FRAC_AT_SOFT=E_LOSS_FRAC_AT_SOFT))
-    path = os.path.join(HERE, "airframe_coupling.json")
+    # The output name follows the INPUT, so running against the AUW rebuild cannot
+    # silently overwrite the shipped 2.0 kg baseline. That happened once: the run
+    # with GRIPEN_LOADS=vlm_loads_auw.json wrote over airframe_coupling.json and
+    # turned a 1.45 mm / 11.12 Nm result into 4.56 mm / 35.62 Nm under the same
+    # filename. Results from different inputs must not share a path.
+    _src = os.environ.get("GRIPEN_LOADS", "vlm_loads.json")
+    _stem = os.path.splitext(_src)[0]
+    _out_name = ("airframe_coupling.json" if _src == "vlm_loads.json"
+                 else "airframe_coupling_%s.json" % _stem.split("_", 2)[-1])
+    path = os.path.join(HERE, _out_name)
     json.dump(out, open(path, "w"), indent=1, default=float)
     print("\nwrote %s" % path)
     return 0

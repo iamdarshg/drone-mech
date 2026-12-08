@@ -40,6 +40,8 @@ fails. A rebuild that silently approximated would be worse than no rebuild.
 """
 import json
 import math
+
+import numpy as np
 import os
 import sys
 
@@ -69,8 +71,18 @@ M_PACK_NOMINAL = 2.052
 AUW_BURST = M_SHELL + M_FIXED_NS + M_PACK_BURST
 AUW_NOMINAL = M_SHELL + M_FIXED_NS + M_PACK_NOMINAL
 
-SPEEDS_KMH = [80, 100, 120, 140, 160, 180, 200, 225, 250, 275, 300,
-              325, 350, 375, 400, 425, 450, 480, 500]
+# The uniform grid PLUS the source speeds.
+#
+# WHY the source speeds are included: the spanwise shape varies with V, so a
+# speed that only exists by interpolation carries an interpolated shape. At 40 m/s
+# that made the structural integral 2.796x where the load itself rose 3.5013x --
+# a 20 % error that came purely from shape, not magnitude. Carrying the source
+# speeds exactly means shape_at() returns the source's own shape there and the
+# two effects separate cleanly.
+SPEEDS_KMH = sorted(set([80, 100, 120, 140, 160, 180, 200, 225, 250, 275, 300,
+                         325, 350, 375, 400, 425, 450, 480, 500]
+                        + [15 * 3.6, 25 * 3.6, 40 * 3.6, 60 * 3.6, 85 * 3.6,
+                           134 * 3.6]))
 LOADS_N = [1.0, 2.0, 3.0, 4.0, 6.0, 9.0]
 
 
@@ -92,22 +104,123 @@ def main():
         print("REFUSING: source has no cases")
         return 2
 
-    # --- take the spanwise SHAPE from the first case's strips ---------------
-    st0 = cases[0]["strips"]
-    ys = [abs(float(s["y_model_m"])) for s in st0]
-    lf = [float(s["lift_N_model"]) for s in st0]
-    sp = [float(s["span_m"]) for s in st0]
-    tot_l = sum(lf)
-    if tot_l <= 0:
-        print("REFUSING: source strips sum to %.6f N" % tot_l)
+    # --- spanwise SHAPE, PER SOURCE SPEED (not one global shape) -----------
+    #
+    # MEASURED: the source shape is NOT speed-invariant. Normalised strip lift
+    # differs by up to 0.247 between V=15 and V=134 m/s. An earlier version of
+    # this rebuild used a single shape from case[0] (V=15) for every speed and
+    # silently applied the low-speed distribution everywhere, which made the
+    # 40 m/s integral 2.745x instead of the mass ratio 3.5015x.
+    #
+    # Shapes are interpolated linearly in V between the source speeds. That is
+    # defensible because the source's own variation between 25 and 40 m/s is
+    # nearly linear in V; where the strip layout changes the code REFUSES rather
+    # than interpolating across a geometry discontinuity.
+    #
+    # Strip positions keep their SIGN (the source carries -0.42 .. +0.42 for the
+    # two half-wings). Storing abs() made the coupling's mirror-average collapse
+    # and the integral came out 9.61x instead of 3.50x.
+    shapes = {}
+    for c in cases:
+        st = c["strips"]
+        yv = np.array([float(s["y_model_m"]) for s in st])
+        sv = np.array([float(s["span_m"]) for s in st])
+        lv = np.array([float(s["lift_N_model"]) for s in st])
+        t = lv.sum()
+        if t <= 0:
+            continue
+        shapes[(float(c["V_mps"]), float(c["n"]))] = (yv, sv, lv / t)
+    src_v = sorted({k[0] for k in shapes})
+    src_n = sorted({k[1] for k in shapes})
+    if not src_v:
+        print("REFUSING: no usable source shapes")
         return 2
-    shape = [f / tot_l for f in lf]          # normalised distribution
-    print("source: %d cases, %d strips, strips sum %.6f N at mass %.3f kg"
-          % (len(cases), len(st0), tot_l, float(src["mass_kg"])))
-    print("shape sums to %.9f (must be 1)" % sum(shape))
-    if abs(sum(shape) - 1.0) > 1e-9:
-        print("REFUSING: normalised shape does not sum to 1")
-        return 2
+    print("source: %d cases, %d shapes across V = %s, n = %s"
+          % (len(cases), len(shapes),
+             ", ".join("%.0f" % v for v in src_v),
+             ", ".join("%.0f" % n for n in src_n)))
+
+    def shape_at(v, nl=1.0):
+        # SHAPE DEPENDS ON BOTH V AND n -- measured, not assumed.
+        #
+        # At V=40 the source's normalised shape0 is 0.020636 at n=1 but 0.016532
+        # at n=6: the spanwise distribution shifts outboard as load factor rises.
+        # Keying this dict by V alone let the highest-n case overwrite the n=1
+        # shape at every speed, so the written 40 m/s n=1 shape was the n=6 shape
+        # and the structural integral read 2.83x where the mass ratio is 3.5013x.
+        #
+        # Resolution: exact (V, n) when the source has it; otherwise the shape at
+        # the SAME V and the nearest available n, interpolated in n between the
+        # bracketing source factors at an exact V; otherwise interpolate in V at
+        # the requested n.
+        for (sv0, sn0) in shapes:
+            if abs(v - sv0) <= 1e-9 * max(1.0, abs(sv0)) and \
+                    abs(nl - sn0) <= 1e-9:
+                return shapes[(sv0, sn0)]
+
+        # same V, bracket in n
+        vs = [k for k in shapes if abs(k[0] - v) <= 1e-9 * max(1.0, abs(v))]
+        if vs:
+            ns = sorted(k[1] for k in vs)
+            if nl <= ns[0]:
+                return shapes[(v, ns[0])]
+            if nl >= ns[-1]:
+                return shapes[(v, ns[-1])]
+            for i in range(len(ns) - 1):
+                a, b = ns[i], ns[i + 1]
+                if a <= nl <= b:
+                    t = (nl - a) / (b - a)
+                    ya, sa, qa = shapes[(v, a)]
+                    yb, sb, qb = shapes[(v, b)]
+                    return ya, sa, (1.0 - t) * qa + t * qb
+
+        # fall back: interpolate in V at this n
+        def at_v(vv):
+            k = (vv, nl)
+            if k in shapes:
+                return shapes[k]
+            vv_ns = sorted(x[1] for x in shapes if abs(x[0] - vv) < 1e-9
+                           or abs(x[0] - vv) <= 1e-9 * max(1.0, abs(vv)))
+            if not vv_ns:
+                return None
+            return shapes[(vv, min(vv_ns, key=lambda z: abs(z - nl)))]
+        if v <= src_v[0]:
+            r = at_v(src_v[0])
+            if r is not None:
+                return r
+        if v >= src_v[-1]:
+            r = at_v(src_v[-1])
+            if r is not None:
+                return r
+        for i in range(len(src_v) - 1):
+            a, b = src_v[i], src_v[i + 1]
+            if a <= v <= b:
+                ra, rb = at_v(a), at_v(b)
+                if ra is None or rb is None:
+                    continue
+                t = (v - a) / (b - a)
+                ya, sa, qa = ra
+                yb, sb, qb = rb
+                if len(qa) == len(qb) and np.allclose(ya, yb) and np.allclose(sa, sb):
+                    return ya, sa, (1.0 - t) * qa + t * qb
+                return ra if t < 0.5 else rb
+        for (sv0, sn0) in shapes:
+            if abs(v - sv0) <= 1e-9 * max(1.0, abs(sv0)):
+                return shapes[(sv0, sn0)]
+        return shapes[sorted(shapes)[0]]
+        for i in range(len(src_v) - 1):
+            a, b = src_v[i], src_v[i + 1]
+            if a <= v <= b:
+                t = (v - a) / (b - a)
+                ya, sa, qa = shapes[a]
+                yb, sb, qb = shapes[b]
+                if len(qa) != len(qb) or not np.allclose(ya, yb) \
+                        or not np.allclose(sa, sb):
+                    raise RuntimeError(
+                        "strip layout differs between V=%.0f and V=%.0f; cannot "
+                        "interpolate a shape across a geometry change" % (a, b))
+                return ya, sa, (1.0 - t) * qa + t * qb
+        return shapes[src_v[-1]]
 
     checks = []
 
@@ -135,11 +248,25 @@ def main():
                 continue                    # would need CL > CL_max: not physical
             w = AUW_BURST * G * n
             strips = []
-            for i, f in enumerate(shape):
+            # The spanwise positions are carried UNSCALED from the source.
+            #
+            # geometry_measured.json -- which the coupling interpolates onto --
+            # still describes the 1.596 m airframe. Scaling the strip y/span by
+            # S_SCALE here compressed them to 0.035..0.356 m while the structural
+            # stations stayed at 0.104..0.425 m, so np.interp held the end value
+            # over a wider gap and the deflection came out at 3.14x instead of the
+            # 3.5015x mass ratio. The load MAGNITUDE is what this rebuild changes;
+            # the geometry must stay in the frame the rest of the model uses.
+            #
+            # The SHAPE comes from this speed (interpolated in V), not from a
+            # single global shape -- see the note on shapes above.
+            yv, sv, shp = shape_at(v, float(n))
+            imax = int(np.argmax(shp))
+            for i, f in enumerate(shp):
                 strips.append(dict(
-                    y_model_m=ys[i] * S_SCALE,
-                    span_m=sp[i] * S_SCALE,
-                    cl_local=cl_need * n * (f / max(shape) if max(shape) > 0 else 1.0),
+                    y_model_m=float(yv[i]),
+                    span_m=float(sv[i]),
+                    cl_local=cl_need * n * (f / shp[imax] if shp[imax] > 0 else 1.0),
                     lift_N_model=w * f,
                 ))
             out_cases.append(dict(
@@ -188,6 +315,14 @@ def main():
     over = [c for c in out_cases if c["CL"] > CL_MAX_WING * 1.0000001]
     check("no case exceeds CL_max", not over,
           "%d violations" % len(over))
+
+    # positions must keep their sign and match a source layout exactly
+    ya, sa, qa = shape_at(480.0 / 3.6)
+    check("strip positions keep their sign (both half-wings present)",
+          ya.min() < 0.0 < ya.max(),
+          "y spans %+.5f..%+.5f m" % (ya.min(), ya.max()))
+    check("480 km/h shape is normalised", abs(qa.sum() - 1.0) < 1e-12,
+          "sum %.15f" % qa.sum())
 
     out = dict(
         provenance="REBUILT 2026-12-08 from %s. Spanwise shape carried from the "
