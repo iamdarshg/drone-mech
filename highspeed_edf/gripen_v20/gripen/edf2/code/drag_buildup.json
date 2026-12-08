@@ -1,0 +1,125 @@
+{
+ "design_point_kmh": 480.00000000000006,
+ "Re": 14700000.000000002,
+ "Cf": 0.002727521940450878,
+ "wetted": {
+  "total_measured_m2": 1.6719,
+  "used_for_buildup_m2": 1.5868,
+  "apportioned_m2": 1.5867999999999998
+ },
+ "S_ref": {
+  "model_m2": 0.3523023094899772,
+  "compliant_m2": 0.25214,
+  "conversion_factor": 1.9523041764946518
+ },
+ "documented": {
+  "CD0": 0.0206,
+  "CD0_raw": 0.01873,
+  "source": "HANDOFF.md:39-42, 1.5868 m2 wetted, Re 1.42e7"
+ },
+ "components": [
+  {
+   "name": "fuselage",
+   "wetted_fraction": 0.46,
+   "S_wet_m2": 0.729928,
+   "form_factor": 1.1256841800355728,
+   "Q": 1.0,
+   "kind": "body",
+   "cd_on_model_area": 0.0063613508464497506,
+   "cd_on_compliant_area": 0.008888389762355313
+  },
+  {
+   "name": "wing",
+   "wetted_fraction": 0.19,
+   "S_wet_m2": 0.301492,
+   "form_factor": 1.186561,
+   "Q": 1.08,
+   "kind": "lifting",
+   "cd_on_model_area": 0.0029911788451891046,
+   "cd_on_compliant_area": 0.004179421017124155
+  },
+  {
+   "name": "canard",
+   "wetted_fraction": 0.07,
+   "S_wet_m2": 0.11107600000000001,
+   "form_factor": 1.1531640625,
+   "Q": 1.05,
+   "kind": "lifting",
+   "cd_on_model_area": 0.0010412461124528062,
+   "cd_on_compliant_area": 0.001454879868979869
+  },
+  {
+   "name": "fin",
+   "wetted_fraction": 0.05,
+   "S_wet_m2": 0.07934000000000001,
+   "form_factor": 1.164096,
+   "Q": 1.05,
+   "kind": "lifting",
+   "cd_on_model_area": 0.0007507979095694509,
+   "cd_on_compliant_area": 0.0010490514694279553
+  },
+  {
+   "name": "duct external",
+   "wetted_fraction": 0.11,
+   "S_wet_m2": 0.174548,
+   "form_factor": 2.8390546874999996,
+   "Q": 1.1,
+   "kind": "body",
+   "cd_on_model_area": 0.00422021020141573,
+   "cd_on_compliant_area": 0.005896683590433583
+  },
+  {
+   "name": "duct internal",
+   "wetted_fraction": 0.0,
+   "S_wet_m2": 0.0,
+   "form_factor": 1.0,
+   "Q": 1.0,
+   "kind": "duct",
+   "cd_on_model_area": 0.0,
+   "cd_on_compliant_area": 0.0
+  },
+  {
+   "name": "nacelle/throat",
+   "wetted_fraction": 0.04,
+   "S_wet_m2": 0.063472,
+   "form_factor": 5.346277777777779,
+   "Q": 1.05,
+   "kind": "body",
+   "cd_on_model_area": 0.0027585176339636358,
+   "cd_on_compliant_area": 0.0038543354216475628
+  },
+  {
+   "name": "other (gears, gaps, aerials)",
+   "wetted_fraction": 0.08,
+   "S_wet_m2": 0.126944,
+   "form_factor": 1.9475,
+   "Q": 1.2,
+   "kind": "body",
+   "cd_on_model_area": 0.002296802508402261,
+   "cd_on_compliant_area": 0.0032092045219024724
+  }
+ ],
+ "sums": {
+  "cd0_model_area": 0.02042010405744274,
+  "cd0_compliant_area": 0.02853196565187091
+ },
+ "ranked": [
+  "fuselage",
+  "duct external",
+  "wing",
+  "nacelle/throat",
+  "other (gears, gaps, aerials)",
+  "canard",
+  "fin",
+  "duct internal"
+ ],
+ "drag_at_design_N_on_compliant_area": 78.64916857551304,
+ "induced_cd_at_design": 0.00011435317244669257,
+ "duct_internal_note": "internal duct drag is a PROPULSIVE term, not parasite; it is carried by the duct closure's thrust, so charging it here would double count it. Deliberately 0 in this table.",
+ "assumed": [
+  "per-component wetted-area fractions are an engineering apportionment, NOT a measurement -- geometry_measured.json has exposed areas for the lifting surfaces only",
+  "form factors from Hoerner/Raymer published forms",
+  "interference Q per component, 1.0-1.20 band"
+ ],
+ "not_done": "per-component wetted areas need measuring off the solid (or a CFD pressure integration) before these fractions are quoted as facts rather than an apportionment"
+}

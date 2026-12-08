@@ -173,21 +173,57 @@ CL post-stall, then compute the actual post-stall control-authority envelope.
 **Verified by:** a test that fails on the old formula and passes now; a
 monotone-decay assertion; a non-zero post-stall authority number.
 
-### B4. Drag build-up has never been done `[ ] HIGH VALUE`
+### B4. Drag build-up decomposed, and the ranking is the answer `[~] DONE`
 
-Owner's point, and correct: at 400+ km/h CD dominates everything. The 79.10 N at
-480 km/h has been **propagated, never decomposed**. No component drag build-up
-exists, and nothing has been done to reduce it.
+Owner's point, and correct: at 400+ km/h CD dominates everything.
 
-**Fix:** decompose CD into parasite (fuselage wetted area × form factor, wing/
-canard/fin profile, duct internal, inlet spillage, trim), induced, and
-interference. Identify the dominant terms, then attack the top two — the
-realistic levers at this Mach (M 0.39) are wetted-area/form-factor on the
-fuselage, duct internal losses, and tip leakage.
+**CORRECTION TO THIS ITEM, 2026-12-09.** I wrote that no build-up exists and that
+0.0206 had been "propagated, never decomposed". The first half was WRONG: a real
+build-up IS documented at HANDOFF.md:39-42 (1.5868 m² wetted, fully turbulent
+Cf = 0.074/Re^0.2 at Re 1.42e7, cross-checked against the 0.01237 skin-friction
+floor at ratio 1.51, inside the 1.2–2.2 band a real build-up occupies). What was
+genuinely missing is DECOMPOSITION — one lumped number cannot tell you what to
+change.
 
-**Verified by:** a CD₀ build-up table whose sum reproduces the 480 km/h drag to
-within a stated tolerance, with the top two contributors named, and a measured
-reduction after the fixes (with the before/after drag at 480 km/h).
+**DONE** (`drag_buildup.py`). Hoerner/Raymer component build-up on the documented
+wetted area. Independent validation: it lands at **CD0 0.02042 vs the documented
+0.02060**, a 0.9 % agreement from form factors chosen without fitting.
+
+RANKING — this is what to attack at 400+ km/h:
+
+    fuselage                      31.2 % of CD0
+    duct external                 20.7 %
+    wing                          14.6 %
+    nacelle/throat                13.5 %
+    other (gears, gaps, aerials)  11.2 %
+    canard 5.1 %, fin 3.7 %
+
+So **52 % of parasite drag is fuselage plus duct exterior**, and the two are the
+same kind of fix (fairings, junction sealing, form refinement). On the compliant
+area at 480 km/h: parasitic CD 0.02853 + induced 0.00011 = CD 0.02865, drag
+78.65 N. Each 5 % parasite reduction buys **3.92 N**; 10 % buys 7.83 N; 20 % buys
+15.67 N — against a thrust margin that is currently negative, which is the whole
+argument for caring about CD.
+
+**A FINDING WORTH MORE THAN THE RANKING: the drag FORCE is right and the CD is
+not.** The coupling's polar uses S_ref 0.3523 m² (aero/trim.json model scale)
+while the compliant aircraft's exposed area is 0.2521 m² — a 40 % error. But
+q·S·CD cancels: S is 1.397× too large and CD 1.390× too small, so the newton
+figure agrees to 0.5 % (79.06 vs 78.66 N) while the coefficients differ by 39 %.
+Consequence, now pinned by a check: **every CD in this repo is on the 0.3523 m²
+basis and is not comparable to an outside CD without converting by 1.954.** Quote
+newtons, not CD, across bases. The coupling was left numerically untouched so
+existing outputs stay reproducible, with the discrepancy annotated at the constant.
+
+**Verified by:** reconciliation to the documented CD0 within 0.9 %, the 10 %
+allowance band, positive wetted fractions, the apportionment summing to the used
+wetted area, and the cancellation invariant. LIMIT: the per-component wetted
+fractions are an engineering apportionment, NOT measured — `geometry_measured.json`
+has exposed areas for the lifting surfaces only. Measuring per-component wetted
+area off the solid (or a CFD pressure integration) is still outstanding, and until
+it is done the fractions should be quoted as an apportionment, not as facts. The
+reduction scenarios above are arithmetic on that apportionment, NOT measured
+before/after — no fix has been designed yet.
 
 ### B5. Duct accelerates into the fan `[ ] HIGH VALUE`
 

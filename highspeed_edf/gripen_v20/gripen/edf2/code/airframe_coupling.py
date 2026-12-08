@@ -64,6 +64,22 @@ G = 9.80665
 # 1.5868 m2 wetted, fully turbulent; AR is the wing aspect ratio and K_INDUCED
 # uses an 0.80 span-efficiency, which is the usual band for a straight tapered
 # wing with tip-mounted ducts.
+#
+# RESOLVED 2026-12-09: S_REF_M2 is the MODEL-scale value from aero/trim.json, NOT
+# the compliant airframe's exposed area. The 1.350 m aircraft uses 0.2521 m2
+# (airframe_characterisation.json, vlm_loads_auw.json, and the value that
+# reconciles with v10_vlm.json S_ref 27.4744). So this polar flies a reference
+# area 40 % larger than the aircraft: every CD read from here is ~1.95x LOW
+# relative to the real area (ratio (0.3523/0.2521)^2 = 1.954). Left numerically
+# unchanged so existing outputs stay reproducible; drag_buildup.py recomputes on
+# the correct area and states the conversion. See ITERATION_2_FIXLIST.md B4.
+#
+# CD0_BUILDUP IS NOT A GUESS -- HANDOFF.md:39-42 documents it: 0.02060 with a
+# 10 % allowance (0.01873 raw) on 1.5868 m2 wetted, fully turbulent Cf =
+# 0.074/Re^0.2 at Re 1.42e7, and the skin-friction floor cross-check is 0.01237
+# so build-up/floor = 1.51, inside the 1.2-2.2 band a real build-up occupies.
+# What is missing is DECOMPOSITION: it is one lumped number, so nothing says which
+# component to attack to reduce drag at 400+ km/h.
 S_REF_M2 = 0.3523023094899772
 CD0_BUILDUP = 0.0206
 AR_WING = 1.495
