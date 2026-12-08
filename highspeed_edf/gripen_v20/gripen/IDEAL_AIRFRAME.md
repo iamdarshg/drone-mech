@@ -164,6 +164,40 @@ of merit **FM > 1** (2.664 static, 1.029 at 480 km/h). FM > 1 is forbidden in a
 momentum-conserving flow, so no absolute thrust or power figure from that path may
 be quoted as achieved performance. `provenance_gate.py` now enforces this.
 
+**5.5 A three-way layout conflict that no amount of modelling resolves.**
+
+This is the finding that stops the characterisation run being meaningful yet, and
+it is a *design* conflict, not a numerical one. Three requirements cannot all hold
+with one 87.6 mm duct per side:
+
+| what | length it needs | source |
+|---|---|---|
+| three stages in series (R-09/R-10) | 21.88 mm of blade + 2 × 6 mm gaps = **33.9 mm** | CAM cut frames: 8.444 + 6.905 + 6.533 mm |
+| ~1 D of room each side for the duct to work | 2 × 87.6 = **175.2 mm** | `of_case_lint.py` gate; the MRF case has only 0.56 D / 0.84 D |
+| **required total** | **209.1 mm** | |
+| available in the 1.596 m airframe | **141.4 mm** | MRF mesh: 48.7 + 19.0 + 73.7 |
+| available in the compliant 1.350 m airframe | **119.6 mm** | × s = 0.845759 |
+
+So the compliant airframe is **89.5 mm short** of what a properly-fed three-stage
+duct needs. Cutting the duct diameter does not rescue it either: at D = 65 mm the
+requirement falls only to 164 mm, still more than the 141.4 mm the current
+airframe has, and it costs thrust (∝ D²).
+
+The resolutions all trade one requirement against another, so this is an owner
+decision, not a modelling one:
+
+1. **Accept less than 1 D of room** and calibrate the resulting deficit against a
+   validated MRF solve. Cheapest, but the thrust number then carries an unquantified
+   duct-loss penalty — which is exactly the kind of unverified figure this
+   programme keeps getting caught by.
+2. **Shrink the duct diameter.** Fits better, costs thrust as D².
+3. **Fewer stages.** Breaks R-10 outright.
+4. **Let the stacks overlap the inlet/outlet room.** Re-opens the question the
+   room was there to answer.
+
+Until one is chosen, the MRF case cannot be made admissible and R-03 stays an
+upper bound.
+
 ---
 
 ## 6. The honest status of R-03
