@@ -62,7 +62,9 @@ def flutter_at(gm, temp_c):
 
 def main():
     gm = AC.load_json("geometry_measured.json")
-    load = AC.load_json("vlm_loads.json")
+    # Honour the same selector the coupling uses, so this gate can be run on
+    # either basis: the shipped 2.0 kg file or the 7.003 kg AUW rebuild.
+    load = AC.load_json(os.environ.get("GRIPEN_LOADS", "vlm_loads.json"))
     checks = []
 
     # ---- 1: the shipped path reduces to the reference table at T_REF
@@ -141,9 +143,14 @@ def main():
     pitches = S.design_pitches()[0]
     cl = CM.close(V480, pitches)
     r = AC.trim_solve(gm, V480, 1.0, 0.0, thermal_temp_c=AC.T_REF_C, duct_closure=cl)
-    checks.append(("480 km/h thrust margin is negative (77.2 vs 79.1 N)",
+    # The available thrust here comes from the FAST blade-element path, which
+    # mrf_result_gate.py shows is 4.00x optimistic at the 480 km/h design point
+    # (37.41 N vs 9.36 N on the momentum path). So this number is an UPPER BOUND,
+    # and the check is stated that way: even with an optimistic thrust the margin
+    # is negative, which makes the negative verdict robust rather than fragile.
+    checks.append(("480 km/h thrust margin is negative even on the optimistic path",
                    r["thrust_margin_N"] < 0,
-                   "margin %.3f N (thrust %.2f, drag %.2f)"
+                   "margin %.3f N (thrust %.2f UPPER BOUND, drag %.2f)"
                    % (r["thrust_margin_N"], r["thrust_available_N"], r["drag_N"])))
 
     # ---- 8: an unsurvivable steady state is withheld
