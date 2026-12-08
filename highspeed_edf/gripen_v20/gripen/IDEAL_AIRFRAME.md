@@ -164,39 +164,48 @@ of merit **FM > 1** (2.664 static, 1.029 at 480 km/h). FM > 1 is forbidden in a
 momentum-conserving flow, so no absolute thrust or power figure from that path may
 be quoted as achieved performance. `provenance_gate.py` now enforces this.
 
-**5.5 A three-way layout conflict that no amount of modelling resolves.**
+**5.5 The duct "length conflict" was my own error. There is no conflict.**
 
-This is the finding that stops the characterisation run being meaningful yet, and
-it is a *design* conflict, not a numerical one. Three requirements cannot all hold
-with one 87.6 mm duct per side:
+I previously wrote that R-01, R-09/R-10 and ~1 D of duct room could not coexist,
+and that the compliant body was 89.5 mm short. **That was wrong**, and the error is
+worth recording because of how I made it: I treated the duct as a single short
+tube whose inlet and outlet faces had to be 2 D apart *inside a 141 mm domain*,
+then compared that need against the airframe length. The 141 mm was the size of an
+MRF mesh I had built earlier — not a property of the aircraft.
 
-| what | length it needs | source |
+The two ducts run **side by side along the fuselage**, so each gets the full axial
+length. Measured from the compliant solid, the core offers **877.5 mm** of axial
+length that can seat a 92 mm duct, and the body is 1,350 mm.
+
+Correct station list, D = 92 mm:
+
+| station | length | in D |
 |---|---|---|
-| three stages in series (R-09/R-10) | 21.88 mm of blade + 2 × 6 mm gaps = **33.9 mm** | CAM cut frames: 8.444 + 6.905 + 6.533 mm |
-| ~1 D of room each side for the duct to work | 2 × 87.6 = **175.2 mm** | `of_case_lint.py` gate; the MRF case has only 0.56 D / 0.84 D |
-| **required total** | **209.1 mm** | |
-| available in the 1.596 m airframe | **141.4 mm** | MRF mesh: 48.7 + 19.0 + 73.7 |
-| available in the compliant 1.350 m airframe | **119.6 mm** | × s = 0.845759 |
+| inlet lip | 46.0 mm | 0.50 |
+| inlet duct | 92.0 mm | 1.00 |
+| 3-stage stack | 33.9 mm | 0.37 |
+| outlet diffuser | 92.0 mm | 1.00 |
+| nozzle | 36.8 mm | 0.40 |
+| **total** | **300.7 mm** | **3.27** |
 
-So the compliant airframe is **89.5 mm short** of what a properly-fed three-stage
-duct needs. Cutting the duct diameter does not rescue it either: at D = 65 mm the
-requirement falls only to 164 mm, still more than the 141.4 mm the current
-airframe has, and it costs thrust (∝ D²).
+That uses **22 % of the 1,350 mm body**, leaving 1,049 mm for nose, avionics and
+tail. Laterally, two 92 mm ducts occupy 184 mm of the 719 mm span — **26 %**, with
+535 mm spare. The body can also be widened or blended into the wings where the
+core narrows, which is a free design move rather than a constraint.
 
-The resolutions all trade one requirement against another, so this is an owner
-decision, not a modelling one:
+**The real defect is the mesh, not the airframe:** the MRF case is a **141.4 mm
+box**, i.e. 1.54 D total for inlet + rotor + outlet, against the 300.7 mm the
+station list wants — a **159 mm deficit**. `of_case_lint.py` was right to fail it
+and right to ask for ~1 D each side; what was wrong was my inference that the
+airframe could not deliver it.
 
-1. **Accept less than 1 D of room** and calibrate the resulting deficit against a
-   validated MRF solve. Cheapest, but the thrust number then carries an unquantified
-   duct-loss penalty — which is exactly the kind of unverified figure this
-   programme keeps getting caught by.
-2. **Shrink the duct diameter.** Fits better, costs thrust as D².
-3. **Fewer stages.** Breaks R-10 outright.
-4. **Let the stacks overlap the inlet/outlet room.** Re-opens the question the
-   room was there to answer.
-
-Until one is chosen, the MRF case cannot be made admissible and R-03 stays an
-upper bound.
+**A separate real finding, independent of all the above:** the tip clearance is
+`D_DUCT − D_ROTOR = 92.0 − 87.6 = 4.4 mm` across the diameter, i.e. **2.2 mm per
+side, which is 10 % of the 21.9 mm tip chord**. Good practice for a small EDF is
+1–2 % of chord, so this gap is roughly five times larger than it should be, and
+tip leakage is a direct thrust loss. Worth closing when the duct is rebuilt: at
+1.5 % of chord the gap is 0.33 mm per side, and the duct inner diameter would be
+87.6 + 0.66 = 88.3 mm.
 
 ---
 
