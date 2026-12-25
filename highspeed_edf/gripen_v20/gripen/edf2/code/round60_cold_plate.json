@@ -1,0 +1,227 @@
+{
+ "round": "60c",
+ "title": "active pack-cooling hardware: cold plate, loop, air-side rejection",
+ "constants": {
+  "p_design_W": 2700.0,
+  "pack_ah": 8.1,
+  "pack_allow_C": 60.0,
+  "t_amb_C": 25.0,
+  "t_skin_air_C": 32.52,
+  "q_dyn_Pa": 10888.9,
+  "cf": 0.002728,
+  "wetted_m2": 0.9228,
+  "h_air_reynolds_W_m2K": 281.3,
+  "h_air_flatplate_W_m2K": 297.7,
+  "h_channel_W_m2K": 3000.0,
+  "dt_coolant_K": 10.0,
+  "radiator_dt_budget_K": 17.47835,
+  "fin_area_density_m2_per_m2": 10.0
+ },
+ "pack_heat_W": 2456.4,
+ "thermal_chain": {
+  "pack_limit_C": 60.0,
+  "pack_to_coolant_K": 10.0,
+  "of_which_plate_K": 4.0,
+  "of_which_cell_to_plate_K": 6.0,
+  "coolant_mean_C": 50.0,
+  "air_temperature_C": 32.52,
+  "coolant_to_air_K": 17.48
+ },
+ "cold_plate": {
+  "q_W": 2456.4,
+  "plate_delta_T_K": 4.0,
+  "r_plate_K_W": 0.00163,
+  "h_channel_W_m2K": 3000.0,
+  "channel_area_m2": 0.2047,
+  "flow_L_min": 3.53,
+  "pump_W": 5.04,
+  "pump_dp_Pa": 30000.0,
+  "pump_eff": 0.35
+ },
+ "air_side": {
+  "reynolds": {
+   "q_W": 2461.4,
+   "delta_T_K": 17.48,
+   "UA_W_K": 140.83,
+   "h_air_W_m2K": 281.3,
+   "area_m2": 0.501,
+   "footprint_m2": 0.0501,
+   "area_frac_of_wetted": 0.542
+  },
+  "flatplate": {
+   "q_W": 2461.4,
+   "delta_T_K": 17.48,
+   "UA_W_K": 140.83,
+   "h_air_W_m2K": 297.7,
+   "area_m2": 0.473,
+   "footprint_m2": 0.0473,
+   "area_frac_of_wetted": 0.513
+  },
+  "static": {
+   "q_W": 2461.4,
+   "delta_T_K": 25.0,
+   "UA_W_K": 98.46,
+   "h_air_W_m2K": 25.0,
+   "area_m2": 3.938,
+   "footprint_m2": 0.3938,
+   "area_frac_of_wetted": 4.268
+  }
+ },
+ "h_sensitivity": [
+  {
+   "case": "h 200 W/m2K (conservative)",
+   "h_air_W_m2K": 200.0,
+   "t_air_C": 32.52,
+   "delta_T_K": 17.48,
+   "area_m2": 0.704,
+   "footprint_m2": 0.0704,
+   "area_frac_of_wetted": 0.763
+  },
+  {
+   "case": "h 281 W/m2K (Reynolds, design)",
+   "h_air_W_m2K": 281.3302021310731,
+   "t_air_C": 32.52,
+   "delta_T_K": 17.48,
+   "area_m2": 0.501,
+   "footprint_m2": 0.0501,
+   "area_frac_of_wetted": 0.542
+  },
+  {
+   "case": "h 400 W/m2K (optimistic)",
+   "h_air_W_m2K": 400.0,
+   "t_air_C": 32.52,
+   "delta_T_K": 17.48,
+   "area_m2": 0.352,
+   "footprint_m2": 0.0352,
+   "area_frac_of_wetted": 0.382
+  },
+  {
+   "case": "h 281, 40 C day (ram air +10 K)",
+   "h_air_W_m2K": 281.3302021310731,
+   "t_air_C": 42.52,
+   "delta_T_K": 7.48,
+   "area_m2": 1.17,
+   "footprint_m2": 0.117,
+   "area_frac_of_wetted": 1.268
+  }
+ ],
+ "external_radiator_drag_N": {
+  "face_0p01": 108.9,
+  "face_0p02": 217.8,
+  "face_0p05": 544.4
+ },
+ "capacity_sweep": [
+  {
+   "ah": 8.1,
+   "mass_kg": 2.48,
+   "c_rate": 45.7,
+   "q_pack_W": 2456.4,
+   "plate_channel_m2": 0.2047,
+   "flow_L_min": 3.53,
+   "pump_W": 5.04,
+   "air_area_m2": 0.501,
+   "air_footprint_m2": 0.0501,
+   "air_area_frac_of_wetted": 0.542
+  },
+  {
+   "ah": 9.16,
+   "mass_kg": 2.805,
+   "c_rate": 39.8,
+   "q_pack_W": 2172.0,
+   "plate_channel_m2": 0.181,
+   "flow_L_min": 3.12,
+   "pump_W": 4.45,
+   "air_area_m2": 0.443,
+   "air_footprint_m2": 0.0443,
+   "air_area_frac_of_wetted": 0.48
+  },
+  {
+   "ah": 12.0,
+   "mass_kg": 3.674,
+   "c_rate": 29.6,
+   "q_pack_W": 1688.5,
+   "plate_channel_m2": 0.1407,
+   "flow_L_min": 2.42,
+   "pump_W": 3.46,
+   "air_area_m2": 0.344,
+   "air_footprint_m2": 0.0344,
+   "air_area_frac_of_wetted": 0.373
+  },
+  {
+   "ah": 16.2,
+   "mass_kg": 4.961,
+   "c_rate": 21.4,
+   "q_pack_W": 1307.5,
+   "plate_channel_m2": 0.109,
+   "flow_L_min": 1.88,
+   "pump_W": 2.68,
+   "air_area_m2": 0.266,
+   "air_footprint_m2": 0.0266,
+   "air_area_frac_of_wetted": 0.289
+  },
+  {
+   "ah": 20.0,
+   "mass_kg": 6.124,
+   "c_rate": 17.2,
+   "q_pack_W": 1106.9,
+   "plate_channel_m2": 0.0922,
+   "flow_L_min": 1.59,
+   "pump_W": 2.27,
+   "air_area_m2": 0.226,
+   "air_footprint_m2": 0.0226,
+   "air_area_frac_of_wetted": 0.244
+  },
+  {
+   "ah": 24.0,
+   "mass_kg": 7.349,
+   "c_rate": 14.2,
+   "q_pack_W": 965.9,
+   "plate_channel_m2": 0.0805,
+   "flow_L_min": 1.39,
+   "pump_W": 1.98,
+   "air_area_m2": 0.197,
+   "air_footprint_m2": 0.0197,
+   "air_area_frac_of_wetted": 0.213
+  }
+ ],
+ "mass_and_tw": {
+  "added_mass_kg": 1.17,
+  "auw_base_kg": 7.571,
+  "auw_with_loop_kg": 8.74,
+  "tw_power_closure": 2.35,
+  "tw_actuator_disk": 1.772,
+  "note": "R-04 needs static T/W >= 2.0; the actuator-disk bound is the conservative one"
+ },
+ "verdict": {
+  "closeable_2700_sustained": false,
+  "air_area_m2_reynolds": 0.501,
+  "air_area_m2_flatplate": 0.473,
+  "air_area_frac_wetted": 0.542,
+  "air_footprint_m2": 0.0501,
+  "external_radiator_drag_N": {
+   "face_0p01": 108.9,
+   "face_0p02": 217.8,
+   "face_0p05": 544.4
+  },
+  "added_mass_kg": 1.17,
+  "auw_with_loop_kg": 8.74,
+  "tw_power_closure": 2.35,
+  "tw_actuator_disk": 1.772,
+  "statement": "2.7 kW/motor continuous is a LIQUID-LOOP problem, not just a cold plate: the cold plate is small (0.205 m2 channel area, 3.53 L/min, 5.0 W pump), but the loop must reject 2461 W to air at 32.5 C ram temperature. At the drag-basis air-side h (281 W/m2K) that needs ~0.50 m2 of heat-exchange surface = 54 % of the 0.92 m2 wetted airframe (a ~0.05 m2 core footprint at a fin density of 10 m2/m2), and a separate external radiator is impossible (a 0.02 m2 face at 164 m/s is ~218 N drag, more than the whole 56.3 N drag budget). So the only viable route is a flush skin exchanger (or a bigger pack to cut q_pack), which turns a large part of the airframe skin into a heat exchanger and adds ~1.2 kg (T/W 1.77 on the actuator-disk bound, below R-04's 2.0)."
+ },
+ "limits": [
+  "air-side h is a Reynolds analogy on the drag basis Cf (0.002728) - order-of-magnitude",
+  "radiator dT budget 17.5 K assumes coolant mean 50 C vs 32.52 C ram air at 480 km/h",
+  "cold plate h 3000 W/m2K, plate dT 4 K, loop dP 30 kPa, pump efficiency 0.35 and the mass items are design targets, not measured",
+  "fin area density 10 m2/m2 and the 0.5 ram-air fraction are assumptions for the finned core",
+  "a flush skin exchanger's pressure drag and its interference with the 56.3 N drag budget are NOT modelled - they would make C1 worse",
+  "pack footprint/geometry is not modelled; the channel area is derived from the dT budget",
+  "R-04 T/W uses the round-60 static bases; the actuator-disk bound is the conservative one"
+ ],
+ "provenance": {
+  "thermal_solver": "thermal_solver.py",
+  "round60_thermal": "round60_thermal_electrical.json",
+  "drag_basis": "round59_drag_basis.json",
+  "requirements": "master_requirements.md (R-04, R-12, R-13)"
+ }
+}

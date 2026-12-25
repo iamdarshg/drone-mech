@@ -54,6 +54,7 @@ const CHECKS = [
   ["test_round60_strength.py", /58\/58 checks passed/],
   ["test_round60_thermal_electrical.py", /76 checks, 0 failed; mutants 20\/20 caught/],
   ["test_round60_sustained_point.py", /GREEN: all round60b sustained-point checks pass/],
+  ["test_round60_cold_plate.py", /GREEN: all round60c active-cooling hardware checks pass/],
   ["test_round60_scoreboard.py", /GREEN: all round60 scoreboard assertions pass/],
 ];
 
