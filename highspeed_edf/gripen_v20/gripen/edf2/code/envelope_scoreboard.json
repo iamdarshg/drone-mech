@@ -1,0 +1,473 @@
+{
+ "target_kmh": 480.0,
+ "margin": 0.2,
+ "thrust": {
+  "drag": 56.308,
+  "need": 67.5696,
+  "thrust": 80.96434176687187,
+  "margin": 0.43788345824522046,
+  "shortfall_n": -13.394741766871874,
+  "shortfall_frac": -0.16544001315345214,
+  "thrust_eta085": 76.9186489429023,
+  "band": [
+   55.335,
+   56.885
+  ],
+  "eta": 0.9,
+  "pair": "2 x 85.97 mm max fitting pair",
+  "source": "round59_drag_basis.json + round59_direction_trade.json",
+  "basis": "R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm",
+  "caveat": "drag is build-up + measured duct (not CFD); thrust is actuator-disk (stage eta not validated); the pair needs a NEW duct station (the compliant solid has no cavity; existing exhaust caps at 77.3 mm)"
+ },
+ "criteria": [
+  {
+   "status": "PASS",
+   "name": "C1 thrust margin >= +20 %",
+   "detail": "drag 56.31 N, need 67.57 N, have 80.96 N at eta 0.90, margin +43.8 % [2 x 85.97 mm max fitting pair; R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm] (at measured eta 0.85: 76.92 N, +13.8 % over need)"
+  },
+  {
+   "status": "UNKNOWN",
+   "name": "C2 real OpenFOAM aeroelastic run",
+   "detail": "no FEA-CFD coupled result; strip/beam aeroelasticity only  [airframe drag CFD present: admissible=inadmissible, not an aeroelastic run]"
+  },
+  {
+   "status": "UNKNOWN",
+   "name": "C3 fully flexible FEA coupled to CFD",
+   "detail": "no FEA-CFD coupling result"
+  },
+  {
+   "status": "RUN",
+   "name": "C4.thrust",
+   "detail": "evidence: code/pycycle_edf.json  (file exists; not a margin verdict)"
+  },
+  {
+   "status": "RUN",
+   "name": "C4.pressure",
+   "detail": "loaded cascade: static rise 996.8 Pa = 109.4% of 911 Pa/stage; gauge shift confirmed=True; stage eta validated=False (stage eta is NOT measured: a fixed-outlet-pressure cascade only shifts the pressure level and cannot load the blade. A l)"
+  },
+  {
+   "status": "RUN",
+   "name": "C4.rigidity",
+   "detail": "tip deflection / static margins valid; BUT flutter clearance is WITHDRAWN/OPEN (round 40 added-mass fix; crossings are hollow resonance, aero share 5.1e-7) and the V_flutter in this file is PRE-FIX stale: wing 190.6, canard 388.9, fin 145.8 m/s. Do not quote a flutter margin."
+  },
+  {
+   "status": "FAIL",
+   "name": "C4.temperature",
+   "detail": "2.7 kW/motor: ESC 157.2 C vs 100 C (1.57x); winding 181.6 C vs 155 C (1.17x); needs r_esc <= 0.898 K/W AND r_sa <= 0.232 K/W (or cooling/relocation); first transient limit stator 32 s, pack 60 C at 37 s"
+  },
+  {
+   "status": "FAIL",
+   "name": "C4.electrical",
+   "detail": "2.7 kW/motor on 12S: ESC 66.1 A/phase nominal / 67.1 A at sag vs 60 A design/burst rating (over 6.1 / 7.1 A); needs 70 A continuous/phase + top-side spreader; 60 A caps motor power near 2.45 kW"
+  },
+  {
+   "status": "RUN",
+   "name": "C4.strength",
+   "detail": "evidence: fea/blade5/blade5.json  (file exists; not a margin verdict)"
+  },
+  {
+   "status": "FAIL",
+   "name": "C4.control_authority",
+   "detail": "control solver: Cl_p -0.199 (was -0.45 assumed); SM 46.9% at budget CG / 12.0% at design CG; failures: servo torque below hinge moment at 480 km/h / 25 deg (margin 0.83)"
+  },
+  {
+   "status": "GATED",
+   "name": "C6 CAM only after envelope",
+   "detail": "CAM deferred until C1-C5 pass, per instruction"
+  }
+ ],
+ "disciplines_present": 7,
+ "counts": {
+  "pass_": 1,
+  "fail": 3,
+  "unknown": 2,
+  "run": 4
+ },
+ "envelope_met": false,
+ "round59_hardware_gates": {
+  "esc": {
+   "rating_A": 60.0,
+   "rating_kind": "design/burst, per phase (60 A design point); copper worst phase 65.1 A at 18 um plating; board-only continuous 26.8-52.0 A (central 35.9 A) without the mandated top-side spreader",
+   "source_file": "esc-current-place/REPORT.md (lines 25, 240-244) + 04_current.json; copper re-measure in drone-arm/.../rev_b/manufacturing/DEFECTS.md (2026-12-25)",
+   "current_at_2700W_A": 66.099,
+   "over_by_A": 6.099,
+   "required_rating_A": 70.0,
+   "current_node": "per-phase RMS, repo convention I_phase = I_dc / 0.92 (the node 60 A is quoted at)",
+   "bus_current_nominal_A": 60.811,
+   "phase_current_nominal_A": 66.099,
+   "sag_pack_Ah": 8.1,
+   "sag_v_term_V": 43.764,
+   "sag_bus_current_A": 61.694,
+   "sag_phase_current_A": 67.059,
+   "sag_over_by_A": 7.059,
+   "sag_c_rate": 45.7,
+   "bus_over_by_nominal_A": 0.811,
+   "bus_over_by_sag_A": 1.694,
+   "sag_at_9p16Ah_bus_A": 60.754,
+   "sag_at_9p16Ah_phase_A": 66.037,
+   "board_only_continuous_A": {
+    "min": 26.8,
+    "max": 52.0,
+    "central": 35.9
+   },
+   "copper_worst_phase_A": 65.1,
+   "copper_shortfall_nominal_A": 0.999,
+   "copper_shortfall_sag_A": 1.959,
+   "aggregate_required_A": 420.0,
+   "aggregate_convention_note": "TWO aggregate conventions exist in the repo and they must not be mixed. (a) channel-sum: 6 channels x I_phase, so the 60 A/phase design spec is 6 x 60 = 360 A and 70 A/phase is 6 x 70 = 420 A. (b) ESC_CURRENT_CEILING.md uses A_total = I_ph * sqrt(3) * 6, under which its 400/425/450 A band is 38.49/40.90/43.30 A per phase -- 28-36% BELOW the 60 A/phase design point, not above it. Its '11-25% above the 360 A spec' sentence therefore compares a 6*I_phase number (360) with a sqrt(3)*6*I_phase band; the doc's own band is below 60 A/phase. The rating conclusion here is unaffected: the authoritative number is 60 A per phase, design/burst.",
+   "aggregate_ceiling": {
+    "sha256": "0a92f81f8ce1f580b811e553843c0ca48a034ce4b3f7eb0c98aef2e18ba96924",
+    "band_aggregate_A": [
+     400,
+     425,
+     450
+    ],
+    "phase_per_motor_A": [
+     38.49,
+     40.896,
+     43.301
+    ],
+    "esc_esc_best_A": 387,
+    "esc_rev_b_best_A": 337,
+    "rev_b_best_worst_A": [
+     337,
+     87
+    ],
+    "needs_heatsink": true,
+    "verdict": "no six-motor board reaches 400-450 A as built in still air; 0.20 m2 finned sink + forced air h>=40 passes both ends"
+   },
+   "verdict": "2700 W is NOT impossible, but it exceeds the 60 A design/burst rating: 66.1 A/phase nominal (over by 6.1 A) and 67.1 A/phase at 8.1 Ah sag (over by 7.1 A). The copper already carries 65.1 A worst phase at 18 um, so the copper is short by 1.00 A nominal / 1.96 A at sag before any thermal derating; the required change is a 70 A continuous per-phase ESC rating (420 A channel-sum, 6 x 70 A) with the top-side spreader/real heatsink -- the board-only FET junction limit is 26.8-52.0 A continuous. If 60 A is read at the bus node the excess is only 0.81 A nominal / 1.69 A at sag, but that is not the node the rating is quoted on.",
+   "evidence": {
+    "esc-current-place/REPORT.md": {
+     "sha256": "1b4738b5abfb25b83db921913d6e04ffe5f6333a98ded3b67135a4c808ab2e8e",
+     "has_60A_design_burst": true,
+     "has_1p67x": true,
+     "has_26p8_52p0": true,
+     "has_spreader_required": true
+    },
+    "esc-current-place/04_current.json": {
+     "sha256": "3f4de79267b136fc900136d7135cc28514a4865568e4482c6b9a56124a8369be",
+     "rthja_scaled_C_per_W": 22.4,
+     "i_without_spreader_A": 52.0,
+     "i_with_spreader_case95_A": 372.0,
+     "i_for_2p7kw_A": 60.8
+    },
+    "drone-arm/.../DEFECTS.md": {
+     "sha256": "8106400dc5a04198b1a713085ab9c5bd570f66d988e9e8a460f7875cfdea74fd",
+     "has_65p1A": true,
+     "has_18um": true,
+     "has_60A_met": true,
+     "has_17_clearance_fail": true
+    },
+    "drone-arm/docs/hardware/ESC_CURRENT_CEILING.md": {
+     "sha256": "0a92f81f8ce1f580b811e553843c0ca48a034ce4b3f7eb0c98aef2e18ba96924",
+     "band_aggregate_A": [
+      400,
+      425,
+      450
+     ],
+     "phase_per_motor_A": [
+      38.49,
+      40.896,
+      43.301
+     ],
+     "esc_esc_best_A": 387,
+     "esc_rev_b_best_A": 337,
+     "rev_b_best_worst_A": [
+      337,
+      87
+     ],
+     "needs_heatsink": true,
+     "verdict": "no six-motor board reaches 400-450 A as built in still air; 0.20 m2 finned sink + forced air h>=40 passes both ends"
+    }
+   }
+  },
+  "fans": {
+   "shipped_mm": 87.6,
+   "design_fan_mm": 131.91,
+   "max_installable_mm": 91.41,
+   "sources": [
+    {
+     "label": "shipped_cycle_rotor",
+     "mm": 87.6,
+     "kind": "MEASURED HARDWARE",
+     "source": "geometry/stage1_blade.stl (r 11.5-43.8 mm, parsed in round 49); stage1_rotor.stl 87.6 x 87.6 mm; pycycle_edf.py:66 D_ROTOR; edf_common.py D_SHIPPED/D_EXPANDED are other constants",
+     "fits_cavity": true,
+     "note": "the only rotor whose geometry was measured from a mesh; the cycle that produced every thrust number used 87.6 mm"
+    },
+    {
+     "label": "design_duct_throat",
+     "mm": 130.59,
+     "kind": "DESIGN TARGET (scaffold)",
+     "source": "duct_design.json throat_diameter_mm; build_duct_design.py; duct_design.json status = SCAFFOLD at the momentum-floor area",
+     "fits_cavity": false,
+     "note": "stored fits_airframe=True is contradicted by the measured cavity; inlet 133.69 mm is larger still"
+    },
+    {
+     "label": "design_fan",
+     "mm": 131.91,
+     "kind": "DESIGN TARGET (not built)",
+     "source": "duct_geometry.json fan_d_mm; build_fan_duct_solid.py solved the swept area with 0.66 mm tip clearance; duct_geometry.json all_gates_pass",
+     "fits_cavity": false,
+     "note": "mesh is watertight (0 open edges) but the duct-internal CFD / loaded eta was never run; DESIGN-CHANGE.md says so explicitly"
+    },
+    {
+     "label": "max_installable",
+     "mm": 91.41,
+     "kind": "MEASURED AIRFRAME",
+     "source": "diameter_audit.json max_installable_mm; edf_common.py:23-24 DUCT_EXIT_W = 0.858*S, DUCT_EXIT_H = 0.807*S (S=0.113277); measured exhaust cavity 97.19 x 91.41 mm",
+     "fits_cavity": true,
+     "note": "inscribed circle of the measured exhaust cavity; a circular throat needs the cavity at least d wide AND d tall"
+    }
+   ],
+   "design_throat_mm": 130.59,
+   "design_inlet_mm": 133.69,
+   "cavity_mm": {
+    "w": 97.19,
+    "h": 91.41,
+    "inscribed": 91.41
+   },
+   "fuselage_mm": {
+    "width": 172.0,
+    "height": 139.0
+   },
+   "shipped_duct_section_mm": {
+    "width": 84.9,
+    "height": 95.9,
+    "source": "MASTER.md:48-50: model duct width (shipped, unexpanded) 40.6 mm, (expanded) 84.9 mm, duct height 95.9 mm; measured exhaust cavity 97.19 x 91.41 mm",
+    "note": "FLATTENED (oval) section, not circular: the 84.9 x 95.9 mm expanded duct has an inscribed circle of 84.9 mm, which is why the shipped rotor is 87.6 mm only when the duct is expanded/relaxed to near-round at the fan station -- see round 49 (tip gap 21.49 mm/side at 130.59 bore) and MASTER.md:48-50"
+   },
+   "flat_duct_requirement_mm": {
+    "a_req_m2": 0.02572603521682323,
+    "at_shipped_height_95p9": {
+     "each_width": 170.8,
+     "pair_total_width": 341.6,
+     "pair_over_172_by": 169.6
+    },
+    "at_fuselage_height_139": {
+     "each_width": 117.8,
+     "pair_total_width": 235.7,
+     "pair_over_172_by": 63.7
+    },
+    "note": "if the 0.025726 m2 TOTAL disk area is carried by flattened ducts of the shipped 95.9 mm height, each duct needs 170.8 mm width and the pair needs 341.5 mm total (169.5 mm over 172). At the full 139 mm fuselage height each duct still needs 117.8 mm width and the pair 235.6 mm total (63.6 mm over 172). So a 131 mm-class FLATTENED pair does NOT fit the 172 x 139 mm fuselage either, and the measured 97.19 x 91.41 mm exhaust cavity is smaller still. The 131 mm engine needs a new airframe in either section shape."
+   },
+   "fit": {
+    "shipped_fits_cavity": true,
+    "shipped_cavity_margin_mm": 3.81,
+    "shipped_pair_width_mm": 169.8,
+    "shipped_pair_fits_172": true,
+    "shipped_pair_margin_mm": 2.2,
+    "shipped_pair_over_172_by_mm": -2.2,
+    "circular_87p6_pair_width_mm": 175.2,
+    "circular_87p6_pair_fits_172": false,
+    "circular_87p6_pair_over_172_by_mm": 3.2,
+    "shipped_duct_pair_width_mm": 169.8,
+    "shipped_duct_pair_fits_172": true,
+    "shipped_duct_pair_margin_mm": 2.2,
+    "throat_fits_cavity": false,
+    "design_fan_fits_cavity": false,
+    "design_fan_single_fits_172x139": true,
+    "design_fan_pair_width_mm": 263.82,
+    "design_fan_pair_over_172_by_mm": 91.82,
+    "throat_pair_width_mm": 261.18,
+    "max_installable_vs_139_height_mm": 47.59
+   },
+   "verdict": "87.6 mm is the only measured hardware (shipped cycle rotor); 91.41 mm is the measured airframe limit (inscribed circle of the 97.19 x 91.41 mm exhaust cavity); 130.59 mm throat and 131.91 mm fan are design targets for a 2.34x larger disk that were never built or flown. 87.6 fits the cavity with 3.81 mm to spare; 130.59/131.91 cannot pass it. The shipped ducts are FLATTENED (84.9 x 95.9 mm expanded, MASTER.md:48-50), so two shipped ducts total 169.8 mm and fit 172 mm with 2.2 mm to spare -- it is two CIRCULAR 87.6 mm fans that would total 175.2 mm and be 3.2 mm over. Carrying the 0.025726 m2 disk area in flattened ducts of the shipped 95.9 mm height would need 170.8 mm per duct (341.6 mm for a pair, 169.6 mm over 172); at the full 139 mm fuselage height each duct still needs 117.8 mm (235.7 mm for a pair, 63.7 mm over 172). So a 130.6/131.9 mm engine requires a wider (or taller) fuselage AND a new intake/exhaust cut, in either section shape.",
+   "provenance": {
+    "diameter_audit_json": "4c5d7ed020b042396de2dc87874a28f45b1c73441dadd2b106e2eed42b8c1525",
+    "duct_design_json": "756624ed0e3e19fa044232cf4c532f5c2a936a43222fd8f80b83bb04e0ad0bcb",
+    "duct_geometry_json": "2dc804a00b2c9dc45526f128c8022a44d88aced903cf4f3ee5870777bc0f2d3c",
+    "duct_redesign_json": "2ab0632abce23c97d815ca9825cebf2760d2038e5b2d7888e7a85ee966489bbe"
+   }
+  },
+  "thermal": {
+   "loss_per_motor_W": 395.28,
+   "esc_C": 157.16,
+   "esc_limit_C": 100.0,
+   "winding_C": 181.64,
+   "winding_limit_C": 155.0,
+   "r_sa_needed": 0.2315,
+   "r_esc_needed": 0.8981,
+   "loss_breakdown_W": {
+    "q_cu": 81.08,
+    "q_iron": 242.92,
+    "q_esc": 71.28,
+    "total": 395.28,
+    "q_pack": 2380.94
+   },
+   "i_motor_A": 61.551,
+   "baseline": {
+    "esc_C": 157.16,
+    "winding_C": 181.64,
+    "stator_C": 137.04,
+    "airframe_C": 34.13,
+    "r_sa_K_W": 0.3152,
+    "r_esc_K_W": 1.7,
+    "worst_node": "esc",
+    "worst_ratio": 1.572,
+    "first_limit_node": "stator",
+    "first_limit_s": 32.02,
+    "pack_limit_s": 36.52
+   },
+   "scenarios": {
+    "baseline_2p7kW": {
+     "r_sa_K_W": 0.3152,
+     "r_esc_K_W": 1.7,
+     "steady_C": {
+      "winding": 181.64,
+      "stator": 137.04,
+      "esc": 157.16,
+      "pack": 10024.94,
+      "hub": 36.55,
+      "blade": 36.37,
+      "airframe": 34.13
+     },
+     "worst_node": "esc",
+     "worst_C": 157.16,
+     "worst_allowable_C": 100.0,
+     "worst_ratio": 1.572,
+     "design_pass": false,
+     "first_limit_node": "stator",
+     "first_limit_s": 32.02,
+     "pack_limit_s": 36.52
+    },
+    "esc_heatsink_r0p90": {
+     "r_sa_K_W": 0.3152,
+     "r_esc_K_W": 0.9,
+     "steady_C": {
+      "winding": 181.64,
+      "stator": 137.04,
+      "esc": 100.13,
+      "pack": 10024.94,
+      "hub": 36.55,
+      "blade": 36.37,
+      "airframe": 34.13
+     },
+     "worst_node": "winding",
+     "worst_C": 181.64,
+     "worst_allowable_C": 155.0,
+     "worst_ratio": 1.172,
+     "design_pass": false,
+     "first_limit_node": "stator",
+     "first_limit_s": 32.02,
+     "pack_limit_s": 36.52
+    },
+    "esc_heatsink_r0p60": {
+     "r_sa_K_W": 0.3152,
+     "r_esc_K_W": 0.6,
+     "steady_C": {
+      "winding": 181.64,
+      "stator": 137.04,
+      "esc": 78.75,
+      "pack": 10024.94,
+      "hub": 36.55,
+      "blade": 36.37,
+      "airframe": 34.13
+     },
+     "worst_node": "winding",
+     "worst_C": 181.64,
+     "worst_allowable_C": 155.0,
+     "worst_ratio": 1.172,
+     "design_pass": false,
+     "first_limit_node": "stator",
+     "first_limit_s": 32.02,
+     "pack_limit_s": 36.52
+    },
+    "exposed_40mm": {
+     "r_sa_K_W": 0.2523,
+     "r_esc_K_W": 1.7,
+     "steady_C": {
+      "winding": 161.64,
+      "stator": 117.05,
+      "esc": 157.16,
+      "pack": 10024.94,
+      "hub": 36.32,
+      "blade": 36.21,
+      "airframe": 34.04
+     },
+     "worst_node": "esc",
+     "worst_C": 157.16,
+     "worst_allowable_C": 100.0,
+     "worst_ratio": 1.572,
+     "design_pass": false,
+     "first_limit_node": "pack",
+     "first_limit_s": 36.52,
+     "pack_limit_s": 36.52
+    },
+    "esc_heatsink_r0p60_exposed40": {
+     "r_sa_K_W": 0.2523,
+     "r_esc_K_W": 0.6,
+     "steady_C": {
+      "winding": 161.64,
+      "stator": 117.05,
+      "esc": 78.75,
+      "pack": 10024.94,
+      "hub": 36.32,
+      "blade": 36.21,
+      "airframe": 34.04
+     },
+     "worst_node": "winding",
+     "worst_C": 161.64,
+     "worst_allowable_C": 155.0,
+     "worst_ratio": 1.043,
+     "design_pass": false,
+     "first_limit_node": "pack",
+     "first_limit_s": 36.52,
+     "pack_limit_s": 36.52
+    },
+    "hub_mounted": {
+     "r_sa_K_W": 1000000000.0,
+     "r_esc_K_W": 1.7,
+     "steady_C": {
+      "winding": 306.61,
+      "stator": 262.02,
+      "esc": 157.16,
+      "pack": 10024.94,
+      "hub": 148.62,
+      "blade": 113.42,
+      "airframe": 78.96
+     },
+     "worst_node": "stator",
+     "worst_C": 262.02,
+     "worst_allowable_C": 120.0,
+     "worst_ratio": 2.184,
+     "design_pass": false,
+     "first_limit_node": "stator",
+     "first_limit_s": 17.46,
+     "pack_limit_s": 36.52
+    }
+   },
+   "thresholds": {
+    "at_2700W": {
+     "r_sa_for_winding_155_C": 0.2315,
+     "r_esc_for_esc_100_C": 0.8981,
+     "r_sa_for_stator_120_C": 0.2616
+    },
+    "at_2664W": {
+     "r_sa_for_winding_155_C": 0.2385,
+     "r_esc_for_esc_100_C": 0.9106,
+     "note": "these are the 0.238 / 0.911 K/W figures in thermal_solver.json and the round-58 checkpoint; at 2700 W they tighten"
+    },
+    "sag_at_8p1Ah": {
+     "r_sa_for_winding_155_C": 0.2308,
+     "r_esc_for_esc_100_C": 0.8981,
+     "winding_C": 181.84273883094036,
+     "esc_C": 157.15894297451385,
+     "loss_per_motor_W": 395.28,
+     "q_cu": 81.45,
+     "q_iron": 242.55
+    }
+   },
+   "verdict": "Both nodes fail at 2.7 kW. ESC is binding first: 157.2 C vs 100 C (1.57x), while winding is 181.6 C vs 155 C (1.17x). Cooling only the ESC (r_esc 0.90) brings it to 100.1 C and shifts the binding node to the winding at 181.6 C; an exposed 40 mm can alone gives winding 161.6 C but leaves the ESC at 157.2 C; both together (r_esc 0.60 + exposed 40 mm) still give winding 161.6 C vs 155 C. The correct 2.7 kW thresholds are r_sa <= 0.231 K/W (winding) and r_esc <= 0.898 K/W (ESC) -- the brief's 0.238 / 0.911 are the 2664 W thresholds (0.238 / 0.911). First transient limit is the stator at 32.0 s; the pack reaches 60 C at 36.5 s.",
+   "provenance": {
+    "thermal_solver_py": "4ac62f5047a6fca079e1436994c178922404d2265f3a940d4494f607a778aaae",
+    "thermal_solver_json": "536d2f423e5934dc4812b23226ac6a5c014ebdd5955f7da0ce97ba9fcb81a22b",
+    "round58_design_revision_json": "89f5293bbfb40d6127ad2bcead7788c198692c24cb8f7e586b74fdf054b853d0",
+    "checkpoint_r58": "3284c10c7077439078c37a0f71dfb96d5a75ac615dd350ab0d5a8265aa8f5cbe",
+    "electrical_solver_py": "d826e34e275b70bfeb48c33906e42d407ab999eb70a49f0da471ad3bfc19a877",
+    "power_closure_json": "764c2c44dee9975f98111880295638d2f73614764397415b874bf69562f01531"
+   }
+  },
+  "verdict": "2700 W is not impossible; it is outside the current 60 A/phase ESC design/burst rating by 6.1 A nominal and 7.1 A at sag (phase node), so the ESC must move to 70 A continuous per phase (420 A aggregate) with the top-side spreader/real heatsink -- copper already holds 65.1 A worst phase at 18 um. The fan the 2.7 kW design needs (131.91 mm) is a design target that does not fit the measured 91.41 mm exhaust cavity or the 172 mm fuselage as a pair; only the measured 87.6 mm shipped rotor fits today. Thermally both ESC (157.2 vs 100 C) and winding (181.6 vs 155 C) fail at 2.7 kW; the ESC is binding first, and cooling it alone shifts the limit to the winding. Needs r_esc <= 0.898 K/W AND r_sa <= 0.231 K/W, or a different motor cooling/relocation."
+ }
+}

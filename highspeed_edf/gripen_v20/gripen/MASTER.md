@@ -284,6 +284,21 @@ Corrected sweep (all eight points converge, residual ≤ 1.7e-13):
 Short by 1.905 N. The 0.992× in §2.2.2 was the incompressible nozzle's
 error and is retired.
 
+> **Round 59 update — the drag basis, and the verdict it changes.** The 79.10 /
+> 79.35 N drag this paragraph balances against is the **1.596 m body's** drag, not
+> the buildable R-01-compliant airframe's. Its CD0 was built on S_wet 1.5868 m²,
+> which is 1.31× the 1.35 m compliant closed solid's 1.2129 m² (and the 1.596 m
+> body is what R-01 forbids). `round59_drag_basis.json` adjudicates the compliant
+> 480 km/h drag at **56.31 N (band 55.34–56.88 N)**; 44.64 N omits the measured
+> 20.36 N duct and is also inadmissible. At 2.7 kW/motor the +20 % requirement is
+> therefore **67.57 N**, not 95.22 N. The max duct pair that physically fits the
+> 171.95 mm fuselage is **2 × 85.97 mm** (two 87.6 mm need 175.2 mm): it makes
+> **80.96 N at η 0.90** (+43.8 % over the requirement) and 76.92 N at the measured
+> η 0.85 (+13.8 % over it). The 0.976× shortfall above is retained as the history
+> of the 1.596 m body; it is not the buildable aircraft's closure. The 2.7 kW
+> design closes C1 — but see §9 item 8 for the gates that still fail (ESC 60 A,
+> thermal, and the aeroelastic evidence).
+
 **The decisive finding: the answer is set by power and area, not by the blades.**
 Two stage models that disagree by 1.33–1.82× at the same rpm (measured:
 `T_fast/T_momentum` = 1.8171, 1.5197, 1.3317 at 480 km/h) close to thrusts that
@@ -683,30 +698,48 @@ Source: `struct/margins_final.json`, `struct/loadcases.csv`.
 | EI | 36.890 | N·m² |
 | GJ | 28.377 | N·m² |
 
-### 6.3 Flutter and divergence (PROVENANCE: NATIVE)
+### 6.3 Flutter and divergence — FLUTTER WITHDRAWN (PROVENANCE: NATIVE)
 
-| surface | modes (Hz) | V_flutter (m/s) | V_divergence (m/s) | ratio vs 75 m/s | ratio vs 480 km/h | divergence ratio vs 480 km/h |
-|---|---|---|---|---|---|---|
-| wing | 96.253, 161.277 | 192.638 | 360.785 | 2.569 | **1.445** | 2.706 |
-| canard | 261.975, 532.920 | 393.089 | 670.043 | 5.241 | **2.948** | 5.025 |
-| fin | 85.933, 141.385 | 147.424 | 266.907 | 1.966 | **1.106** | 2.002 |
+**The flutter clearance that used to stand here is WITHDRAWN.** The speeds
+previously tabulated in this section — wing 192.638, canard 393.089, fin
+147.424 m/s, with fin margin 1.106 against 480 km/h and a 39.16 °C crossing —
+were computed with a negative heave added-mass coefficient in
+`beam_model.generalised_aero` (`Lh = -pi*k^2 + ...`). Added mass must increase
+effective mass, so the sign was wrong. It was fixed at its owner in round 40
+(`Lh = +pi*k^2`), and with the corrected sign the module no longer reproduces
+those speeds. None of the old flutter margins may be quoted.
 
-**Read the 480 km/h column, not the 75 m/s one.** The `flutter ratio` column that
-used to live here was `V_flutter / 75.0`, where 75 is a `VMAX_REF` constant in the
-reference script and is not this aircraft's design speed. Against the actual
-design point (480 km/h = 133.333 m/s) the fin has **11 % of speed margin**, not
-97 %, and it is the flutter-critical surface by a wide margin — the wing has 44 %
-and the canard 195 %.
+Three findings, recorded in `ROUND39-STATUS.md`, `ROUND40-STATUS.md` and
+`round40_resonance_check.json`:
 
-Worse, the margin falls as the structure warms. `airframe_coupling.py` derates E
-and G with temperature, and bisection puts the fin's flutter speed equal to the
-design speed at **39.16 °C structure temperature**. At the coupled design-point
-structure temperature of 26.66 °C the fin margin is 1.0938. Minimum flutter speed
-147.4 m/s = 530.7 km/h at 25 °C. EAF 0.45 is an ASSUMED value, not a measured
-mode shape, and this is linear strip theory with no body-freedom mode.
+1. The old speeds were never roots of the flutter determinant by the module's own
+   criterion. `beam_model.flutter_residual` documents a bar of 1e-3; at the old
+   speeds the residual is 1.0e-1 to 1.1e-1, about 100x over.
+2. The round-40c "pass" after the sign fix was hollow too: the crossing sat
+   0.0000 % from a structural natural frequency, did not move under a 10-1000x
+   rho sweep, and had an aero term 5.1e-7 of w^2 M. That is structural resonance,
+   not flutter, and it was withdrawn before publication.
+3. With the corrected sign the candidate g-crossings are wing 152.432, canard
+   342.233, fin 115.338 m/s. Their residuals are 8.7e-2, 9.6e-2 and 1.1e-1 —
+   still 87-108x over the 1e-3 bar. They are unqualified candidate crossings,
+   not clearance speeds, and the fin candidate is below the 480 km/h design speed
+   (ratio 0.865). Do not read any of them as a margin.
 
-Full derivation: `REPORT_COUPLED_AIRFRAME.md` §2. Gate:
-`edf2/code/verify_coupled_report.py`.
+What survives is divergence, which is steady (k = 0), independent of the
+added-mass sign, and evaluated at the 25 °C reference temperature:
+
+| surface | modes (Hz) | V_flutter (m/s) | V_divergence (m/s) | divergence ratio vs 480 km/h |
+|---|---|---|---|---|
+| wing | 96.253, 161.277 | WITHDRAWN | 360.785 | 2.706 |
+| canard | 261.975, 532.920 | WITHDRAWN | 670.043 | 5.025 |
+| fin | 85.933, 141.385 | WITHDRAWN | 266.907 | 2.002 |
+
+**No flutter clearance exists for this airframe.** The aeroelastic discipline is
+OPEN, not cleared. A qualified number needs a measured first-torsion mode (tap
+test) and a flutter model whose aero term is not 5e-7 of structural inertia.
+Full history: `ROUND39-STATUS.md`, `ROUND40-STATUS.md`,
+`round40_resonance_check.json`. Gates: `beam_model_test.py`,
+`airframe_coupling_test.py`, `verify_coupled_report.py`.
 
 ### 6.4 Buckling
 
@@ -965,8 +998,16 @@ were settled.
 7. **Drag at cruise is quoted as 8.0 N (ASSUMED) in `servo_choice` and 4.01 N
    (NATIVE) in `sizing_summary`.** These cannot both be right.
 
-8. **480 km/h is the design target, and as of §2.2.3 the propulsion is SHORT of
-   it: 77.195 N against 79.10 N of drag = 0.976×, a 1.905 N gap.** The earlier
+8. **480 km/h is the design target. As of round 59 the drag basis is the
+   buildable R-01-compliant airframe's 56.31 N (band 55.34–56.88 N), NOT the
+   1.596 m body's 79.10/79.35 N** — so the +20 % requirement is 67.57 N and the
+   2.7 kW / 2 × 85.97 mm max-fitting pair makes 80.96 N at η 0.90 (+43.8 %), or
+   76.92 N at the measured η 0.85 (+13.8 %). C1 is MET. The earlier
+   "77.195 N against 79.10 N = 0.976×" statement belongs to the 1.596 m body and
+   is retained only as that body's history. **C1 is not the envelope:** ESC 60 A
+   (66.1 A/phase at 2.7 kW; needs 70 A), thermal (ESC 157.2/100 °C, winding
+   181.6/155 °C), control (servo margin 0.83) fail, and the real-OpenFOAM
+   aeroelastic / FEA-CFD evidence is UNKNOWN. The earlier
    22.10 N / 3.58× shortfall is retired (it held mass flow fixed at its static
    value). The 78.471 N / 0.992× figure is retired too: it came from an
    incompressible nozzle model applied to total pressure (§2.2.3). The dominant
@@ -1005,8 +1046,11 @@ Stated plainly so nobody assumes coverage:
   electrical solve, so copper, ESC and pack losses all share one current.
   See §2.2.4. The 8.5 s / 251.32 °C figure in §3.1 is a single lumped
   copper-loss estimate and is superseded by it for the ordering question.
-- No aeroelastic coupling to the airframe. `struct/aeroelastic.py` exists but no
-  airframe-level coupled run has been done.
+- No qualified flutter clearance. An airframe-level coupled run exists
+  (`edf2/code/airframe_coupling.py`, `REPORT_COUPLED_AIRFRAME.md`), but its
+  flutter determinant fails the module's own 1e-3 residual bar on every surface
+  and the model has no body-freedom mode. §6.3 withdraws the old flutter table;
+  divergence is the only aeroelastic result that survives.
 - No whole-airframe CFD result with CL/CD.
 - No pyCycle result has been promoted into this file: the deck exists
   (`edf3/edf_cycle.py`, `edf3/edf_map.py`, self-test green) but its fan map is a

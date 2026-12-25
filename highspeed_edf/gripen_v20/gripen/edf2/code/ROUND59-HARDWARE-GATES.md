@@ -163,10 +163,11 @@ three were re-measured against the newest evidence this round.
 ## Provenance and self-check
 
 `round59_hardware_gates.py` reads the owning files read-only and hashes them into
-`round59_hardware_gates.json:provenance`. Test: `test_round59.py` (in the session temp
-directory) asserts the pinned numbers above; it was run **red** before the script existed
-and **green** after, and re-run green after the copper-shortfall and aggregate-convention
-fields were added (red on record for those four assertions first).
+`round59_hardware_gates.json:provenance`. Test: `test_round59_hardware_gates.py` (in this
+directory, committed with the script) asserts the pinned numbers above; it was run **red**
+before the script existed and **green** after, and re-run green after the copper-shortfall
+and aggregate-convention fields were added (red on record for those four assertions first).
+Green re-run at 2026-12-25 07:48 IST: 41 checks, exit 0.
 
 Newest evidence read this round:
 - `D:\ep-audit-evidence\esc-current-place\REPORT.md`, `04_current.json`

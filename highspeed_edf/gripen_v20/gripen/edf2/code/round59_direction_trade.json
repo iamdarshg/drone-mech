@@ -1,0 +1,1574 @@
+{
+ "round": 59,
+ "title": "Direction trade at 6 x 2700 W (16.2 kW electrical, 12S, 480 km/h)",
+ "design_point": {
+  "motors": 6,
+  "power_elec_per_motor_W": 2700.0,
+  "power_elec_total_W": 16200.0,
+  "eta_motor": 0.88,
+  "eta_esc": 0.97,
+  "power_shaft_total_W": 13828.32,
+  "eta_overall": 0.8536,
+  "loss_per_motor_W": 395.2799999999999,
+  "speed_kmh": 480.0,
+  "speed_ms": 133.33333333333334,
+  "rho_kg_m3": 1.225,
+  "margin": 1.2,
+  "cells": 12,
+  "v_nom_V": 44.400000000000006,
+  "v_sag_V": 43.764,
+  "esc_rating_A": 60.0,
+  "esc_required_A": 70.0
+ },
+ "drag_basis": {
+  "79.35_scoreboard_1.596m_body": {
+   "value": 79.352497315575,
+   "label": "79.35 N scoreboard (1.596 m body, S_ref 0.3523)",
+   "source": "airframe_coupling_auw.json 480 row; CD0 built on S_wet 1.5868 m2",
+   "admissible": false,
+   "role": "inadmissible: 1.596 m body, S_wet 1.31x the closed solid"
+  },
+  "56.58_compliant_characterisation": {
+   "value": 56.58260260405779,
+   "label": "56.58 N compliant 1.35 m characterisation",
+   "source": "airframe_characterisation scaled 79.10*(1.35/1.596)^2",
+   "admissible": true,
+   "role": "upper bound, independent route"
+  },
+  "67.67_compliant_closed_solid": {
+   "value": 67.67292079694202,
+   "label": "67.67 N compliant closed-solid wetted model",
+   "source": "round 44 closed-solid ceiling, S = 1.2145 m2",
+   "admissible": true,
+   "role": "stress-case ceiling only"
+  },
+  "55.33_compliant_outer_skin": {
+   "value": 55.334551778487516,
+   "label": "55.33 N compliant outer-skin wetted",
+   "source": "round 44 wetted model, S = 0.8978 m2",
+   "admissible": true,
+   "role": "lower bound"
+  },
+  "56.31_adjudicated_compliant_occlusion": {
+   "value": 56.308,
+   "label": "56.31 N adjudicated compliant occlusion proxy",
+   "source": "round59_drag_basis.json (round 44 measured proxy, S = 0.9228 m2)",
+   "admissible": true,
+   "role": "ADJUDICATED DESIGN VALUE (band 55.34-56.88 N)"
+  }
+ },
+ "drag_inadmissible_extra": [
+  {
+   "value": 44.635,
+   "label": "44.64 N drag_buildup compliant area",
+   "reason": "omits the measured 20.36 N duct drag; own gate fails"
+  },
+  {
+   "value": 74.17,
+   "label": "74.17 N airframe_cfd_result",
+   "reason": "OpenFOAM y+ 71-3202, pressure 83 %; labelled inadmissible"
+  }
+ ],
+ "drag_adjudicated_key": "56.31_adjudicated_compliant_occlusion",
+ "drag_stress_key": "67.67_compliant_closed_solid",
+ "drag_scoreboard_key": "79.35_scoreboard_1.596m_body",
+ "drag_band_N": [
+  55.335,
+  56.885
+ ],
+ "geometry_reference": {
+  "fuselage_width_mm": 171.95,
+  "fuselage_height_mm": 139.308,
+  "max_pair_D_mm": 85.975,
+  "max_single_D_mm": 139.308,
+  "existing_exhaust_cap_mm": 77.3,
+  "hub_mm": 26.0,
+  "shipped_rotor_mm": 87.6,
+  "duct_length_current_mm": 54.08,
+  "stage_stack_3_mm": 108.7,
+  "stage_stack_3_with_gaps_mm": 126.7
+ },
+ "ranking_rule": "Primary: meets T >= 1.20 x 56.31 N at eta 0.90 (adjudicated compliant drag) AND passes the tip-Mach gate (<= 0.85) at the 49209 rpm design point calibrated to the measured 0.796 at 87.6 mm. Second: meets the thrust criterion only. Third: composite score = 100*(T90/(1.2*56.31)) + 30*(T90/(1.2*67.67)) - 1.0*airframe_delta_mm - 0.2*max(0, stack_mm-84) - 20*(single-duct 6-stage) - 15*(tandem) - 20*(D/87.6 - 1). The score rewards thrust margin and penalises fuselage cross-section change, axial stack over the current duct, architecture change and blade root moment. It is a decision aid, not a physics result.",
+ "rows": [
+  {
+   "key": "2x87.6_shipped",
+   "label": "2 x 87.6 mm shipped (side-by-side)",
+   "n_ducts": 2,
+   "D_mm": 87.6,
+   "hub_mm": 26.0,
+   "arrangement": "side-by-side",
+   "stages_per_duct": 3,
+   "area_m2": 0.010992055703792256,
+   "area_full_disk_m2": 0.012053914020705606,
+   "annulus_vs_full_pct": -8.809240841517063,
+   "thrust_N": {
+    "0.85": 77.23806745305819,
+    "0.88": 79.68660378333635,
+    "0.90": 81.31136774766469,
+    "0.92": 82.93017293896787,
+    "0.95": 85.3474178700826,
+    "0.97": 86.95174134258723,
+    "0.99": 88.55043121466912
+   },
+   "dmax_N": {
+    "0.90": 67.75947312305391,
+    "0.92": 69.1084774491399
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.14609526586689603,
+     "0.92": -0.129095116259491,
+     "0.95": -0.10371002008642372
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.19753192685757748,
+     "0.92": 0.22137325376729522,
+     "0.95": 0.25697378614338073
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.0012789802049715249,
+     "0.92": 0.021213162300255606,
+     "0.95": 0.05097943738055277
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.22454182685540158,
+     "0.92": 0.24892088628080833,
+     "0.95": 0.28532437580382397
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.20337204523431684,
+     "0.92": 0.22732964142111056,
+     "0.95": 0.2631037903152098
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.0742245335665106,
+    "56.58_compliant_characterisation": 0.7371485956365618,
+    "67.67_compliant_closed_solid": 0.8987192921374914,
+    "55.33_compliant_outer_skin": 0.719286200734647,
+    "56.31_adjudicated_compliant_occlusion": 0.7332127746563877
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 175.2,
+    "fuselage_height_needed_mm": 87.6,
+    "width_delta_mm": 3.25,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 3.25,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": -2.203671007687991,
+    "stage_stack_mm": 108.7,
+    "stage_stack_with_gaps_mm": 126.7,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 53951.632271941366,
+    "tip_rpm_limit_static": 63063.51104663861,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 0.796,
+    "tip_mach_measured_at_this_D": 0.796,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.4079293600540631,
+    "root_bending_index_vs_shipped": 1.0,
+    "risk_flag": "LOW"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": true,
+   "score": 142.1855739295808
+  },
+  {
+   "key": "2x85.97_max_fit_pair",
+   "label": "2 x 85.97 mm max fitting pair",
+   "n_ducts": 2,
+   "D_mm": 85.97,
+   "hub_mm": 26.0,
+   "arrangement": "side-by-side",
+   "stages_per_duct": 3,
+   "area_m2": 0.010547647420732139,
+   "area_full_disk_m2": 0.011609505737645489,
+   "annulus_vs_full_pct": -9.146455851863887,
+   "thrust_N": {
+    "0.85": 76.9186489429023,
+    "0.88": 79.35067072573132,
+    "0.90": 80.96434176687187,
+    "0.92": 82.57199074058347,
+    "0.95": 84.97238847017763,
+    "0.97": 86.5654088923811,
+    "0.99": 88.15274123156266
+   },
+   "dmax_N": {
+    "0.90": 67.47028480572656,
+    "0.92": 68.80999228381957
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.14973961641804867,
+     "0.92": -0.13285662566899692,
+     "0.95": -0.1076484531602806
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.1924210216673201,
+     "0.92": 0.2160980428087429,
+     "0.95": 0.25145045413782197
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": -0.0029943438058996907,
+     "0.92": 0.01680245914446954,
+     "0.95": 0.046361275548014724
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.2193156470449098,
+     "0.92": 0.24352669484477363,
+     "0.95": 0.2796764670402021
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.19823621520435042,
+     "0.92": 0.22202870433720912,
+     "0.95": 0.2575535221486829
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.079939883842922,
+    "56.58_compliant_characterisation": 0.7402616109393618,
+    "67.67_compliant_closed_solid": 0.9030203062568418,
+    "55.33_compliant_outer_skin": 0.7222755181111309,
+    "56.31_adjudicated_compliant_occlusion": 0.7362983949123931
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 171.94,
+    "fuselage_height_needed_mm": 85.97,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 0.0,
+    "fits_current_fuselage": true,
+    "fuselage_drag_delta_N_estimate": 0.0,
+    "stage_stack_mm": 106.67738584474887,
+    "stage_stack_with_gaps_mm": 124.67738584474887,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 54974.56074237597,
+    "tip_rpm_limit_static": 64259.201671345145,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 0.7857461687022737,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.4003388936512307,
+    "root_bending_index_vs_shipped": 0.9631316199620527,
+    "risk_flag": "LOW"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": false,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": true,
+   "score": 145.57046015602972
+  },
+  {
+   "key": "2x92",
+   "label": "2 x 92 mm (side-by-side)",
+   "n_ducts": 2,
+   "D_mm": 92.0,
+   "hub_mm": 26.0,
+   "arrangement": "side-by-side",
+   "stages_per_duct": 3,
+   "area_m2": 0.012233361793078655,
+   "area_full_disk_m2": 0.013295220109992005,
+   "annulus_vs_full_pct": -7.986767485822311,
+   "thrust_N": {
+    "0.85": 78.03792495827122,
+    "0.88": 80.52839346364529,
+    "0.90": 82.18134193633104,
+    "0.92": 83.82850683706803,
+    "0.95": 86.2886046513566,
+    "0.97": 87.92169597582745,
+    "0.99": 89.54930579802418
+   },
+   "dmax_N": {
+    "0.90": 68.4844516136092,
+    "0.92": 69.85708903089004
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.13695908849276572,
+     "0.92": -0.11966111472110208,
+     "0.95": -0.09382599193026897
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.2103446724222946,
+     "0.92": 0.2346036734952215,
+     "0.95": 0.2708353315943155
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.011991957892614646,
+     "0.92": 0.032275365215900464,
+     "0.95": 0.06256933639025775
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.23764355926768332,
+     "0.92": 0.26244971334616407,
+     "0.95": 0.2994985634048746
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.21624727593963922,
+     "0.92": 0.24062458320114422,
+     "0.95": 0.27703293568937215
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.060237426253288,
+    "56.58_compliant_characterisation": 0.7295527200986833,
+    "67.67_compliant_closed_solid": 0.8882084340012468,
+    "55.33_compliant_outer_skin": 0.7119935197225842,
+    "56.31_adjudicated_compliant_occlusion": 0.7256840526270778
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 184.0,
+    "fuselage_height_needed_mm": 92.0,
+    "width_delta_mm": 12.050000000000011,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 12.050000000000011,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": -1.4910718824188387,
+    "stage_stack_mm": 114.15981735159818,
+    "stage_stack_with_gaps_mm": 132.15981735159818,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 51371.3368154572,
+    "tip_rpm_limit_static": 60047.4300835385,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 0.8239649521978927,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.4284189626138563,
+    "root_bending_index_vs_shipped": 1.1029795041804802,
+    "risk_flag": "MEDIUM"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": true,
+   "score": 132.89795665037707
+  },
+  {
+   "key": "2x100",
+   "label": "2 x 100 mm (side-by-side)",
+   "n_ducts": 2,
+   "D_mm": 100.0,
+   "hub_mm": 26.0,
+   "arrangement": "side-by-side",
+   "stages_per_duct": 3,
+   "area_m2": 0.01464610495103562,
+   "area_full_disk_m2": 0.015707963267948967,
+   "annulus_vs_full_pct": -6.759999999999977,
+   "thrust_N": {
+    "0.85": 79.29099737477924,
+    "0.88": 81.84889603481773,
+    "0.90": 83.54722536990494,
+    "0.92": 85.2400986794317,
+    "0.95": 87.76934767472495,
+    "0.97": 89.4489159033327,
+    "0.99": 91.12329111246784
+   },
+   "dmax_N": {
+    "0.90": 69.62268780825411,
+    "0.92": 71.03341556619309
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.12261503842313415,
+     "0.92": -0.10483705026066115,
+     "0.95": -0.07827572494161505
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.23046103579656063,
+     "0.92": 0.255393218004768,
+     "0.95": 0.2926433160751343
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.02881162787642233,
+     "0.92": 0.04965789461540293,
+     "0.95": 0.08080340261559793
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.25821363995075175,
+     "0.92": 0.2837081585218304,
+     "0.95": 0.32179841909745033
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.23646174270537257,
+     "0.92": 0.26151551406892604,
+     "0.95": 0.29894727325195003
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.039228898998398,
+    "56.58_compliant_characterisation": 0.7182073861438931,
+    "67.67_compliant_closed_solid": 0.8724636586643353,
+    "55.33_compliant_outer_skin": 0.7011048542188378,
+    "56.31_adjudicated_compliant_occlusion": 0.7144398813253259
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 200.0,
+    "fuselage_height_needed_mm": 100.0,
+    "width_delta_mm": 28.05000000000001,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 28.05000000000001,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": -0.19543710920219878,
+    "stage_stack_mm": 124.08675799086758,
+    "stage_stack_with_gaps_mm": 142.08675799086757,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 47261.629870220626,
+    "tip_rpm_limit_static": 55243.63567685542,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 0.8757698406116396,
+    "tip_mach_measured_at_this_D": 0.854,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.4656727854498438,
+    "root_bending_index_vs_shipped": 1.3031421363190927,
+    "risk_flag": "MEDIUM"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": false,
+   "score": 115.6121212803459
+  },
+  {
+   "key": "2x130.6_wider",
+   "label": "2 x 130.6 mm (wider fuselage)",
+   "n_ducts": 2,
+   "D_mm": 130.6,
+   "hub_mm": 26.0,
+   "arrangement": "side-by-side",
+   "stages_per_duct": 3,
+   "area_m2": 0.025730209319578052,
+   "area_full_disk_m2": 0.0267920676364914,
+   "annulus_vs_full_pct": -3.963330980349844,
+   "thrust_N": {
+    "0.85": 82.47672483747942,
+    "0.88": 85.21666197726374,
+    "0.90": 87.03790095290373,
+    "0.92": 88.8548840547512,
+    "0.95": 91.57247556553513,
+    "0.97": 93.37901089425303,
+    "0.99": 95.18144177870053
+   },
+   "dmax_N": {
+    "0.90": 72.53158412741978,
+    "0.92": 74.04573671229267
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.0859571332837743,
+     "0.92": -0.06687578567537711,
+     "0.95": -0.03833655037804706
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.28187076573636105,
+     "0.92": 0.308630803542828,
+     "0.95": 0.3486547594602878
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.07179627055046955,
+     "0.92": 0.09417084175327362,
+     "0.95": 0.12763562450020483
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.3107828977774061,
+     "0.92": 0.338146498569444,
+     "0.95": 0.379073180353833
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.28812218738757855,
+     "0.92": 0.31501272842744665,
+     "0.95": 0.3552318729951802
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 0.9904616335689944,
+    "56.58_compliant_characterisation": 0.6922021911483252,
+    "67.67_compliant_closed_solid": 0.8361393714547349,
+    "55.33_compliant_outer_skin": 0.6761657272190253,
+    "56.31_adjudicated_compliant_occlusion": 0.6886709354437142
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 261.2,
+    "fuselage_height_needed_mm": 130.6,
+    "width_delta_mm": 89.25,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 89.25,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": 4.760365898351444,
+    "stage_stack_mm": 162.05730593607308,
+    "stage_stack_with_gaps_mm": 180.05730593607308,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 36188.07800170033,
+    "tip_rpm_limit_static": 42299.874178296646,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 1.0823558279545298,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.6081686577974961,
+    "root_bending_index_vs_shipped": 2.222686140822752,
+    "risk_flag": "HIGH"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": true,
+   "meets_tip_mach_gate": false,
+   "score": 46.2872940698838
+  },
+  {
+   "key": "1x120",
+   "label": "1 x 120 mm single duct (6 stages)",
+   "n_ducts": 1,
+   "D_mm": 120.0,
+   "hub_mm": 26.0,
+   "arrangement": "single",
+   "stages_per_duct": 6,
+   "area_m2": 0.01077880439446658,
+   "area_full_disk_m2": 0.011309733552923255,
+   "annulus_vs_full_pct": -4.694444444444434,
+   "thrust_N": {
+    "0.85": 77.087189952602,
+    "0.88": 79.52790950392283,
+    "0.90": 81.14742238837968,
+    "0.92": 82.76094614673949,
+    "0.95": 85.17021477574711,
+    "0.97": 86.76918635643393,
+    "0.99": 88.36249817559427
+   },
+   "dmax_N": {
+    "0.90": 67.6228519903164,
+    "0.92": 68.96745512228291
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.1478169650869493,
+     "0.92": -0.13087227931834422,
+     "0.95": -0.10557094759690022
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.19511738375687337,
+     "0.92": 0.21888092714450247,
+     "0.95": 0.2543639866911904
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": -0.000739864720422756,
+     "0.92": 0.019129281108247742,
+     "0.95": 0.048797334945183346
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.22207282460732314,
+     "0.92": 0.24637234613140002,
+     "0.95": 0.28265571326778827
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.20094572690055412,
+     "0.92": 0.2248251602309248,
+     "0.95": 0.26048126340465405
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.0769148392280017,
+    "56.58_compliant_characterisation": 0.7386132893227486,
+    "67.67_compliant_closed_solid": 0.9007434164753203,
+    "55.33_compliant_outer_skin": 0.7206926540639524,
+    "56.31_adjudicated_compliant_occlusion": 0.7346645698403638
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 120.0,
+    "fuselage_height_needed_mm": 120.0,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 0.0,
+    "fits_current_fuselage": true,
+    "fuselage_drag_delta_N_estimate": 0.0,
+    "stage_stack_mm": 297.80821917808225,
+    "stage_stack_with_gaps_mm": 342.80821917808225,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 39384.691558517196,
+    "tip_rpm_limit_static": 46036.363064046185,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 1.0095605336093378,
+    "tip_mach_measured_at_this_D": 0.973,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.5588073425398125,
+    "root_bending_index_vs_shipped": 1.8765246762994938,
+    "risk_flag": "HIGH"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": false,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": false,
+   "score": 79.91347263885368
+  },
+  {
+   "key": "1x139.3_max_single",
+   "label": "1 x 139.3 mm max fitting single (6 stages)",
+   "n_ducts": 1,
+   "D_mm": 139.3,
+   "hub_mm": 26.0,
+   "arrangement": "single",
+   "stages_per_duct": 6,
+   "area_m2": 0.014709321649207479,
+   "area_full_disk_m2": 0.015240250807664153,
+   "annulus_vs_full_pct": -3.483729796557389,
+   "thrust_N": {
+    "0.85": 79.319554622231,
+    "0.88": 81.87901574777594,
+    "0.90": 83.57839751325207,
+    "0.92": 85.27233154189976,
+    "0.95": 87.80318655026244,
+    "0.97": 89.4838350237673,
+    "0.99": 91.15929783758806
+   },
+   "dmax_N": {
+    "0.90": 69.64866459437673,
+    "0.92": 71.06027628491647
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.12228767902045135,
+     "0.92": -0.1044985515412501,
+     "0.95": -0.07792036041117367
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.2309201307290505,
+     "0.92": 0.255867934922817,
+     "0.95": 0.29314168592116685
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.029195485789110354,
+     "0.92": 0.05005481436420456,
+     "0.95": 0.08122009902260707
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.2586830896035943,
+     "0.92": 0.28419358250847293,
+     "0.95": 0.3223080294953222
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.23692307654998812,
+     "0.92": 0.2619925460843304,
+     "0.95": 0.299448073545832
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.0387626294909262,
+    "56.58_compliant_characterisation": 0.7179564933074023,
+    "67.67_compliant_closed_solid": 0.8721148245977794,
+    "55.33_compliant_outer_skin": 0.7008641143371432,
+    "56.31_adjudicated_compliant_occlusion": 0.7141912378461848
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 139.3,
+    "fuselage_height_needed_mm": 139.3,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 0.0,
+    "airframe_delta_mm": 0.0,
+    "fits_current_fuselage": true,
+    "fuselage_drag_delta_N_estimate": 0.0,
+    "stage_stack_mm": 345.7057077625571,
+    "stage_stack_with_gaps_mm": 390.7057077625571,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 33927.94678407798,
+    "tip_rpm_limit_static": 39658.02991877633,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 1.1428498782985994,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.6486821901316324,
+    "root_bending_index_vs_shipped": 2.5286808552782474,
+    "risk_flag": "HIGH"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": false,
+   "score": 70.42337770812416
+  },
+  {
+   "key": "1x150_taller",
+   "label": "1 x 150 mm single duct (taller fuselage, 6 stages)",
+   "n_ducts": 1,
+   "D_mm": 150.0,
+   "hub_mm": 26.0,
+   "arrangement": "single",
+   "stages_per_duct": 6,
+   "area_m2": 0.017140529517985913,
+   "area_full_disk_m2": 0.017671458676442587,
+   "annulus_vs_full_pct": -3.004444444444443,
+   "thrust_N": {
+    "0.85": 80.29086181318343,
+    "0.88": 82.90418064131279,
+    "0.90": 84.63986488545955,
+    "0.92": 86.37040738818945,
+    "0.95": 88.95672763527789,
+    "0.97": 90.67470774401764,
+    "0.99": 92.38777566231134
+   },
+   "dmax_N": {
+    "0.90": 70.53322073788296,
+    "0.92": 71.97533949015788
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.11114050440805756,
+     "0.92": -0.09296692700267617,
+     "0.95": -0.06580625852361788
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.24655313633142617,
+     "0.92": 0.27204010027273307,
+     "0.95": 0.3101307283701251
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.04226653596825658,
+     "0.92": 0.06357666615462931,
+     "0.95": 0.09542495712821908
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.27466869199985555,
+     "0.92": 0.30073050520560707,
+     "0.95": 0.33968025365936794
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.252632321124582,
+     "0.92": 0.27824357977832426,
+     "0.95": 0.316519968081473
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.023225917844548,
+    "56.58_compliant_characterisation": 0.7096201596023068,
+    "67.67_compliant_closed_solid": 0.8605072615730782,
+    "55.33_compliant_outer_skin": 0.6928665290377862,
+    "56.31_adjudicated_compliant_occlusion": 0.7059299592880188
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 150.0,
+    "fuselage_height_needed_mm": 150.0,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 10.692000000000007,
+    "airframe_delta_mm": 10.692000000000007,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": -0.6361944212703556,
+    "stage_stack_mm": 372.26027397260276,
+    "stage_stack_with_gaps_mm": 417.26027397260276,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 31507.75324681375,
+    "tip_rpm_limit_static": 36829.09045123695,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 1.2180159068036582,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.6985091781747657,
+    "root_bending_index_vs_shipped": 2.932069806717959,
+    "risk_flag": "HIGH"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": false,
+   "score": 53.94059805451958
+  },
+  {
+   "key": "1x170_taller",
+   "label": "1 x 170 mm single duct (taller fuselage, 6 stages)",
+   "n_ducts": 1,
+   "D_mm": 170.0,
+   "hub_mm": 26.0,
+   "arrangement": "single",
+   "stages_per_duct": 6,
+   "area_m2": 0.022167077763729583,
+   "area_full_disk_m2": 0.02269800692218626,
+   "annulus_vs_full_pct": -2.3391003460207727,
+   "thrust_N": {
+    "0.85": 81.73917408569615,
+    "0.88": 84.43550757862307,
+    "0.90": 86.22724942099174,
+    "0.92": 88.01440258058413,
+    "0.95": 90.68664252319016,
+    "0.97": 92.46255022491519,
+    "0.99": 94.23404753795036
+   },
+   "dmax_N": {
+    "0.90": 71.85604118415979,
+    "0.92": 73.34533548382011
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.0944703239975263,
+     "0.92": -0.07570224044575624,
+     "0.95": -0.0476392721187181
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.2699317082846002,
+     "0.92": 0.2962524187348037,
+     "0.95": 0.335608448969416
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.06181379993586433,
+     "0.92": 0.08382104126846568,
+     "0.95": 0.11672735878238316
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.2985745591978457,
+     "0.92": 0.3254889237638079,
+     "0.95": 0.36573261504286325
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.27612490559351754,
+     "0.92": 0.30257397676742404,
+     "0.95": 0.34212193831531
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.001186631968615,
+    "56.58_compliant_characterisation": 0.697878260532083,
+    "67.67_compliant_closed_solid": 0.844098387389492,
+    "55.33_compliant_outer_skin": 0.681606621854137,
+    "56.31_adjudicated_compliant_occlusion": 0.6942948762356165
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 170.0,
+    "fuselage_height_needed_mm": 170.0,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 30.692000000000007,
+    "airframe_delta_mm": 30.692000000000007,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": 1.4644292258149592,
+    "stage_stack_mm": 421.8949771689498,
+    "stage_stack_with_gaps_mm": 466.8949771689498,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 27800.958747188604,
+    "tip_rpm_limit_static": 32496.256280503185,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 1.3603149621332777,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.7916437352647344,
+    "root_bending_index_vs_shipped": 3.766080773962178,
+    "risk_flag": "HIGH"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": true,
+   "meets_tip_mach_gate": false,
+   "score": 22.383123735509848
+  },
+  {
+   "key": "2x92_tandem",
+   "label": "2 x 92 mm tandem over-under (taller fuselage)",
+   "n_ducts": 2,
+   "D_mm": 92.0,
+   "hub_mm": 26.0,
+   "arrangement": "tandem",
+   "stages_per_duct": 3,
+   "area_m2": 0.012233361793078655,
+   "area_full_disk_m2": 0.013295220109992005,
+   "annulus_vs_full_pct": -7.986767485822311,
+   "thrust_N": {
+    "0.85": 78.03792495827122,
+    "0.88": 80.52839346364529,
+    "0.90": 82.18134193633104,
+    "0.92": 83.82850683706803,
+    "0.95": 86.2886046513566,
+    "0.97": 87.92169597582745,
+    "0.99": 89.54930579802418
+   },
+   "dmax_N": {
+    "0.90": 68.4844516136092,
+    "0.92": 69.85708903089004
+   },
+   "margins_vs_drag": {
+    "79.35_scoreboard_1.596m_body": {
+     "0.90": -0.13695908849276572,
+     "0.92": -0.11966111472110208,
+     "0.95": -0.09382599193026897
+    },
+    "56.58_compliant_characterisation": {
+     "0.90": 0.2103446724222946,
+     "0.92": 0.2346036734952215,
+     "0.95": 0.2708353315943155
+    },
+    "67.67_compliant_closed_solid": {
+     "0.90": 0.011991957892614646,
+     "0.92": 0.032275365215900464,
+     "0.95": 0.06256933639025775
+    },
+    "55.33_compliant_outer_skin": {
+     "0.90": 0.23764355926768332,
+     "0.92": 0.26244971334616407,
+     "0.95": 0.2994985634048746
+    },
+    "56.31_adjudicated_compliant_occlusion": {
+     "0.90": 0.21624727593963922,
+     "0.92": 0.24062458320114422,
+     "0.95": 0.27703293568937215
+    }
+   },
+   "eta_required": {
+    "79.35_scoreboard_1.596m_body": 1.060237426253288,
+    "56.58_compliant_characterisation": 0.7295527200986833,
+    "67.67_compliant_closed_solid": 0.8882084340012468,
+    "55.33_compliant_outer_skin": 0.7119935197225842,
+    "56.31_adjudicated_compliant_occlusion": 0.7256840526270778
+   },
+   "geometry": {
+    "fuselage_width_needed_mm": 92.0,
+    "fuselage_height_needed_mm": 184.0,
+    "width_delta_mm": 0.0,
+    "height_delta_mm": 44.69200000000001,
+    "airframe_delta_mm": 44.69200000000001,
+    "fits_current_fuselage": false,
+    "fuselage_drag_delta_N_estimate": -1.4910718824188387,
+    "stage_stack_mm": 114.15981735159818,
+    "stage_stack_with_gaps_mm": 132.15981735159818,
+    "duct_length_current_mm": 54.08,
+    "stack_fits_current_duct": false,
+    "needs_new_duct_station": true,
+    "exceeds_existing_exhaust_cap": true,
+    "existing_exhaust_cap_mm": 77.3
+   },
+   "esc": {
+    "bus_current_nominal_A": 60.8108108108108,
+    "phase_current_nominal_A": 66.09870740305522,
+    "bus_current_sag_A": 61.69454346037839,
+    "phase_current_sag_A": 67.0592863699765,
+    "rating_A": 60.0,
+    "over_by_nominal_A": 6.098707403055215,
+    "over_by_sag_A": 7.059286369976505,
+    "within_60A": false,
+    "required_rating_A": 70.0,
+    "power_within_60A_nominal_W": 2450.8800000000006,
+    "power_within_60A_sag_W": 2415.7728
+   },
+   "thermal": {
+    "loss_per_motor_W": 395.2799999999999,
+    "loss_fraction": 0.14639999999999997,
+    "note": "direction-independent at 2.7 kW/motor"
+   },
+   "structure": {
+    "tip_rpm_limit_cruise": 51371.3368154572,
+    "tip_rpm_limit_static": 60047.4300835385,
+    "design_rpm_stage1": 49208.90173635721,
+    "tip_mach_at_design_rpm": 0.8239649521978927,
+    "tip_mach_measured_at_this_D": null,
+    "tip_mach_gate": 0.85,
+    "torque_at_2p7kW_Nm": 0.4284189626138563,
+    "root_bending_index_vs_shipped": 1.1029795041804802,
+    "risk_flag": "MEDIUM"
+   },
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "meets_adj_85": true,
+   "meets_stress_85": false,
+   "meets_tip_mach_gate": true,
+   "score": 85.25595665037704
+  }
+ ],
+ "ranked": [
+  {
+   "rank": 1,
+   "key": "2x85.97_max_fit_pair",
+   "label": "2 x 85.97 mm max fitting pair",
+   "thrust_eta090_N": 80.96434176687187,
+   "dmax_eta090_N": 67.47028480572656,
+   "margin_vs_56p31_eta090": 0.19823621520435042,
+   "margin_vs_67p67_eta090": -0.0029943438058996907,
+   "margin_vs_79p35_eta090": -0.14973961641804867,
+   "meets_adj_90": true,
+   "meets_stress_90": false,
+   "fits_current_fuselage": true,
+   "airframe_delta_mm": 0.0,
+   "stage_stack_mm": 106.67738584474887,
+   "root_bending_index": 0.9631316199620527,
+   "risk_flag": "LOW",
+   "score": 145.57
+  },
+  {
+   "rank": 2,
+   "key": "2x87.6_shipped",
+   "label": "2 x 87.6 mm shipped (side-by-side)",
+   "thrust_eta090_N": 81.31136774766469,
+   "dmax_eta090_N": 67.75947312305391,
+   "margin_vs_56p31_eta090": 0.20337204523431684,
+   "margin_vs_67p67_eta090": 0.0012789802049715249,
+   "margin_vs_79p35_eta090": -0.14609526586689603,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 3.25,
+   "stage_stack_mm": 108.7,
+   "root_bending_index": 1.0,
+   "risk_flag": "LOW",
+   "score": 142.19
+  },
+  {
+   "rank": 3,
+   "key": "2x92",
+   "label": "2 x 92 mm (side-by-side)",
+   "thrust_eta090_N": 82.18134193633104,
+   "dmax_eta090_N": 68.4844516136092,
+   "margin_vs_56p31_eta090": 0.21624727593963922,
+   "margin_vs_67p67_eta090": 0.011991957892614646,
+   "margin_vs_79p35_eta090": -0.13695908849276572,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 12.050000000000011,
+   "stage_stack_mm": 114.15981735159818,
+   "root_bending_index": 1.1029795041804802,
+   "risk_flag": "MEDIUM",
+   "score": 132.9
+  },
+  {
+   "rank": 4,
+   "key": "2x92_tandem",
+   "label": "2 x 92 mm tandem over-under (taller fuselage)",
+   "thrust_eta090_N": 82.18134193633104,
+   "dmax_eta090_N": 68.4844516136092,
+   "margin_vs_56p31_eta090": 0.21624727593963922,
+   "margin_vs_67p67_eta090": 0.011991957892614646,
+   "margin_vs_79p35_eta090": -0.13695908849276572,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 44.69200000000001,
+   "stage_stack_mm": 114.15981735159818,
+   "root_bending_index": 1.1029795041804802,
+   "risk_flag": "MEDIUM",
+   "score": 85.26
+  },
+  {
+   "rank": 5,
+   "key": "2x100",
+   "label": "2 x 100 mm (side-by-side)",
+   "thrust_eta090_N": 83.54722536990494,
+   "dmax_eta090_N": 69.62268780825411,
+   "margin_vs_56p31_eta090": 0.23646174270537257,
+   "margin_vs_67p67_eta090": 0.02881162787642233,
+   "margin_vs_79p35_eta090": -0.12261503842313415,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 28.05000000000001,
+   "stage_stack_mm": 124.08675799086758,
+   "root_bending_index": 1.3031421363190927,
+   "risk_flag": "MEDIUM",
+   "score": 115.61
+  },
+  {
+   "rank": 6,
+   "key": "1x120",
+   "label": "1 x 120 mm single duct (6 stages)",
+   "thrust_eta090_N": 81.14742238837968,
+   "dmax_eta090_N": 67.6228519903164,
+   "margin_vs_56p31_eta090": 0.20094572690055412,
+   "margin_vs_67p67_eta090": -0.000739864720422756,
+   "margin_vs_79p35_eta090": -0.1478169650869493,
+   "meets_adj_90": true,
+   "meets_stress_90": false,
+   "fits_current_fuselage": true,
+   "airframe_delta_mm": 0.0,
+   "stage_stack_mm": 297.80821917808225,
+   "root_bending_index": 1.8765246762994938,
+   "risk_flag": "HIGH",
+   "score": 79.91
+  },
+  {
+   "rank": 7,
+   "key": "1x139.3_max_single",
+   "label": "1 x 139.3 mm max fitting single (6 stages)",
+   "thrust_eta090_N": 83.57839751325207,
+   "dmax_eta090_N": 69.64866459437673,
+   "margin_vs_56p31_eta090": 0.23692307654998812,
+   "margin_vs_67p67_eta090": 0.029195485789110354,
+   "margin_vs_79p35_eta090": -0.12228767902045135,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": true,
+   "airframe_delta_mm": 0.0,
+   "stage_stack_mm": 345.7057077625571,
+   "root_bending_index": 2.5286808552782474,
+   "risk_flag": "HIGH",
+   "score": 70.42
+  },
+  {
+   "rank": 8,
+   "key": "1x150_taller",
+   "label": "1 x 150 mm single duct (taller fuselage, 6 stages)",
+   "thrust_eta090_N": 84.63986488545955,
+   "dmax_eta090_N": 70.53322073788296,
+   "margin_vs_56p31_eta090": 0.252632321124582,
+   "margin_vs_67p67_eta090": 0.04226653596825658,
+   "margin_vs_79p35_eta090": -0.11114050440805756,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 10.692000000000007,
+   "stage_stack_mm": 372.26027397260276,
+   "root_bending_index": 2.932069806717959,
+   "risk_flag": "HIGH",
+   "score": 53.94
+  },
+  {
+   "rank": 9,
+   "key": "2x130.6_wider",
+   "label": "2 x 130.6 mm (wider fuselage)",
+   "thrust_eta090_N": 87.03790095290373,
+   "dmax_eta090_N": 72.53158412741978,
+   "margin_vs_56p31_eta090": 0.28812218738757855,
+   "margin_vs_67p67_eta090": 0.07179627055046955,
+   "margin_vs_79p35_eta090": -0.0859571332837743,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 89.25,
+   "stage_stack_mm": 162.05730593607308,
+   "root_bending_index": 2.222686140822752,
+   "risk_flag": "HIGH",
+   "score": 46.29
+  },
+  {
+   "rank": 10,
+   "key": "1x170_taller",
+   "label": "1 x 170 mm single duct (taller fuselage, 6 stages)",
+   "thrust_eta090_N": 86.22724942099174,
+   "dmax_eta090_N": 71.85604118415979,
+   "margin_vs_56p31_eta090": 0.27612490559351754,
+   "margin_vs_67p67_eta090": 0.06181379993586433,
+   "margin_vs_79p35_eta090": -0.0944703239975263,
+   "meets_adj_90": true,
+   "meets_stress_90": true,
+   "fits_current_fuselage": false,
+   "airframe_delta_mm": 30.692000000000007,
+   "stage_stack_mm": 421.8949771689498,
+   "root_bending_index": 3.766080773962178,
+   "risk_flag": "HIGH",
+   "score": 22.38
+  }
+ ],
+ "best_direction": {
+  "key": "2x85.97_max_fit_pair",
+  "label": "2 x 85.97 mm max fitting pair",
+  "spec": {
+   "key": "2x85.97_max_fit_pair",
+   "label": "2 x 85.97 mm max fitting pair",
+   "n_ducts": 2,
+   "D_mm": 85.97,
+   "stages_per_duct": 3,
+   "arrangement": "side-by-side"
+  },
+  "thrust_eta090_N": 80.96434176687187,
+  "dmax_eta090_N": 67.47028480572656,
+  "margin_vs_56p31_eta090": 0.19823621520435042,
+  "margin_vs_67p67_eta090": -0.0029943438058996907,
+  "margin_vs_79p35_eta090": -0.14973961641804867,
+  "eta_required": {
+   "79.35_scoreboard_1.596m_body": 1.079939883842922,
+   "56.58_compliant_characterisation": 0.7402616109393618,
+   "67.67_compliant_closed_solid": 0.9030203062568418,
+   "55.33_compliant_outer_skin": 0.7222755181111309,
+   "56.31_adjudicated_compliant_occlusion": 0.7362983949123931
+  },
+  "rationale": "2 x 85.97 mm max fitting pair at 2.7 kW/motor and eta 0.90 makes 81.0 N against the 67.57 N adjudicated +20% requirement (19.8% above the threshold, T/drag = 1.44) and 76.9 N at eta 0.85 (+13.8% vs the threshold). It closes the adjudicated requirement with NO fuselage change while keeping the 3-stage, 87.6 mm-class rotor (root bending index 0.963, tip Mach 0.786 at the 49209 rpm design point); the only other zero-change candidates are the 6-stage singles, which need a ~2x longer stack and carry ~1.9-2.5x root bending. Its cost: a new duct station cut (existing exhaust caps at 77.3 mm) and a duct lengthened from 54.1 mm to at least 124.7 mm for the 3-stage stack; it falls 0.3% short of the 67.67 N stress ceiling (81.0 N vs 81.21 N needed).",
+  "alternative_if_stress_drag": "2 x 87.6 mm shipped (side-by-side): 81.3 N at eta 0.90, margin vs 56.31 N +20.3%, vs 67.67 N +0.1%, fuselage +3.2 mm, stack 109 mm",
+  "alternative_if_zero_fuselage_change": "1 x 120 mm single duct (6 stages): 81.1 N at eta 0.90, margin vs 56.31 N +20.1%, vs 67.67 N -0.1%, fuselage +0.0 mm, stack 298 mm"
+ },
+ "needs": [
+  "Airframe: 2 x 85.97 mm max fitting pair fits the compliant fuselage with NO change (needs 171.94 mm width vs 171.95 mm available, 85.97 mm height vs 139.31 mm). Margin is only 0.01 mm on width, so the ducts are captured between the wing roots; the compliant fuselage is a sealed solid with no cavity and the existing exhaust caps a duct at 77.3 mm, so a NEW duct station must be cut for any duct above 77.3 mm.",
+  "Drag: confirm the compliant-body drag. The +20% requirement at eta 0.90 is 67.57 N on the adjudicated 56.31 N basis (band 55.34-56.88 N -> 66.40-68.26 N). 2 x 85.97 mm max fitting pair at eta 0.90 makes 81.0 N = 19.8% above the 67.57 N threshold (T/drag = 1.44), and 76.9 N at eta 0.85 = +13.8% vs the threshold. On the 67.67 N stress ceiling the requirement is 81.21 N: 2 x 85.97 mm max fitting pair makes 81.0 N (-0.3%). On the old 79.35 N 1.596 m-body figure the requirement is 95.22 N and NO direction clears it even at eta 0.99 (best is 2 x 130.6 mm (wider fuselage) at 95.18 N); retire it.",
+  "Fan efficiency: 2 x 85.97 mm max fitting pair needs eta >= 0.736 on the adjudicated 56.31 N (+20%) and eta >= 0.903 on the 67.67 N stress ceiling; eta >= 1.080 for the old 79.35 N scoreboard. At eta 0.85 it makes 76.9 N, at eta 0.90 81.0 N, at eta 0.92 82.6 N. The 92 mm shipped eta is 0.464 measured (0.760 improved), so eta 0.90 is a design target, not a measured value.",
+  "ESC: 2.7 kW/motor draws 60.81 A bus, 66.10 A/phase nominal and 67.06 A/phase at pack sag (43.8 V) against a 60 A/phase burst rating -> FAIL, over by 6.1 A nominal / 7.1 A at sag. Move to 70 A continuous per phase (420 A aggregate) with the top-side spreader/heatsink, or cap motor power at 2451 W nominal (2416 W at sag) where per-phase current equals 60 A.",
+  "Thermal: loss/motor 395.3 W (direction-independent). Round-59 hardware gates: ESC 157.2 C vs 100 C, winding 181.6 C vs 155 C at 2.7 kW. Need r_esc <= 0.898 K/W and r_sa <= 0.231 K/W, or a different motor cooling/relocation.",
+  "Duct: the measured 3-stage stack is 108.70 mm (126.70 mm with 9 mm gaps) vs the 54.08 mm round-38 duct (83.58 mm round-42 duct). For 2 x 85.97 mm max fitting pair (3 stage(s) per duct, D 85.97 mm) the scaled stack is 106.7 mm (124.7 mm with gaps) -> the duct must be lengthened to at least that plus running clearance. Account for the added duct external drag before locking the design.",
+  "Tip Mach / structure: at the stage-1 480 km/h design point (49209 rpm calibrated to the measured 0.796 at 87.6 mm, Va 149.77 m/s) D 85.97 mm gives tip Mach 0.786 (no measured point at this D; extrapolated) vs the 0.85 gate; the cruise rpm ceiling is 54975 rpm (static 64259 rpm) and torque at the limit is 0.400 Nm/motor. Root bending index vs the 87.6 mm shipped blade is 0.963 (~D^2 scaling) -> LOW. No FEA/flutter of the larger blade exists."
+ ],
+ "gates": {
+  "esc_60A": {
+   "status": "FAIL",
+   "detail": "At 2.7 kW/motor the 12S bus draws 60.81 A nominal, 66.10 A/phase nominal and 67.06 A/phase at sag, against a 60 A/phase burst rating. Over by 6.1 A nominal and 7.1 A at sag. Direction-independent. Needs a 70 A continuous/phase ESC (420 A aggregate) with the top-side spreader/heatsink, or power capped at ~2.45 kW nominal / ~2.42 kW at sag.",
+   "required_rating_A": 70.0,
+   "power_cap_at_60A_W": {
+    "nominal": 2450.8800000000006,
+    "sag": 2415.7728
+   }
+  },
+  "thermal": {
+   "status": "FAIL",
+   "detail": "Loss/motor 395.3 W (q_cu 81.1, q_iron 242.9, q_esc 71.3 W). Round-59 hardware gates: ESC 157.2 C vs 100 C limit, winding 181.6 C vs 155 C. Needs r_esc <= 0.898 K/W and r_sa <= 0.231 K/W or a different motor cooling/relocation.",
+   "loss_per_motor_W": 395.2799999999999
+  },
+  "tip_mach": {
+   "status": "FAIL for 100 mm and larger; PASS for 85.97/87.6/92 mm",
+   "detail": "Calibrated to the MEASURED 0.796 tip Mach at D 87.6 mm (coupled_design_480.json) and 0.854 at D 100 mm (ceiling_proof.json): the design rpm is 49209 at 480 km/h. At that rpm the model tip Mach is 0.786 (85.97), 0.796 (87.6), 0.824 (92), 0.876 (100), 1.010 (120), 1.082 (130.6), 1.143 (139.3), 1.218 (150), 1.360 (170); the measured solver sweep gives 0.796 (87.6), 0.854 (100), 0.973 (120), 1.148 (145), i.e. the fixed-rpm model is conservative by 2.6-3.8 % at larger D because the real stages trim rpm. The 0.85 gate therefore rules out 100 mm and everything larger at the design rpm (the measured 0.854 at 100 mm already fails); they would have to turn slower (rpm limits: 53952 for 87.6, 47262 for 100, 39385 for 120, 33928 for 139.3, 27801 for 170).",
+   "limit_mach": 0.85,
+   "design_rpm": 49208.90173635721,
+   "measured_anchors": {
+    "87.6": 0.796,
+    "100.0": 0.854,
+    "120.0": 0.973,
+    "145.0": 1.148
+   }
+  },
+  "stage_stack_vs_duct": {
+   "status": "FAIL (all directions)",
+   "detail": "Measured 3-stage stack 108.70 mm (126.70 mm with 9 mm gaps) vs the 54.08 mm round-38 duct (83.58 mm round-42 duct). No 3-stage direction fits the current duct; the duct must be lengthened to at least the stack plus running clearance. A single-duct 6-stage machine needs ~298-422 mm of stack. Duct external drag will rise with length (not yet in the drag bases).",
+   "stage_stack_3_mm": 108.7,
+   "stage_stack_3_with_gaps_mm": 126.7,
+   "duct_length_current_mm": 54.08
+  },
+  "drag_basis": {
+   "status": "ADJUDICATED",
+   "detail": "Adjudicated compliant drag 56.31 N (band 55.34-56.89 N); +20% requirement 67.57 N (66.40-68.26 N). Every listed direction clears it at eta 0.90, and even at eta 0.85 (lowest 76.9 N = +13.8% vs the threshold). The 67.67 N closed-solid stress ceiling needs 81.20 N: the 2x87.6 mm pair clears by +0.1%, 2x92/2x100/2x130.6 and the 6-stage singles from 120 mm clear it, and 2x85.97 misses by 0.3%. The old 79.35 N 1.596 m-body figure (need 95.22 N) is inadmissible and is retired: NO direction clears it even at eta 0.99 (best 95.18 N at 2x130.6)."
+  },
+  "fuselage_fit": {
+   "status": "CONDITIONAL",
+   "detail": "Compliant fuselage 171.95 x 139.31 mm. Two side-by-side ducts need 2*D <= 171.95 mm: only 2x85.97 (171.94 mm) fits; 2x87.6 needs 175.2 mm (+3.2 mm). 2x92 needs 184 mm (+12.05), 2x100 needs 200 mm (+28.05), 2x130.6 needs 261.2 mm (+89.25). Single duct is height-limited to 139.3 mm: 1x150 needs +10.7 mm height, 1x170 needs +30.7 mm; 2x92 tandem needs 184 mm height (+44.7 mm). The compliant fuselage is a sealed solid with no cavity and the existing exhaust caps a duct at 77.3 mm, so every direction needs a new duct station cut."
+  },
+  "existing_exhaust": {
+   "status": "FAIL (all directions)",
+   "detail": "The only measured cavity is on the 1.596 m body (91.41 mm inscribed); scaled by 0.8458 that is 77.3 mm at the compliant x = 0.613 m. Every candidate D is >= 85.97 mm, so no duct fits the existing exhaust station; a new duct station must be cut through the sealed fuselage.",
+   "existing_exhaust_cap_mm": 77.3
+  }
+ },
+ "checks": [
+  {
+   "name": "real annulus of the shipped pair is 0.01099 m2",
+   "ok": true,
+   "detail": "0.010992 m2"
+  },
+  {
+   "name": "real annulus of 2x130.6 matches duct_design annulus_total 0.02573 m2",
+   "ok": true,
+   "detail": "0.025730 m2"
+  },
+  {
+   "name": "real annulus of 2x85.97 is 0.01055 m2",
+   "ok": true,
+   "detail": "0.010548 m2"
+  },
+  {
+   "name": "full-disk 2x87.6 at eta 0.90 reproduces round58 82.06 N",
+   "ok": true,
+   "detail": "82.06 N"
+  },
+  {
+   "name": "real-annulus 2x87.6 at eta 0.90 gives 81.3 N",
+   "ok": true,
+   "detail": "81.31 N"
+  },
+  {
+   "name": "2 x 87.6 mm does not fit the 171.95 mm fuselage (needs 175.2 mm)",
+   "ok": true,
+   "detail": "2*87.6 = 175.2 mm vs 171.95 mm"
+  },
+  {
+   "name": "2 x 85.97 mm is the largest pair that fits 171.95 mm",
+   "ok": true,
+   "detail": "2*85.97 = 171.94 mm, 2*86.0 = 172.0 mm > 171.95 mm"
+  },
+  {
+   "name": "max single duct is 139.3 mm (height-limited), not 170 mm",
+   "ok": true,
+   "detail": "height 139.308 mm"
+  },
+  {
+   "name": "existing exhaust station caps a duct at 77.3 mm",
+   "ok": true,
+   "detail": "77.3 mm"
+  },
+  {
+   "name": "measured 3-stage axial stack 108.7 mm exceeds the 54.08 mm duct",
+   "ok": true,
+   "detail": "108.70 mm vs 54.08 mm"
+  },
+  {
+   "name": "2700 W on 12S nominal draws 66.10 A/phase, over the 60 A rating",
+   "ok": true,
+   "detail": "66.10 A/phase"
+  },
+  {
+   "name": "loss per motor at 2.7 kW is 395.3 W",
+   "ok": true,
+   "detail": "395.28 W"
+  },
+  {
+   "name": "at 60 A/phase the 12S bus caps motor power near 2.45 kW",
+   "ok": true,
+   "detail": "2450.9 W nominal, 2415.8 W at sag"
+  },
+  {
+   "name": "79.35 N drag requires eta > 1 for 2x87.6 (impossible)",
+   "ok": true,
+   "detail": "eta_req = 1.074"
+  },
+  {
+   "name": "adjudicated 56.31 N needs 67.57 N (+20%)",
+   "ok": true,
+   "detail": "67.57 N"
+  },
+  {
+   "name": "stress 67.67 N needs 81.20 N (+20%)",
+   "ok": true,
+   "detail": "81.21 N"
+  },
+  {
+   "name": "tip-Mach calibration reproduces the measured 0.796 at 87.6 mm",
+   "ok": true,
+   "detail": "0.7960 at 49208.9 rpm"
+  },
+  {
+   "name": "tip-Mach model reproduces the measured 0.854 at 100 mm within 3% (fixed-rpm model is conservative: real stages trim rpm)",
+   "ok": true,
+   "detail": "0.8758 model vs 0.854 measured"
+  }
+ ],
+ "provenance": {
+  "actuator_disk": "round58_design_revision.py thrust_for (validated there against closure_momentum: 77.20 N at 2274 W shaft, eta 0.853 vs model 77.9 N at eta 0.85, 0.9%)",
+  "drag": "round59_drag_basis.json: 56.31 N adjudicated (band 55.34-56.88); 55.33 outer skin; 56.58 area-scaled; 67.67 closed-solid ceiling; 79.35 1.596 m body (inadmissible). Also 44.64 (omits duct) and 74.17 (CFD, inadmissible) recorded but not used.",
+  "geometry": "round59_drag_basis.json: compliant STL 1.349988 m x 0.718855 m, fuselage 171.95 x 139.31 mm, max pair 2 x 85.97 mm, max single 139.3 mm, existing exhaust cap 77.3 mm, hub 26 mm",
+  "duct": "round-38 axisymmetric duct 54.08 mm long, 138.04 mm OD, measured external drag 20.36 N both ducts; round-42 lengthened to 83.58 mm for the 131.91 mm fan; duct_design.json 2x130.59 annulus 0.025726 m2",
+  "stage_stack": "stage_geometry.json measured axial extents 40.82 / 36.14 / 31.74 mm = 108.70 mm; render_stages.py 9 mm inter-stage gap => 126.70 mm for 3 stages",
+  "esc": "round59_hardware_gates.json: 2700 W -> 60.81 A bus, 66.10 A/phase nominal, 61.69 A bus / 67.06 A phase at sag; 60 A/phase rating; 70 A required; copper worst phase 65.1 A at 18 um",
+  "thermal": "round59_hardware_gates.json: loss 395.28 W/motor; ESC 157.16 C vs 100 C; winding 181.64 C vs 155 C; r_esc 0.898 K/W, r_sa 0.2315 K/W needed",
+  "structure": "tip Mach gate 0.85 (staged_blades.py LIMITS); measured tip Mach at 480 km/h 0.796 (87.6 mm) and 0.854 (100 mm) (coupled_design_480.json, ceiling_proof.json) -> design rpm 49209; Va stage 1 149.77 m/s (bemt_detail.py); root index ~(D/87.6)^2 from blade_root_stress.py (centrifugal dominant)"
+ },
+ "limits": [
+  "Analytical actuator-disk only; no blade-element, CFD or stage-efficiency solve. eta is an input swept 0.85-0.99, not a prediction.",
+  "Drag bases are inherited and disagree by up to 42% (55.3-79.35 N); the adjudicated 56.31 N is a measured-occlusion proxy with a 55.34-56.88 N band, not a CFD force. 79.35 N belongs to the 1.596 m body and is inadmissible for the 1.35 m compliant airframe; 44.64 N omits the measured 20.36 N duct drag; 74.17 N is an inadmissible CFD result.",
+  "Fuselage drag deltas are first-order estimates (Cf/FF/Q from the round-38 build-up, assumed 1.0 m fuselage length) and are only used for the widening/tallening rows; duct lengthening drag is not included and could add several to ~20 N depending on whether the lengthened duct keeps the measured blunt-ring form factor (ff 7.44) or fairs out.",
+  "Stage stack length is scaled linearly with D from the measured 87.6 mm 3-stage stack; blade chord may not scale exactly with D.",
+  "Root bending index is a scaling flag, not a stress. No FEA of the larger blades; no flutter or Campbell analysis; root fillet undefined.",
+  "Single-duct 6-stage alternatives assume 6 stages in series in one duct; no stage matching, pressure-rise or surge analysis was done, and the 6-stage stack (298-422 mm) may be impractical inside a 1.35 m airframe.",
+  "ESC and thermal gates are direction-independent (same 2.7 kW/motor) and fail for every direction; no cooling solution is designed here.",
+  "No mass, CG, landing-gear or structural-weight penalty was added for a wider/taller fuselage; those would worsen the larger directions.",
+  "Tip-Mach rpm limits use stage-1 inflow Va 149.77 m/s; other stages see different axial velocities.",
+  "The 2 x 85.97 mm pair fits the fuselage width by only 0.01 mm; it is a geometric envelope check, not an installation design (duct capture between wing roots, wall thickness and tip clearance are not modelled)."
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "round": 59,
+ "title": "Adjudicated drag basis for the R-01-compliant airframe at 480 km/h",
+ "q_Pa": 10888.889,
+ "rho_kg_m3": 1.225,
+ "speed_kmh": 480.0,
+ "s_ref_m2": 0.25214,
+ "s_ref_model_m2": 0.3523023094899772,
+ "body_1596_drag_N": 79.352,
+ "body_1596_is_1596mm": true,
+ "body_1596_CD": 0.020685,
+ "compliant_drag_N": 56.308,
+ "band_N": [
+  55.335,
+  56.885
+ ],
+ "cd0": 0.020509,
+ "cf": 0.002728,
+ "wetted_m2": 0.9228,
+ "wetted_band_m2": [
+  0.8978,
+  0.9376
+ ],
+ "need_N": 67.57,
+ "geometry": {
+  "stl": "gripen_print_v24_r01compliant.stl",
+  "length_m": 1.349988,
+  "span_m": 0.718855,
+  "fus_width_m": 0.17195,
+  "fus_height_m": 0.139308,
+  "max_duct_each_mm": 85.97,
+  "max_duct_pair_mm": 171.95,
+  "max_duct_single_mm": 139.31,
+  "max_duct_existing_exhaust_mm": 77.3,
+  "two_87p6_fit": false,
+  "body_1596": {
+   "length_m": 1.5961857438087463,
+   "fus_width_m": 0.203135,
+   "fus_height_m": 0.1647
+  },
+  "note": "forebody has two ~35 mm inlet mouths; fuselage is a sealed solid aft of x=-0.165, so no duct cavity exists in this STL. 2*D <= fuselage width 171.95 mm -> pair max D 85.97 mm; single D <= 139.31 mm (height) or 171.95 mm (width). 2 x 87.6 mm needs 175.2 mm and does NOT fit. Existing exhaust station (scaled from the 1.596 m body) caps a duct at 77.3 mm."
+ },
+ "candidates": [
+  {
+   "label": "79.35 N airframe_coupling_auw 480 row",
+   "drag_N": 79.35,
+   "basis": "q*S_ref_model*CD, S_ref 0.3523 m2 (1.596 m body), CD0 from S_wet 1.5868",
+   "admissible": false,
+   "reason": "1.596 m body's reference area; S_wet 1.5868 > 1.2145 closed solid"
+  },
+  {
+   "label": "44.64 N drag_buildup.py compliant area",
+   "drag_N": 44.635,
+   "basis": "build-up on S_wet 0.8978 with ASSUMED duct 9.16 N + induced 0.31 N",
+   "admissible": false,
+   "reason": "omits measured duct drag (+11.2 N); no measured form drag; own gate FAILS"
+  },
+  {
+   "label": "55.33 N round44 wetted-area model",
+   "drag_N": 55.335,
+   "basis": "D(S)=34.9720*(S/0.8978)+20.3625 at S=0.8978",
+   "admissible": true,
+   "reason": "lower bound on most optimistic outer-skin proxy"
+  },
+  {
+   "label": "56.31 N round44 measured occlusion proxy",
+   "drag_N": 56.31,
+   "basis": "same model at S=0.9228 (round 44 measured proxy, 95 % 0.9097-0.9359)",
+   "admissible": true,
+   "reason": "ADJUDICATED DESIGN VALUE"
+  },
+  {
+   "label": "56.58 N airframe_characterisation scaled",
+   "drag_N": 56.583,
+   "basis": "79.10 N * (1.35/1.596)^2, area scaling of the old drag",
+   "admissible": true,
+   "reason": "upper bound by independent route; consistent"
+  },
+  {
+   "label": "67.67 N closed-solid ceiling",
+   "drag_N": 67.671,
+   "basis": "S_wet 1.2145 (all triangles, 26 % blocked/overlap) + measured duct",
+   "admissible": true,
+   "reason": "stress-case ceiling, double-counts buried faces"
+  },
+  {
+   "label": "74.17 N airframe CFD",
+   "drag_N": 74.167,
+   "basis": "OpenFOAM, S_ref 0.25214, y+ 71-3202",
+   "admissible": false,
+   "reason": "labelled inadmissible: mesh not BL-resolved, pressure 83 %"
+  },
+  {
+   "label": "79.35 N (repeat) 1.596 m body",
+   "drag_N": 79.352,
+   "basis": "1.596 m body",
+   "admissible": false,
+   "reason": "not the buildable R-01-compliant aircraft"
+  }
+ ],
+ "verdict": "Compliant-body drag at 480 km/h is 56.31 N (band 55.34-56.88 N), NOT 79.35 N. 79.35 N is the 1.596 m body's drag on S_ref 0.3523 m2 and is inadmissible on wetted area alone; 44.64 N omits the measured duct and is also inadmissible. At 2.7 kW/motor the 2 x 87.6 mm pair (if it fit) makes 82.06 N at eta 0.90 vs 67.57 N required (45.7 % margin on drag, 21.4 % above the 1.20x target); the buildable pair is 2 x 85.97 mm, which makes 81.76 N vs 67.57 N. THE 2.7 kW DESIGN CLOSES THE +20 % THRUST REQUIREMENT. Two 87.6 mm ducts do not fit the 1.35 m compliant fuselage (175.2 > 171.95 mm).",
+ "consequence": "The old 'FAIL, short 18 N' verdict was an artefact of applying the 1.596 m body's 79.35 N drag to the 1.35 m compliant aircraft. On the adjudicated 56.31 N basis, 2.7 kW closes +20 % at eta 0.90 with the max fitting pair 2 x 85.97 mm (81.76 N vs 67.57 N, +45 %), so the +20 % thrust obstacle is removed; the remaining blockers are thermal (ESC 156 C vs 100 C), electrical (60 A/12S), control authority, and the inadmissible CFD/aeroelastic case. Two 87.6 mm ducts cannot be installed in the 1.35 m body: the largest pair is 2 x 85.97 mm.",
+ "provenance": {
+  "compliant_stl": "airframe/gripen_print_v24_r01compliant.stl (measured here)",
+  "old_stl_area": "airframe.stl 1.214473 m2 (round 44) / v23 1.696 m2 (measured here)",
+  "duct_drag": "round38_result.json F_duct_measured_total_N 20.3625 N",
+  "wetted": "round44 occlusion proxy 0.9228 (95 % 0.9097-0.9359); round27 outer 0.8978",
+  "drag_buildup": "ran, 5 checks 2 FAIL (see md)",
+  "drag_1596": "airframe_coupling_auw.json 480 row 79.3525 N on 0.3523023 m2",
+  "thrust": "actuator disk, eta_m 0.88, eta_e 0.97, 6 x 2700 W"
+ },
+ "limits": [
+  "no validated drag polar at 480 km/h; build-up + measured duct, not CFD force",
+  "56.3 N inherits round 44 coarse-cylinder occlusion proxy; exact ray-tri not done",
+  "duct drag 20.36 N is axisymmetric CFD at ff 7.44, 2 ducts; actual installation differs",
+  "other/gears 8 % apportionment and nacelle/throat ff 2.40 are assumptions",
+  "form drag unmeasured (formdrag_audit: form_drag_trustworthy=false)",
+  "thrust is actuator-disk analytical, eta 0.85-0.95 band; stage eta not validated",
+  "2 x 87.6 mm pair does not physically fit the compliant body; 2 x 85.97 mm is the max"
+ ],
+ "checks": [
+  {
+   "name": "compliant STL length is 1.350 m (R-01)",
+   "ok": true
+  },
+  {
+   "name": "compliant STL span <= 1.00 m (R-02)",
+   "ok": true
+  },
+  {
+   "name": "S_wet 1.5868 exceeds compliant closed-solid area",
+   "ok": true
+  },
+  {
+   "name": "79.35 N is on S_ref_model 0.3523, not compliant 0.25214",
+   "ok": true
+  },
+  {
+   "name": "design drag band is 55-58 N and 1.20x is 67-69 N",
+   "ok": true
+  },
+  {
+   "name": "2 x 87.6 mm does not fit the compliant 172 mm fuselage",
+   "ok": true
+  },
+  {
+   "name": "2.7 kW pair clears +20 % on the design drag at eta 0.90",
+   "ok": true
+  },
+  {
+   "name": "2.7 kW pair clears +20 % even at eta 0.85",
+   "ok": true
+  }
+ ]
+}
