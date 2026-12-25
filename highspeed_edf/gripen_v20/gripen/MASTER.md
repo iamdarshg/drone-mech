@@ -291,13 +291,15 @@ error and is retired.
 > body is what R-01 forbids). `round59_drag_basis.json` adjudicates the compliant
 > 480 km/h drag at **56.31 N (band 55.34–56.88 N)**; 44.64 N omits the measured
 > 20.36 N duct and is also inadmissible. At 2.7 kW/motor the +20 % requirement is
-> therefore **67.57 N**, not 95.22 N. The max duct pair that physically fits the
-> 171.95 mm fuselage is **2 × 85.97 mm** (two 87.6 mm need 175.2 mm): it makes
-> **80.96 N at η 0.90** (+43.8 % over the requirement) and 76.92 N at the measured
-> η 0.85 (+13.8 % over it). The 0.976× shortfall above is retained as the history
-> of the 1.596 m body; it is not the buildable aircraft's closure. The 2.7 kW
-> design closes C1 — but see §9 item 8 for the gates that still fail (ESC 60 A,
-> thermal, and the aeroelastic evidence).
+> therefore **67.57 N**, not 95.22 N. The largest 3-stage duct that fits the
+> 171.95 mm fuselage **with a 2 mm wall + 2 mm web** is **2 × 81.0 mm** (85.97 mm
+> was a zero-wall width bound; `round60_duct_station.json`): it makes **79.81 N at
+> η 0.90** (+41.7 % over the requirement) and 75.86 N at the measured η 0.85
+> (+12.3 % over it). The 0.976× shortfall above is retained as the history of the
+> 1.596 m body; it is not the buildable aircraft's closure. The 2.7 kW design
+> closes C1 on paper — but see §9 item 8 for the gates that still fail (pack
+> thermal, R-12/R-13 current caps, and the C2/C3 aeroelastic evidence), and the
+> one real RANS run measured 82.5 N drag (+46.5 % over the 56.31 N basis).
 
 **The decisive finding: the answer is set by power and area, not by the blades.**
 Two stage models that disagree by 1.33–1.82× at the same rpm (measured:
@@ -998,27 +1000,34 @@ were settled.
 7. **Drag at cruise is quoted as 8.0 N (ASSUMED) in `servo_choice` and 4.01 N
    (NATIVE) in `sizing_summary`.** These cannot both be right.
 
-8. **480 km/h is the design target. As of round 59 the drag basis is the
+8. **480 km/h is the design target. As of round 60 the drag basis is the
    buildable R-01-compliant airframe's 56.31 N (band 55.34–56.88 N), NOT the
    1.596 m body's 79.10/79.35 N** — so the +20 % requirement is 67.57 N and the
-   2.7 kW / 2 × 85.97 mm max-fitting pair makes 80.96 N at η 0.90 (+43.8 %), or
-   76.92 N at the measured η 0.85 (+13.8 %). C1 is MET. The earlier
+   2.7 kW / 2 × 81.0 mm walled-fit pair makes 79.81 N at η 0.90 (+41.7 %), or
+   75.86 N at the measured η 0.85 (+12.3 %). C1 is MET on paper. The earlier
    "77.195 N against 79.10 N = 0.976×" statement belongs to the 1.596 m body and
-   is retained only as that body's history. **C1 is not the envelope:** ESC 60 A
-   (66.1 A/phase at 2.7 kW; needs 70 A), thermal (ESC 157.2/100 °C, winding
-   181.6/155 °C), control (servo margin 0.83) fail, and the real-OpenFOAM
-   aeroelastic / FEA-CFD evidence is UNKNOWN. The earlier
+   is retained only as that body's history. **C1 is not the envelope.** Round 60
+   closed the steady-state motor/ESC thermal and the control/strength analyses
+   but the envelope is still NOT met: C4.temperature FAILS on the **pack**
+   (60 °C at 35.4 s on 8.1 Ah / 45.3 s on 9.16 Ah → 2.7 kW is a burst, not
+   cruise; sustained 2.7 kW needs r_pack ≤ 0.0143 K/W, a liquid cold plate;
+   `round60_sustained_point.json`), C4.electrical FAILS because R-12 50 A /
+   R-13 60 A are exceeded (60.81 A nominal / 61.69 A sag at 2.7 kW; the 70 A
+   closure ESC itself passes), C4.control_authority PASSES only with the 2:1
+   lever + 10° flap limit and yaw is SIZED-not-built, C4.strength is RUN with
+   the local root fillet UNVERIFIED, and C2/C3 are UNKNOWN (one-way CFD→beam
+   only; `round60_fsi_result.json`). One real RANS run at 480 km/h measured
+   82.50 N drag (+46.5 % over the 56.31 N basis) with y+ mean 734 and stopped at
+   953/2000 iterations, so C1 is not safe until drag is reconciled. The earlier
    22.10 N / 3.58× shortfall is retired (it held mass flow fixed at its static
    value). The 78.471 N / 0.992× figure is retired too: it came from an
-   incompressible nozzle model applied to total pressure (§2.2.3). The dominant
-   remaining uncertainty is the drag itself: 79.10 N is ANALYTICAL (§9 item 6),
-   so a 10 % drag error flips the verdict either way. Note also that §2.2.3
-   shows the answer is set by power and exit area — the blades move it by
+   incompressible nozzle model applied to total pressure (§2.2.3). Note also that
+   §2.2.3 shows the answer is set by power and exit area — the blades move it by
    0.01 % — so blade work will not close this gap; power or nozzle area will.
    Nobody should write "unreachable" in this repo; write the shortfall and the
-   lever. The levers that remain are
-   CD₀ (needs a real solver polar) and, if a margin is wanted, higher per-motor
-   power, which raises T/W rather than lowering it (§2.2.2 cap sweep).
+   lever. The levers that remain are CD₀ (needs a real solver polar) and, if a
+   margin is wanted, higher per-motor power, which raises T/W rather than
+   lowering it (§2.2.2 cap sweep).
 
 9. **The canard has no hinge geometry** — the v20 cut contains 4 wing plates +
    4 horns and no hinged canard surface, so its hinge moment cannot be measured.

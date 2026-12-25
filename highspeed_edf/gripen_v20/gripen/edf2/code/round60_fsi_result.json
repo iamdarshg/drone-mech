@@ -1,0 +1,297 @@
+{
+ "round": 60,
+ "workstream": "FSI / coupled aeroelastic (C2, C3)",
+ "classification": "ONE_WAY_STATIC_AEROELASTIC",
+ "coupled": false,
+ "fsi_coupled_json_written": false,
+ "verdict": {
+  "C2_coupled_openfoam_aeroelastic_run": "UNKNOWN",
+  "C3_fully_flexible_fea_coupled_to_cfd": "UNKNOWN",
+  "reason": "No closed-loop CFD<->FEA iteration exists. The CFD solution was run once; its converged wall pressure was mapped to a flexible beam FE and the static response was solved. No mesh motion, no deformed-geometry CFD re-run and no load re-evaluation were performed, and the structure is a beam/modal model, not a 3-D solid/shell FEA of the printed wing. fsi_coupled.json is intentionally absent."
+ },
+ "geometry": {
+  "source": "edf2/geometry/airframe.stl, md5 8229c9142045164af88c6dc2532afd9f (R-01 compliant 1.35 m printed body, same STL the CFD mesh was built on)",
+  "length_m": 1.35,
+  "span_m": 0.7189,
+  "semispan_modelled_m": 0.284,
+  "wing_root_z_m": 0.088,
+  "wing_tip_z_m": 0.3594,
+  "camber": "NACA-like section; mid-camber y from -0.0474 m (LE) to -0.0411 m (TE)"
+ },
+ "cfd": {
+  "solver": "OpenFOAM-2406 simpleFoam, steady RANS",
+  "turbulence": "SpalartAllmaras, nutUSpaldingWallFunction",
+  "case": "/root/aero/wr480_sa (WSL Ubuntu 24.04)",
+  "speed_mps": 133.33333333333334,
+  "speed_kmh": 480.0,
+  "alpha_deg": 0.0,
+  "q_pa": 10888.88888888889,
+  "rho": 1.225,
+  "mu_pas": 1.7894e-05,
+  "iterations": 953,
+  "converged": false,
+  "termination": "log ends at iteration 953 without 'End'; configured endTime was 2000, so the run was cut short (or killed) before endTime. Force history over the last 20 writes is flat to 0.006 N RMS, so the force level is steady.",
+  "final_residuals": {
+   "Ux": {
+    "initial": 1.6546982e-05,
+    "final": 4.5223476e-07
+   },
+   "Uy": {
+    "initial": 0.00019727381,
+    "final": 6.0564895e-06
+   },
+   "Uz": {
+    "initial": 0.00076062797,
+    "final": 2.191269e-05
+   },
+   "p": {
+    "initial": 0.00067252502,
+    "final": 3.0475314e-05
+   }
+  },
+  "residual_control": {
+   "p": 1e-05,
+   "U": 1e-06
+  },
+  "residual_control_met": false,
+  "mesh": {
+   "cells": 388414,
+   "points": 435674,
+   "faces": 1210552,
+   "max_aspect_ratio": 7.4397294,
+   "max_non_orthogonality_deg": 54.675769,
+   "avg_non_orthogonality_deg": 6.9258827,
+   "max_skewness": 2.3491072,
+   "mesh_ok": true
+  },
+  "yplus": {
+   "n": 24375,
+   "min": 19.183449,
+   "max": 2579.3178,
+   "mean": 734.0203853532308,
+   "median": 741.49805,
+   "p1": 139.3553392,
+   "p5": 278.300818,
+   "p95": 1219.35202,
+   "frac_below_30": 0.00020512820512820512,
+   "frac_30_to_300": 0.06326153846153847,
+   "frac_above_300": 0.9365333333333333,
+   "frac_above_1000": 0.14785641025641025,
+   "regime": "wall-function SA with nutUSpaldingWallFunction; y+ is not wall-resolved and 87.3 % of faces sit above 300"
+  },
+  "forces_N": {
+   "total": [
+    82.500031,
+    -82.934559,
+    -3.9135505
+   ],
+   "pressure": [
+    51.652714,
+    -83.219599,
+    -3.8818783
+   ],
+   "viscous": [
+    30.847317,
+    0.28504053,
+    -0.031672245
+   ]
+  },
+  "forces_logged_at_iteration": 952,
+  "force_history_last_row": {
+   "t": 950.0,
+   "total": [
+    82.5007469,
+    -82.9391722,
+    -3.90873881
+   ],
+   "pressure": [
+    51.6532793,
+    -83.2242754,
+    -3.8772221
+   ],
+   "viscous": [
+    30.8474675,
+    0.285103226,
+    -0.0315167109
+   ]
+  },
+  "force_history_flatness": {
+   "last20_std_N": [
+    0.0009796934276093446,
+    0.004912619768006259,
+    0.0032064284570826156
+   ],
+   "last20_range_N": [
+    0.0037566999999967265,
+    0.020056400000001418,
+    0.010736520000000027
+   ]
+  },
+  "CL_total": -0.030207410906010177,
+  "CD_total": 0.03004914195270006,
+  "aero_consistency": {
+   "CL_at_alpha0_from_characterisation": 0.10927742444853739,
+   "CL_at_alpha0_from_CFD": -0.030207410906010177,
+   "CL_at_trim_alpha_minus1p85_from_characterisation": 0.02060933882143467,
+   "implied_alpha_zero_lift_deg_from_CFD": 0.6302573217960301,
+   "characterisation_alpha_zero_lift_deg": -2.28,
+   "drag_CFD_N": 82.500031,
+   "drag_adjudicated_N": 56.31,
+   "drag_excess_pct": 46.510443970875514,
+   "note": "CFD at alpha=0 gives a small DOWNFORCE (CL=-0.0302), while the airframe characterisation predicts CL=+0.1093 at alpha=0; the implied zero-lift angle differs from the characterisation value by 2.91 deg. CFD drag 82.50 N is 46.5 % above the 56.31 N adjudicated estimate. The structural load case is therefore conditioned on a CFD solution whose absolute force level is not reconciled with the airframe model."
+  }
+ },
+ "structure": {
+  "primary_model": {
+   "model": "flexible coupled bending-torsion beam FE, 21 stations, Hermite bending + torsion; shell section properties from measured wing geometry",
+   "not": "3-D solid/shell CalculiX FE (no ccx run, no shell mesh of the printed wing)",
+   "planform_source": "CFD geometry (1.35 m compliant STL), wing planform/thickness measured from wr480_sa wall faces",
+   "stations": 21,
+   "z_span_m": [
+    0.09446271428571429,
+    0.3529712857142857
+   ],
+   "chord_m": [
+    0.37915230974999997,
+    0.16980114500000001
+   ],
+   "tmax_m": [
+    0.024370599500000006,
+    0.01017165725
+   ],
+   "material": "PLA shell t=0.99 mm, E=3.5 GPa, G=E/2.7=1.296 GPa, rho=1240 kg/m3",
+   "elastic_axis_frac_chord": 0.45,
+   "modes_hz": [
+    148.7864731670281,
+    274.9189504978413,
+    582.746055766979,
+    663.6030405172996
+   ],
+   "divergence_mps": 542.7999300659243,
+   "divergence_ratio_vs_480kmh": 4.070999475494432,
+   "divergence_q_pa": 180461.95549873807,
+   "flutter": {
+    "qualified": false,
+    "k_method_candidate_mps": 275.86317235526633,
+    "k_method_candidate_hz": 144.97280170699653,
+    "k_method_residual": 0.08276949808436283,
+    "residual_bar": 0.001,
+    "note": "k-method crossing residual is 83x the 1e-3 bar; UNQUALIFIED diagnostic, not a flutter margin"
+   },
+   "one_way_static": {
+    "tip_deflection_mm": 0.27795822465636005,
+    "tip_twist_deg": 0.2236034219635291,
+    "tip_slope_rad": 0.0015395701300477327,
+    "root_reaction_shear_N": 25.399246904070598,
+    "root_reaction_bending_Nm": 2.820102498113406,
+    "root_reaction_torque_Nm": 5.742065375763632,
+    "tip_deflection_over_semispan": 0.0009787261431561975
+   }
+  },
+  "alternative_model": {
+   "model": "flexible coupled bending-torsion beam FE, 21 stations, Hermite bending + torsion; shell section properties from measured wing geometry",
+   "not": "3-D solid/shell CalculiX FE (no ccx run, no shell mesh of the printed wing)",
+   "planform_source": 0.845758677,
+   "stations": 21,
+   "z_span_m": [
+    0.08795890240799999,
+    0.3590245583865
+   ],
+   "chord_m": [
+    0.4283330845926287,
+    0.19874050791160264
+   ],
+   "tmax_m": [
+    0.023599674216701314,
+    0.0079518397444342
+   ],
+   "material": "PLA shell t=0.99 mm, E=3.5 GPa, G=E/2.7=1.296 GPa, rho=1240 kg/m3",
+   "elastic_axis_frac_chord": 0.45,
+   "modes_hz": [
+    113.80629540063963,
+    190.68856731693654,
+    395.9931245666794,
+    499.8848585383557
+   ],
+   "divergence_mps": 392.30572886336677,
+   "divergence_ratio_vs_480kmh": 2.9422929664752506,
+   "divergence_q_pa": 94266.0682506482,
+   "flutter": {
+    "qualified": false,
+    "k_method_candidate_mps": 184.28495160207177,
+    "k_method_candidate_hz": 110.61498720894915,
+    "k_method_residual": 0.07961006794206442,
+    "residual_bar": 0.001,
+    "note": "k-method crossing residual is 80x the 1e-3 bar; UNQUALIFIED diagnostic, not a flutter margin"
+   },
+   "one_way_static": {
+    "tip_deflection_mm": 0.3850571778481683,
+    "tip_twist_deg": 0.3210523352004285,
+    "tip_slope_rad": 0.0021111411632900846,
+    "root_reaction_shear_N": 26.24797860204459,
+    "root_reaction_bending_Nm": 3.0395371087698857,
+    "root_reaction_torque_Nm": 6.2564540738397705,
+    "tip_deflection_over_semispan": 0.0013558351332681982
+   }
+  },
+  "model_spread": {
+   "tip_deflection_mm": [
+    0.27795822465636005,
+    0.3850571778481683
+   ],
+   "tip_twist_deg": [
+    0.2236034219635291,
+    0.3210523352004285
+   ],
+   "first_bending_hz": [
+    148.7864731670281,
+    113.80629540063963
+   ],
+   "divergence_mps": [
+    542.7999300659243,
+    392.30572886336677
+   ],
+   "note": "The two plausible planform sources (CFD-derived wing faces vs the measured 1.596 m table scaled 0.8458) differ by ~45 % in chord at the tip and give first-mode 148.8 vs 113.8 Hz, tip deflection 0.278 vs 0.385 mm, and divergence 543 vs 392 m/s. Both are reported; neither is validated by a 3-D FEA."
+  },
+  "divergence_statement": "Static divergence speed is well above the 480 km/h design point in both models (4.07x and 2.94x): divergence is not a near-term limit for the printed wing at 133 m/s. Frequency coalescence / flutter was NOT verified (k-method candidate residuals ~80x the 1e-3 bar)."
+ },
+ "what_ran": {
+  "cfd": "simpleFoam, 953 iterations, 388,414 cells, run 2026-12-09 17:59 UTC, log ends 18:59 UTC (3590 s). checkMesh OK. Raw log + forces in round60_fsi_evidence/cfd/.",
+  "fe": "beam FE modal + static solve on host (numpy), from measured geometry; fsi_beam60b.json (primary, CFD-derived planform) and fsi_beam60.json (alternate).",
+  "not_run": [
+   "moveDynamicMesh / moveMesh deformation of the CFD mesh",
+   "CFD re-run on the deflected wing (second coupling iteration)",
+   "CalculiX ccx 3-D solid/shell FEA of the wing",
+   "flutter time-domain or qualified k-method verification"
+  ],
+  "fsi_test_case": "/root/aero/fsi_test holds the wr480_sa mesh plus a displacementLaplacian dynamicMeshDict and pointDisplacement BC generator (fsi_mkdisp.py) staged, but no displacement was applied and no time directory was produced (0/ only)."
+ },
+ "evidence_dir": "round60_fsi_evidence/",
+ "verification": {
+  "test_runner": "test_round60_fsi.py",
+  "checks": 55,
+  "failures": 0,
+  "last_run_log": "round60_fsi_evidence/test_run.log",
+  "note": "tests recompute CFD forces/residuals/mesh/y+ and structural numbers from the raw evidence files and assert the honest UNKNOWN verdict and absence of coupled artifacts"
+ },
+ "files": [
+  "round60_fsi.py",
+  "round60_fsi_result.json",
+  "test_round60_fsi.py",
+  "ROUND60-FSI.md",
+  "round60_fsi_evidence/fsi_beam60b.json",
+  "round60_fsi_evidence/fsi_beam60.json",
+  "round60_fsi_evidence/fsi_beamdiv.json",
+  "round60_fsi_evidence/wallextract.npz",
+  "round60_fsi_evidence/fsi_beam60b.py",
+  "round60_fsi_evidence/fsi_beam60.py",
+  "round60_fsi_evidence/fsi_beamdiv.py",
+  "round60_fsi_evidence/fsi_yplus.py",
+  "round60_fsi_evidence/cfd/log.simpleFoam.sa",
+  "round60_fsi_evidence/cfd/force_sa.dat",
+  "round60_fsi_evidence/cfd/log.checkMesh",
+  "round60_fsi_evidence/cfd/yPlus_airframe_800.txt",
+  "round60_fsi_evidence/regions_load.json",
+  "round60_fsi_evidence/wall_force_check.json"
+ ]
+}

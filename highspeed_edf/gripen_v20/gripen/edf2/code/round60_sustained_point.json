@@ -1,0 +1,141 @@
+{
+ "round": "60b",
+ "pack_energy": {
+  "wh_8p1Ah": 359.6,
+  "wh_9p16Ah": 406.7,
+  "run_time_s_8p1Ah": 79.9,
+  "run_time_s_9p16Ah": 90.4,
+  "note": "at 2700 W/motor (16.2 kW total) the pack energy lasts ~80 s on 8.1 Ah / ~90 s on 9.16 Ah; the thermal transient (60 C at 35.4 s / 45.3 s) is the shorter limit, so thermal binds first"
+ },
+ "title": "sustained point and active pack cooling",
+ "definition": "highest per-motor electrical power at which every node (incl. pack) reaches a steady state below its allowable",
+ "constants": {
+  "pack_allow_C": 60.0,
+  "t_amb_C": 25.0,
+  "r_pack_passive_K_W": 4.2,
+  "r_sa_design_K_W": 0.1889,
+  "r_esc_design_K_W": 0.7805,
+  "pack_surface_m2": 0.1,
+  "p_design_W": 2700.0,
+  "p_r13_W": 2636.7
+ },
+ "cooling_ladder": [
+  {
+   "cooling": "passive (no pack cooling)",
+   "r_pack_K_W": 4.2,
+   "implied_h_W_m2K": 2.4,
+   "sustained_power_W_per_motor": 179.7,
+   "pack_steady_at_2700_C": 10341.68,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "strong forced air",
+   "r_pack_K_W": 0.5,
+   "implied_h_W_m2K": 20.0,
+   "sustained_power_W_per_motor": 513.2,
+   "pack_steady_at_2700_C": 1253.18,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "forced air + fins",
+   "r_pack_K_W": 0.2,
+   "implied_h_W_m2K": 50.0,
+   "sustained_power_W_per_motor": 800.8,
+   "pack_steady_at_2700_C": 516.27,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "high-flow forced air",
+   "r_pack_K_W": 0.1,
+   "implied_h_W_m2K": 100.0,
+   "sustained_power_W_per_motor": 1115.4,
+   "pack_steady_at_2700_C": 270.64,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "liquid cold plate (marginal)",
+   "r_pack_K_W": 0.05,
+   "implied_h_W_m2K": 200.0,
+   "sustained_power_W_per_motor": 1543.2,
+   "pack_steady_at_2700_C": 147.82,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "liquid cold plate",
+   "r_pack_K_W": 0.02,
+   "implied_h_W_m2K": 500.0,
+   "sustained_power_W_per_motor": 2332.8,
+   "pack_steady_at_2700_C": 74.13,
+   "passes_2700_sustained": false
+  },
+  {
+   "cooling": "liquid cold plate (design)",
+   "r_pack_K_W": 0.014,
+   "implied_h_W_m2K": 714.3,
+   "sustained_power_W_per_motor": 2700.0,
+   "pack_steady_at_2700_C": 59.39,
+   "passes_2700_sustained": true
+  }
+ ],
+ "required_r_pack": {
+  "design_2700W": {
+   "p_motor_W": 2700.0,
+   "ah": 8.1,
+   "q_pack_W": 2456.35,
+   "r_pack_K_W": 0.01425,
+   "implied_h_W_m2K": 701.8
+  },
+  "r13_2637W": {
+   "p_motor_W": 2636.7,
+   "ah": 8.1,
+   "q_pack_W": 2323.11,
+   "r_pack_K_W": 0.01507,
+   "implied_h_W_m2K": 663.7
+  },
+  "design_2700W_9p16Ah": {
+   "p_motor_W": 2700.0,
+   "ah": 9.16,
+   "q_pack_W": 2171.99,
+   "r_pack_K_W": 0.01611,
+   "implied_h_W_m2K": 620.6
+  }
+ },
+ "current_limited": {
+  "r12_50A_W_per_motor": 2251.1,
+  "r13_60A_W_per_motor": 2636.8,
+  "note": "R-12/R-13 are locked requirement caps; they bind the sustained/burst rating independently of cooling"
+ },
+ "binding_at_2700": {
+  "node": "pack",
+  "ratio": 172.361,
+  "node_ratios": {
+   "winding": 0.914,
+   "stator": 0.807,
+   "esc": 0.916,
+   "pack": 172.361,
+   "hub": 0.301,
+   "blade": 0.3,
+   "airframe": 0.566
+  },
+  "note": "with passive pack the pack is the binding node; winding/stator/ESC pass steady at 2700 W"
+ },
+ "verdict": {
+  "sustained_2700_with_passive_pack": false,
+  "sustained_2700_with_liquid_0p0140": true,
+  "sustained_2700_with_forced_air_0p10": false,
+  "statement": "2.7 kW/motor is a BURST on the passive pack (35.4 s on 8.1 Ah). Holding it continuously needs r_pack <= 0.0143 K/W (~702 W/m2K on 0.10 m2) - a liquid cold plate - or a much larger pack. Forced air alone (r_pack ~0.10 K/W) sustains only ~1115 W/motor. The locked R-12/R-13 caps independently limit the sustained/burst point to 2251 / 2637 W/motor."
+ },
+ "limits": [
+  "r_pack is a lumped pack-to-ambient resistance; the pack is one node, not a cell array",
+  "pack surface area 0.10 m2 is an ASSUMPTION; h scales inversely with it",
+  "cooling-ladder r_pack values are design targets, not measured hardware",
+  "motor/ESC resistances are the round-60 closure design values (r_sa 0.1889, r_esc 0.7805)",
+  "R-12/R-13 are the locked requirement caps; changing them is an owner decision",
+  "steady-state only; the burst transient is in round60_thermal_electrical.json"
+ ],
+ "provenance": {
+  "thermal_solver": "thermal_solver.py",
+  "round60_thermal": "round60_thermal_electrical.json",
+  "requirements": "master_requirements.md (R-12, R-13)"
+ }
+}

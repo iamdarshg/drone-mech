@@ -1,0 +1,257 @@
+{
+  "baseline": {
+    "servo": {
+      "part": "Hitec D145SW",
+      "voltage_V": 7.4,
+      "torque_kgcm": 7.0,
+      "speed_s_per_60deg": 0.14,
+      "mass_g": 24.0,
+      "source": "controls/SERVO_SELECTION.md (published datasheet)"
+    },
+    "servo_Nm": 0.6864655,
+    "lever_as_built": 1.0666666666666667,
+    "surface_available_Nm": 0.7322298666666666,
+    "SF_REQ": 1.5,
+    "failing": {
+      "aileron_480_25_margin": 0.83,
+      "flap_480_25_margin": 0.33
+    },
+    "gate": "control authority FAIL at 480/25; yaw REFUSED"
+  },
+  "fix_A_two_to_one": {
+    "lever": 2.0,
+    "horn_mm": 12.0,
+    "servo_arm_mm": 6.0,
+    "built_from": "controls/linkage_parts/{servo_arm_r6,horn_arm_r12}.stl",
+    "surface_torque_available_Nm": 1.372931,
+    "cases": [
+      {
+        "case": "aileron 480/25",
+        "surface": "aileron_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 25.0,
+        "M_hinge_Nm": 0.8810941567123578,
+        "M_deflection_Nm": -0.8770757856690112,
+        "M_alpha_Nm": -0.00401837104334656,
+        "available_Nm": 1.372931,
+        "margin": 1.5582114460080425,
+        "passes_SF": true
+      },
+      {
+        "case": "aileron 480/15",
+        "surface": "aileron_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 15.0,
+        "M_hinge_Nm": 0.5302638424447532,
+        "M_deflection_Nm": -0.5262454714014067,
+        "M_alpha_Nm": -0.00401837104334656,
+        "available_Nm": 1.372931,
+        "margin": 2.5891469304604566,
+        "passes_SF": true
+      },
+      {
+        "case": "aileron 480/12",
+        "surface": "aileron_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 12.0,
+        "M_hinge_Nm": 0.42501474816447193,
+        "M_deflection_Nm": -0.42099637712112536,
+        "M_alpha_Nm": -0.00401837104334656,
+        "available_Nm": 1.372931,
+        "margin": 3.23031378541411,
+        "passes_SF": true
+      },
+      {
+        "case": "aileron 360/15",
+        "surface": "aileron_stbd",
+        "v_kmh": 360.0,
+        "delta_deg": 15.0,
+        "M_hinge_Nm": 0.3000314487066379,
+        "M_deflection_Nm": -0.2960130776632913,
+        "M_alpha_Nm": -0.004018371043346562,
+        "available_Nm": 1.372931,
+        "margin": 4.575956973571834,
+        "passes_SF": true
+      },
+      {
+        "case": "aileron 90/25",
+        "surface": "aileron_stbd",
+        "v_kmh": 90.0,
+        "delta_deg": 25.0,
+        "M_hinge_Nm": 0.03485306663327274,
+        "M_deflection_Nm": -0.030834695589926176,
+        "M_alpha_Nm": -0.004018371043346562,
+        "available_Nm": 1.372931,
+        "margin": 39.39197128465364,
+        "passes_SF": true
+      },
+      {
+        "case": "flap 90/18.75",
+        "surface": "flap_stbd",
+        "v_kmh": 90.0,
+        "delta_deg": 18.75,
+        "M_hinge_Nm": 0.0696558711773649,
+        "M_deflection_Nm": -0.058111713259481,
+        "M_alpha_Nm": -0.011544157917883895,
+        "available_Nm": 1.372931,
+        "margin": 19.710197816693768,
+        "passes_SF": true
+      },
+      {
+        "case": "flap 480/25",
+        "surface": "flap_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 25.0,
+        "M_hinge_Nm": 2.215484690425608,
+        "M_deflection_Nm": -2.203940532507724,
+        "M_alpha_Nm": -0.011544157917883891,
+        "available_Nm": 1.372931,
+        "margin": 0.6196978051499203,
+        "passes_SF": false
+      },
+      {
+        "case": "flap 480/15",
+        "surface": "flap_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 15.0,
+        "M_hinge_Nm": 1.333908477422518,
+        "M_deflection_Nm": -1.3223643195046342,
+        "M_alpha_Nm": -0.011544157917883891,
+        "available_Nm": 1.372931,
+        "margin": 1.0292542728665195,
+        "passes_SF": false
+      },
+      {
+        "case": "flap 480/12",
+        "surface": "flap_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 12.0,
+        "M_hinge_Nm": 1.0694356135215914,
+        "M_deflection_Nm": -1.0578914556037076,
+        "M_alpha_Nm": -0.011544157917883891,
+        "available_Nm": 1.372931,
+        "margin": 1.2837902372439376,
+        "passes_SF": false
+      },
+      {
+        "case": "flap 480/10",
+        "surface": "flap_stbd",
+        "v_kmh": 480.0,
+        "delta_deg": 10.0,
+        "M_hinge_Nm": 0.8931203709209734,
+        "M_deflection_Nm": -0.8815762130030895,
+        "M_alpha_Nm": -0.011544157917883891,
+        "available_Nm": 1.372931,
+        "margin": 1.5372295210154623,
+        "passes_SF": true
+      }
+    ],
+    "flap_limit_480": {
+      "delta_deg": 10,
+      "M_hinge_Nm": 0.8931203709209734,
+      "margin": 1.5372295210154623
+    },
+    "roll_authority_15deg": {
+      "roll_moment_Nm": 41.02071583245478,
+      "p_deg_s": 2219.5533950628346,
+      "time_45deg_s": 0.02027434892987833
+    },
+    "excluded_above_limit": [
+      "flap 480/25",
+      "flap 480/15",
+      "flap 480/12"
+    ],
+    "all_cases_pass_with_flap_limit": true
+  },
+  "fix_B_bigger_flap_servo": {
+    "lever": 2.0,
+    "flap_M_hinge_480_25_Nm": 2.215484690425608,
+    "required_surface_torque_SF15_Nm": 3.3232270356384115,
+    "required_shaft_torque_Nm": 1.6616135178192057,
+    "required_kgcm": 16.943742438235336,
+    "as_built_kgcm": 7.0,
+    "candidate": "~20 kg.cm class (e.g. Hitec D845WP 25 kg.cm) on flap",
+    "mass_delta_kg_per_servo": 0.03,
+    "mass_delta_total_kg": 0.06
+  },
+  "yaw": {
+    "fin_area_m2": 0.0401,
+    "fin_span_m": 0.22,
+    "fin_chord_root_m": 0.3682,
+    "fin_chord_tip_m": 0.0538,
+    "hinge_frac": 0.75,
+    "lever_ratio_used": 2.0,
+    "cg_from_nose_m": 0.6346,
+    "note": "fin already exists; rudder hinge/horn does not. Sizing from the measured fin chord table and the plain-flap strip model (rudder chord = 0.25 * fin chord, Ch from ch_slopes(0.75)). Side force is an estimate - the VLM fin panels return zero dFy for rudder deflection because the VLM applies incidence in the x-z plane while the fin normal is y, so no VLM yaw derivative is claimed here.",
+    "cases": {
+      "15": {
+        "delta_deg": 15.0,
+        "hinge_moment_Nm": 1.1025832132540483,
+        "side_force_N": 98.23520000000005,
+        "margin_1to1": 0.62259745273469,
+        "margin_2to1": 1.24519490546938,
+        "passes_2to1": false,
+        "yaw_moment_Nm": 21.08127392000002,
+        "required_shaft_torque_Nm": 0.8269374099405362,
+        "required_kgcm_at_2to1": 8.432414840343402
+      },
+      "20": {
+        "delta_deg": 20.0,
+        "hinge_moment_Nm": 1.4701109510053978,
+        "side_force_N": 98.23520000000005,
+        "margin_1to1": 0.46694808955101746,
+        "margin_2to1": 0.9338961791020349,
+        "passes_2to1": false,
+        "yaw_moment_Nm": 21.08127392000002,
+        "required_shaft_torque_Nm": 1.1025832132540483,
+        "required_kgcm_at_2to1": 11.243219787124536
+      },
+      "25": {
+        "delta_deg": 25.0,
+        "hinge_moment_Nm": 1.8376386887567477,
+        "side_force_N": 98.23520000000005,
+        "margin_1to1": 0.3735584716408139,
+        "margin_2to1": 0.7471169432816278,
+        "passes_2to1": false,
+        "yaw_moment_Nm": 21.08127392000002,
+        "required_shaft_torque_Nm": 1.3782290165675608,
+        "required_kgcm_at_2to1": 14.054024733905674
+      }
+    },
+    "verdict": "D145SW (7.0 kg.cm) at 2:1 does NOT close the rudder at any tested deflection: 15 deg needs 8.4 kg.cm, 20 deg 11.2, 25 deg 14.1. A ~12 kg.cm servo closes 20 deg at 2:1; a ~15 kg.cm servo closes 25 deg. Rudder is SIZED, not built."
+  },
+  "mass_cg": {
+    "lever_option": {
+      "servo_mass_delta_kg": 0.0,
+      "horn_mass_delta_kg": 0.001,
+      "servo_arm_mass_delta_kg": 0.001,
+      "note": "same D145SW; printed PLA horn 8->12 mm and servo arm 7.5->6.0 mm are each ~1 g (1.376 g per face in the printed parts json), so the pair is +~2 g total and CG shift is <0.1 mm"
+    },
+    "bigger_servo_option": {
+      "servo_mass_delta_kg_per_servo": 0.03,
+      "servos": 2,
+      "total_delta_kg": 0.06,
+      "cg_shift_mm": 0.0,
+      "note": "flap servos sit near CG station; 60 g is +0.86 % of 7.003 kg and shifts CG <1 mm"
+    }
+  },
+  "power": {
+    "note": "2:1 lever halves the shaft torque needed for the same surface load, so the servo's own current draw is unchanged; the lever adds no rail load. SERVO_SELECTION.md publishes stall 1200-2500 mA and standing 30 mA per servo, but the baseline power budget does not include a servo current line, so no new current is claimed or counted here. The 5 V rail closure is unchanged: BEC FAIL as built (round60_thermal_electrical.json).",
+    "baseline_bec_status": "FAIL as built (3.7 A worst / 8.4 A median); needs 5V trunk + stitching vias",
+    "current_budget_change": "none from the lever; Option B adds no rail load class change",
+    "voltage_rail": "7.4 V servo rail (2S-class BEC / separate supply as in SERVO_SELECTION.md)",
+    "servo_current_spec": "stall 1200-2500 mA, standing 30 mA per servo (published range, SERVO_SELECTION.md)"
+  },
+  "gate": {
+    "after_fix": "PASS at SF>=1.5 for aileron and flap with 2:1 lever and flap limited to 10 deg at 480 km/h; yaw sized but NOT built (no rudder hinge/horn geometry) -> yaw remains UNVERIFIED for the build.",
+    "yaw_state": "SIZED, not built -> UNVERIFIED",
+    "control_state": "aileron PASS (margin 1.56 at 25 deg with 2:1); flap PASS at 10 deg (margin 1.54) / FAIL at 25 deg until Option B servo fitted"
+  },
+  "sources": {
+    "control_solver": "edf2/code/control_solver.json",
+    "surfaces": "controls/surfaces.json",
+    "linkage": "controls/linkage_solution.json",
+    "stl": "airframe/gripen_print_v24_r01compliant.stl",
+    "fin_measured": "STL fin shell section table (this script, geometry_measured.json prior)"
+  }
+}

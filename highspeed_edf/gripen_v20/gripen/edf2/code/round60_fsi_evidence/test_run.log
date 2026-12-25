@@ -1,0 +1,63 @@
+wrote D:\ep-audit-evidence\push\drone-mech\highspeed_edf\gripen_v20\gripen\edf2\code\round60_fsi_result.json
+C2 = UNKNOWN | C3 = UNKNOWN
+CFD: iters 953, total force [82.5, -82.935, -3.914] N, CL -0.0302, CD 0.0300, drag excess 46.5%
+y+: mean 734.0 median 741.5 frac>300 0.937 frac>1000 0.148
+primary: modes [148.79, 274.92, 582.75, 663.6] Hz, tip 0.2780 mm / 0.224 deg, div 542.8 m/s (4.07x)
+alt: modes [113.81, 190.69, 395.99, 499.88] Hz, tip 0.3851 mm / 0.321 deg, div 392.3 m/s (2.94x)
+PASS classification is one-way
+PASS coupled flag false
+PASS fsi_coupled.json not written
+PASS C2 verdict UNKNOWN
+PASS C3 verdict UNKNOWN
+PASS force total matches log last write :: ([82.500031, -82.934559, -3.9135505], [82.500031, -82.934559, -3.9135505])
+PASS force pressure matches log
+PASS force viscous matches log
+PASS force.dat last row t=950
+PASS force.dat last row matches logged history
+PASS last force write belongs to iteration 952 (logged before Time=953)
+PASS last20 force range under 0.05 N :: [0.0037566999999967265, 0.020056400000001418, 0.010736520000000027]
+PASS iterations match log
+PASS log has no End marker (run cut short)
+PASS converged flag false
+PASS residual control not met
+PASS final Ux residual matches log
+PASS final p residual matches log
+PASS mesh OK
+PASS cells 388414
+PASS max non-orth 54.68
+PASS max skew 2.35
+PASS y+ n 24375
+PASS y+ mean recomputed :: (734.0203853532308, np.float64(734.0203853532308))
+PASS y+ median recomputed
+PASS y+ max recomputed
+PASS y+ frac>300 recomputed
+PASS y+ frac>1000 recomputed
+PASS y+ regime is wall-function
+PASS primary modes match beam60b
+PASS primary tip deflection matches
+PASS primary tip twist matches
+PASS primary divergence matches
+PASS alt modes match beam60
+PASS alt divergence matches beamdiv
+PASS alt tip matches beam60
+PASS flutter unqualified both
+PASS flutter residual above bar
+PASS divergence above design speed both
+PASS CL recomputed
+PASS CD recomputed
+PASS drag excess recomputed
+PASS CFD at alpha0 is downforce
+PASS aero inconsistency flagged
+PASS no fsi_coupled.json
+PASS no aeroelastic_cfd.json
+PASS no aero_cfd.json
+PASS evidence cfd/log.simpleFoam.sa
+PASS evidence cfd/force_sa.dat
+PASS evidence cfd/log.checkMesh
+PASS evidence cfd/yPlus_airframe_800.txt
+PASS evidence wallextract.npz
+PASS evidence fsi_beam60b.json
+PASS evidence fsi_beam60.json
+PASS evidence fsi_beamdiv.json
+
+55 checks, 0 failures

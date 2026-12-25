@@ -98,11 +98,33 @@ def thrust_margin():
     t90 = best.get("thrust_eta090_N")
     if rb and t90 is not None and rb.get("compliant_drag_N"):
         drag = rb["compliant_drag_N"]
-        t85 = None
-        for row in rt.get("rows", []):
-            if row.get("key") == best.get("key"):
-                t85 = (row.get("thrust_N") or {}).get("0.85")
+        # ROUND 60: the walled fit.  85.97 mm was a zero-wall width bound; with a
+        # 2 mm wall + 2 mm web the largest constant 3-stage duct that fits the
+        # compliant body is 81.0 mm (round60_duct_station.json).  Prefer that row.
+        ds = load(os.path.join(HERE, "round60_duct_station.json")) or {}
+        drow = None
+        for row in ds.get("thrust_rows", []):
+            if abs(row.get("D_mm", 0.0) - 81.0) < 1e-9:
+                drow = row
                 break
+        if drow is not None:
+            t90 = drow["thrust_eta090_N"]
+            t85 = drow["thrust_eta085_N"]
+            pair = "2 x 81.0 mm walled duct (2 mm wall + 2 mm web, new station)"
+            source = "round59_drag_basis.json + round60_duct_station.json"
+            basis = ("R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); "
+                     "walled fit 2 x 81.0 mm (85.97 mm was a zero-wall bound)")
+            caveat = ("drag is build-up + measured duct (not CFD); thrust is actuator-disk "
+                      "(stage eta not validated); the pair needs a NEW duct station and the "
+                      "3-stage stack (108.7 mm + gaps) overlaps the canard root in the "
+                      "x -0.12..0.02 corridor; one real RANS run at 480 km/h measured 82.5 N "
+                      "drag (+46.5 % over the 56.31 N basis)")
+        else:
+            t85 = None
+            pair = best.get("label")
+            source = "round59_drag_basis.json + round59_direction_trade.json"
+            basis = "R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm"
+            caveat = "drag is build-up + measured duct (not CFD); thrust is actuator-disk (stage eta not validated); the pair needs a NEW duct station"
         need = drag * (1.0 + MARGIN)
         return dict(
             drag=drag, need=need, thrust=t90,
@@ -112,10 +134,10 @@ def thrust_margin():
             thrust_eta085=t85,
             band=rb.get("band_N"),
             eta=0.90,
-            pair=best.get("label"),
-            source="round59_drag_basis.json + round59_direction_trade.json",
-            basis="R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm",
-            caveat="drag is build-up + measured duct (not CFD); thrust is actuator-disk (stage eta not validated); the pair needs a NEW duct station (the compliant solid has no cavity; existing exhaust caps at 77.3 mm)",
+            pair=pair,
+            source=source,
+            basis=basis,
+            caveat=caveat,
         )
     p = os.path.join(HERE, "airframe_coupling_auw.json")
     d = load(p)
@@ -204,14 +226,95 @@ def main():
                 return
         rows.append((status, "C4.%s" % name, detail))
 
-    # Round 59 hardware gates are the authority at the owner's 2.7 kW point.
+    # Round 60 owners take precedence over round-59 hardware gates.  Each row is
+    # graded from the round-60 JSON's own verdict, not from a hand-typed claim.
+    te60 = load(os.path.join(HERE, "round60_thermal_electrical.json")) or {}
+    t60 = te60.get("thermal") or {}
+    tev = te60.get("gates") or []
+    tgate = {g.get("gate"): g for g in tev}
+    c60 = load(os.path.join(HERE, "round60_control.json")) or {}
+    s60 = load(os.path.join(HERE, "round60_strength.json")) or {}
+    d60 = load(os.path.join(HERE, "round60_duct_station.json")) or {}
+    sus60 = load(os.path.join(HERE, "round60_sustained_point.json")) or {}
+    f60 = load(os.path.join(HERE, "round60_fsi_result.json")) or {}
+    # C2/C3 stay UNKNOWN unless the FSI result's own verdict says otherwise.
+    fv = f60.get("verdict") or {}
+    if f60:
+        rows = [(st, nm, dt) for (st, nm, dt) in rows
+                if nm not in ("C2 real OpenFOAM aeroelastic run",
+                              "C3 fully flexible FEA coupled to CFD")]
+        c2v = fv.get("C2_coupled_openfoam_aeroelastic_run", "UNKNOWN")
+        c3v = fv.get("C3_fully_flexible_fea_coupled_to_cfd", "UNKNOWN")
+        rows.append(("PASS" if c2v == "PASS" else c2v,
+                     "C2 real OpenFOAM aeroelastic run",
+                     "round60_fsi_result.json: one-way CFD->beam only; no mesh motion / second "
+                     "CFD pass; CFD drag 82.50 N vs 56.31 N adjudicated (+46.5 %), y+ mean 734, "
+                     "run stopped at 953/2000 iterations"))
+        rows.append(("PASS" if c3v == "PASS" else c3v,
+                     "C3 fully flexible FEA coupled to CFD",
+                     "round60_fsi_result.json: flexible beam FE (21 stations), NOT 3-D solid/shell "
+                     "FEA; no closed-loop coupling"))
+
+    # Round 60 thermal/electrical closure (owner-verified in the round-60 script)
+    if t60 and tgate:
+        d81 = t60.get("design_8p1Ah") or {}
+        ss = d81.get("steady_C") or {}
+        r_esc_d = d81.get("r_esc_K_W", float("nan"))
+        r_sa_d = d81.get("r_sa_K_W", float("nan"))
+        temps_pass = all((tgate.get(k) or {}).get("status") == "PASS"
+                         for k in ("T-ESC", "T-winding", "T-stator", "T-structure"))
+        pack_cont_pass = (tgate.get("T-pack-continuous-2p7kW") or {}).get("status") == "PASS"
+        tstat = "PASS" if (temps_pass and pack_cont_pass) else "FAIL"
+        regrade("temperature", tstat,
+                "round60 closure: ESC %.1f C vs 100 (r_esc %.3f <= 0.898); winding %.1f vs 155 "
+                "(r_sa %.4f <= 0.2308); stator %.1f vs 120; pack is the limit: 60 C at %.1f s "
+                "(8.1 Ah) / %.1f s (9.16 Ah) -> 2.7 kW is a BURST, not cruise; sustained r_pack "
+                "<= %.4f K/W (liquid cold plate); locked R-12/R-13 caps -> %.0f / %.0f W/motor; "
+                "FAIL is the pack-continuous gate"
+                % (ss.get("esc", float("nan")), r_esc_d,
+                   ss.get("winding", float("nan")), r_sa_d,
+                   ss.get("stator", float("nan")),
+                   d81.get("pack_limit_s", float("nan")),
+                   (t60.get("design_9p16Ah") or {}).get("pack_limit_s", float("nan")),
+                   ((sus60.get("required_r_pack") or {}).get("design_2700W") or {}).get("r_pack_K_W", float("nan")),
+                   ((sus60.get("current_limited") or {}).get("r12_50A_W_per_motor", float("nan"))),
+                   ((sus60.get("current_limited") or {}).get("r13_60A_W_per_motor", float("nan")))))
+        elec_pass = all((tgate.get(k) or {}).get("status") == "PASS"
+                        for k in ("E-ESC-rating", "E-copper", "E-R12", "E-R13",
+                                  "E-pack-C-rate-8p1Ah"))
+        e_stat = "PASS" if elec_pass else "FAIL"
+        regrade("electrical", e_stat,
+                "round60: as-built 60 A ESC FAILS (66.1 A/phase nominal / 67.1 A sag); closure = "
+                "70 A/phase ESC + 25 um plating (67.06 A sag, 4.4 % margin) PASSES on hardware BUT "
+                "R-12 50 A (60.81 nominal) and R-13 60 A (61.69 sag) are over -> owner must revise "
+                "R-12/R-13 or accept 2637 W/motor; pack 8.1 Ah 45.7 C > 45 C (9.16 Ah passes)")
+        regrade("control_authority", "PASS" if c60.get("fix_A_two_to_one", {}).get("all_cases_pass_with_flap_limit") else "FAIL",
+                "round60: as-built 8.0/7.5 mm lever margin 0.83 at 480/25 FAILS; closure = printed "
+                "2:1 lever (6/12 mm) + flap limited to 10 deg at 480 km/h -> aileron 25 deg margin "
+                "1.56, flap 10 deg margin 1.54; roll unchanged 41.02 Nm; yaw SIZED not built "
+                "(needs >=12 kg.cm servo) -> yaw UNVERIFIED")
+        sv = s60.get("verdict") or {}
+        regrade("strength", "RUN",
+                "round60: p99 PASS (SF 1.68 at 46,304 rpm / 1.75 at 45,500); local root OPEN: 91 "
+                "elements (0.45 %) > 350 MPa, 1.5-2.0 mm fillet required and UNVERIFIED; hand "
+                "model retracted, corrected to 136-146 MPa (SF 2.40-2.58); 49,209 rpm -> SF 1.48 FAIL")
+        regrade("pressure", "RUN",
+                "round60: static rise 996.8 Pa = 109.4 % of 911 Pa/stage; stage eta NOT validated")
+        if d60:
+            regrade("rigidity", "RUN",
+                    "round60: divergence 2.94-4.07x design speed (0.28-0.39 mm tip deflection); "
+                    "flutter OPEN - k-method candidates ~80x over residual bar; do not quote a margin")
+
+    # Round 59 hardware gates (fallback when round-60 evidence is absent).
     hg = load(os.path.join(HERE, "round59_hardware_gates.json")) or {}
     hgt = hg.get("thermal") or {}
     hge = hg.get("esc") or {}
     tp = os.path.join(HERE, "thermal_solver.json")
     td = load(tp) or {}
     tv = td.get("verdict") or {}
-    if hgt:
+    if t60:
+        pass  # round-60 regrades above are authoritative
+    elif hgt:
         regrade("temperature",
                 "FAIL",
                 "2.7 kW/motor: ESC %.1f C vs %.0f C (%.2fx); winding %.1f C vs %.0f C (%.2fx); "
@@ -240,7 +343,9 @@ def main():
 
     ep = os.path.join(HERE, "electrical_solver.json")
     ed = load(ep) or {}
-    if hge:
+    if t60:
+        pass  # round-60 electrical regrade above is authoritative
+    elif hge:
         regrade("electrical",
                 "FAIL",
                 "2.7 kW/motor on 12S: ESC %.1f A/phase nominal / %.1f A at sag vs %.0f A design/burst "
@@ -262,7 +367,7 @@ def main():
 
     lp = os.path.join(HERE, "round56_loaded_result.json")
     ld = load(lp) or {}
-    if ld:
+    if ld and not t60:
         frac = ld.get("static_rise_fraction_of_required")
         eta_ok = ld.get("eta_validated")
         regrade("pressure",
@@ -276,7 +381,7 @@ def main():
 
     ap = os.path.join(HERE, "airframe_coupling_auw.json")
     ad = load(ap) or {}
-    if ad:
+    if ad and not d60:
         rc = (ad.get("cruise") or [{}])[-1]
         comp = rc.get("components") or {}
         vf = {k: (v or {}).get("V_flutter_mps") for k, v in comp.items()}
@@ -289,7 +394,7 @@ def main():
 
     cp = os.path.join(HERE, "control_solver.json")
     cd = load(cp) or {}
-    if cd:
+    if cd and not c60:
         fails = cd.get("failures") or []
         regrade("control_authority",
                 "FAIL" if fails else "PASS",

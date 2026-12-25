@@ -1,0 +1,516 @@
+{
+ "round": 60,
+ "title": "Compliant-body duct station with wall allowance; R-12/R-13 compliance of the 2.7 kW point",
+ "geometry": {
+  "stl": "gripen_print_v24_r01compliant.stl",
+  "shells": 7,
+  "length_m": 1.349988,
+  "width_mm": 171.95,
+  "height_mm": 139.31,
+  "width_only_max_pair_mm": 85.98,
+  "note": "85.97 mm = width/2 is a zero-wall bound; the body is rounded and tapers"
+ },
+ "stack": {
+  "stage_extents_mm": [
+   40.82,
+   36.14,
+   31.74
+  ],
+  "gap_mm": 9.0,
+  "stack_3_mm": 108.7,
+  "stack_with_gaps_mm": 126.7,
+  "note": "stack scales with D/87.6; corridor uses stack + 2 gaps only, no inlet lip / exhaust nozzle / carry-through"
+ },
+ "stations": [
+  {
+   "x": -0.3,
+   "width_mm": 87.8,
+   "height_mm": 132.2,
+   "y_min": -0.1057,
+   "y_max": 0.0265
+  },
+  {
+   "x": -0.28,
+   "width_mm": 88.5,
+   "height_mm": 125.6,
+   "y_min": -0.1049,
+   "y_max": 0.0208
+  },
+  {
+   "x": -0.26,
+   "width_mm": 88.3,
+   "height_mm": 119.0,
+   "y_min": -0.1041,
+   "y_max": 0.015
+  },
+  {
+   "x": -0.24,
+   "width_mm": 162.3,
+   "height_mm": 113.1,
+   "y_min": -0.1032,
+   "y_max": 0.0099
+  },
+  {
+   "x": -0.22,
+   "width_mm": 166.4,
+   "height_mm": 118.4,
+   "y_min": -0.1034,
+   "y_max": 0.015
+  },
+  {
+   "x": -0.2,
+   "width_mm": 151.2,
+   "height_mm": 123.7,
+   "y_min": -0.1036,
+   "y_max": 0.0201
+  },
+  {
+   "x": -0.18,
+   "width_mm": 147.8,
+   "height_mm": 129.1,
+   "y_min": -0.1038,
+   "y_max": 0.0253
+  },
+  {
+   "x": -0.16,
+   "width_mm": 158.8,
+   "height_mm": 133.5,
+   "y_min": -0.1041,
+   "y_max": 0.0295
+  },
+  {
+   "x": -0.14,
+   "width_mm": 171.8,
+   "height_mm": 136.2,
+   "y_min": -0.1044,
+   "y_max": 0.0318
+  },
+  {
+   "x": -0.12,
+   "width_mm": 171.3,
+   "height_mm": 138.7,
+   "y_min": -0.1057,
+   "y_max": 0.0331
+  },
+  {
+   "x": -0.1,
+   "width_mm": 170.8,
+   "height_mm": 137.8,
+   "y_min": -0.106,
+   "y_max": 0.0318
+  },
+  {
+   "x": -0.08,
+   "width_mm": 170.4,
+   "height_mm": 136.7,
+   "y_min": -0.1061,
+   "y_max": 0.0306
+  },
+  {
+   "x": -0.06,
+   "width_mm": 170.1,
+   "height_mm": 135.2,
+   "y_min": -0.1061,
+   "y_max": 0.029
+  },
+  {
+   "x": -0.04,
+   "width_mm": 169.5,
+   "height_mm": 134.1,
+   "y_min": -0.1061,
+   "y_max": 0.028
+  },
+  {
+   "x": -0.02,
+   "width_mm": 169.1,
+   "height_mm": 133.9,
+   "y_min": -0.1062,
+   "y_max": 0.0277
+  },
+  {
+   "x": 0.0,
+   "width_mm": 169.2,
+   "height_mm": 133.6,
+   "y_min": -0.1062,
+   "y_max": 0.0274
+  },
+  {
+   "x": 0.02,
+   "width_mm": 168.7,
+   "height_mm": 133.3,
+   "y_min": -0.1061,
+   "y_max": 0.0271
+  },
+  {
+   "x": 0.04,
+   "width_mm": 167.2,
+   "height_mm": 133.1,
+   "y_min": -0.1061,
+   "y_max": 0.027
+  },
+  {
+   "x": 0.06,
+   "width_mm": 165.1,
+   "height_mm": 133.2,
+   "y_min": -0.1062,
+   "y_max": 0.0271
+  },
+  {
+   "x": 0.08,
+   "width_mm": 163.0,
+   "height_mm": 133.4,
+   "y_min": -0.1061,
+   "y_max": 0.0273
+  },
+  {
+   "x": 0.1,
+   "width_mm": 161.0,
+   "height_mm": 133.6,
+   "y_min": -0.1061,
+   "y_max": 0.0275
+  },
+  {
+   "x": 0.12,
+   "width_mm": 159.5,
+   "height_mm": 133.8,
+   "y_min": -0.1061,
+   "y_max": 0.0277
+  },
+  {
+   "x": 0.14,
+   "width_mm": 159.4,
+   "height_mm": 133.8,
+   "y_min": -0.1059,
+   "y_max": 0.0279
+  },
+  {
+   "x": 0.16,
+   "width_mm": 159.3,
+   "height_mm": 133.7,
+   "y_min": -0.1056,
+   "y_max": 0.0281
+  },
+  {
+   "x": 0.18,
+   "width_mm": 159.2,
+   "height_mm": 133.7,
+   "y_min": -0.1053,
+   "y_max": 0.0283
+  },
+  {
+   "x": 0.2,
+   "width_mm": 159.1,
+   "height_mm": 133.6,
+   "y_min": -0.105,
+   "y_max": 0.0286
+  },
+  {
+   "x": 0.22,
+   "width_mm": 159.0,
+   "height_mm": 133.5,
+   "y_min": -0.1047,
+   "y_max": 0.0288
+  },
+  {
+   "x": 0.24,
+   "width_mm": 159.0,
+   "height_mm": 133.3,
+   "y_min": -0.1043,
+   "y_max": 0.0291
+  },
+  {
+   "x": 0.26,
+   "width_mm": 158.9,
+   "height_mm": 133.1,
+   "y_min": -0.1038,
+   "y_max": 0.0293
+  },
+  {
+   "x": 0.28,
+   "width_mm": 158.8,
+   "height_mm": 132.8,
+   "y_min": -0.1033,
+   "y_max": 0.0295
+  },
+  {
+   "x": 0.3,
+   "width_mm": 158.7,
+   "height_mm": 132.2,
+   "y_min": -0.1026,
+   "y_max": 0.0296
+  },
+  {
+   "x": 0.32,
+   "width_mm": 158.6,
+   "height_mm": 131.3,
+   "y_min": -0.1017,
+   "y_max": 0.0296
+  },
+  {
+   "x": 0.34,
+   "width_mm": 158.7,
+   "height_mm": 130.3,
+   "y_min": -0.1006,
+   "y_max": 0.0297
+  },
+  {
+   "x": 0.36,
+   "width_mm": 158.7,
+   "height_mm": 129.1,
+   "y_min": -0.0996,
+   "y_max": 0.0296
+  },
+  {
+   "x": 0.38,
+   "width_mm": 158.6,
+   "height_mm": 127.4,
+   "y_min": -0.0983,
+   "y_max": 0.0291
+  },
+  {
+   "x": 0.4,
+   "width_mm": 158.6,
+   "height_mm": 125.7,
+   "y_min": -0.097,
+   "y_max": 0.0287
+  },
+  {
+   "x": 0.42,
+   "width_mm": 158.6,
+   "height_mm": 123.8,
+   "y_min": -0.0957,
+   "y_max": 0.0281
+  },
+  {
+   "x": 0.44,
+   "width_mm": 158.6,
+   "height_mm": 121.3,
+   "y_min": -0.0939,
+   "y_max": 0.0274
+  },
+  {
+   "x": 0.46,
+   "width_mm": 143.1,
+   "height_mm": 118.7,
+   "y_min": -0.0921,
+   "y_max": 0.0266
+  },
+  {
+   "x": 0.48,
+   "width_mm": 138.0,
+   "height_mm": 116.0,
+   "y_min": -0.0902,
+   "y_max": 0.0258
+  },
+  {
+   "x": 0.5,
+   "width_mm": 133.0,
+   "height_mm": 112.8,
+   "y_min": -0.0879,
+   "y_max": 0.0249
+  },
+  {
+   "x": 0.52,
+   "width_mm": 126.8,
+   "height_mm": 109.5,
+   "y_min": -0.0855,
+   "y_max": 0.024
+  },
+  {
+   "x": 0.54,
+   "width_mm": 119.0,
+   "height_mm": 106.0,
+   "y_min": -0.0829,
+   "y_max": 0.0232
+  },
+  {
+   "x": 0.56,
+   "width_mm": 110.0,
+   "height_mm": 102.2,
+   "y_min": -0.0798,
+   "y_max": 0.0224
+  }
+ ],
+ "corridor_rows": [
+  {
+   "config": "width-only bound (round 59, zero wall)",
+   "wall_mm": 0.0,
+   "web_mm": 0.0,
+   "D_mm": 84.0,
+   "yc": -0.057,
+   "corridor_x0": -0.13,
+   "corridor_x1": 0.01,
+   "stack_mm": 121.5
+  },
+  {
+   "config": "1.0 mm wall + 1.0 mm web",
+   "wall_mm": 1.0,
+   "web_mm": 1.0,
+   "D_mm": 82.5,
+   "yc": -0.059,
+   "corridor_x0": -0.12,
+   "corridor_x1": 0.02,
+   "stack_mm": 119.3
+  },
+  {
+   "config": "1.5 mm wall + 1.5 mm web",
+   "wall_mm": 1.5,
+   "web_mm": 1.5,
+   "D_mm": 82.0,
+   "yc": -0.059,
+   "corridor_x0": -0.12,
+   "corridor_x1": 0.0,
+   "stack_mm": 118.6
+  },
+  {
+   "config": "2.0 mm wall + 2.0 mm web",
+   "wall_mm": 2.0,
+   "web_mm": 2.0,
+   "D_mm": 81.0,
+   "yc": -0.059,
+   "corridor_x0": -0.12,
+   "corridor_x1": 0.02,
+   "stack_mm": 117.2
+  },
+  {
+   "config": "3.0 mm wall + 2.0 mm web",
+   "wall_mm": 3.0,
+   "web_mm": 2.0,
+   "D_mm": 80.0,
+   "yc": -0.059,
+   "corridor_x0": -0.13,
+   "corridor_x1": 0.02,
+   "stack_mm": 115.7
+  }
+ ],
+ "thrust_rows": [
+  {
+   "config": "width-only bound (round 59, zero wall)",
+   "D_mm": 84.0,
+   "annulus_m2": 0.010022,
+   "thrust_eta090_N": 80.53,
+   "thrust_eta085_N": 76.51,
+   "thrust_eta092_N": 82.12,
+   "margin_vs_drag_eta090": 0.43,
+   "margin_vs_drag_eta085": 0.3588,
+   "clears_20pct_eta090": true,
+   "clears_20pct_eta085": true,
+   "clears_stress_eta090": false
+  },
+  {
+   "config": "1.0 mm wall + 1.0 mm web",
+   "D_mm": 82.5,
+   "annulus_m2": 0.009629,
+   "thrust_eta090_N": 80.18,
+   "thrust_eta085_N": 76.19,
+   "thrust_eta092_N": 81.76,
+   "margin_vs_drag_eta090": 0.4238,
+   "margin_vs_drag_eta085": 0.3531,
+   "clears_20pct_eta090": true,
+   "clears_20pct_eta085": true,
+   "clears_stress_eta090": false
+  },
+  {
+   "config": "1.5 mm wall + 1.5 mm web",
+   "D_mm": 82.0,
+   "annulus_m2": 0.0095,
+   "thrust_eta090_N": 80.06,
+   "thrust_eta085_N": 76.08,
+   "thrust_eta092_N": 81.64,
+   "margin_vs_drag_eta090": 0.4217,
+   "margin_vs_drag_eta085": 0.3511,
+   "clears_20pct_eta090": true,
+   "clears_20pct_eta085": true,
+   "clears_stress_eta090": false
+  },
+  {
+   "config": "2.0 mm wall + 2.0 mm web",
+   "D_mm": 81.0,
+   "annulus_m2": 0.009244,
+   "thrust_eta090_N": 79.81,
+   "thrust_eta085_N": 75.86,
+   "thrust_eta092_N": 81.38,
+   "margin_vs_drag_eta090": 0.4174,
+   "margin_vs_drag_eta085": 0.3471,
+   "clears_20pct_eta090": true,
+   "clears_20pct_eta085": true,
+   "clears_stress_eta090": false
+  },
+  {
+   "config": "3.0 mm wall + 2.0 mm web",
+   "D_mm": 80.0,
+   "annulus_m2": 0.008991,
+   "thrust_eta090_N": 79.56,
+   "thrust_eta085_N": 75.63,
+   "thrust_eta092_N": 81.13,
+   "margin_vs_drag_eta090": 0.4129,
+   "margin_vs_drag_eta085": 0.343,
+   "clears_20pct_eta090": true,
+   "clears_20pct_eta085": true,
+   "clears_stress_eta090": false
+  }
+ ],
+ "r12_r13": {
+  "p_elec_motor_W": 2700.0,
+  "stage_current_nominal_A": 60.81,
+  "stage_current_sag_A": 61.7,
+  "pack_current_sag_A": 370.19,
+  "terminal_voltage_sag_V": 43.76,
+  "phase_current_nominal_A": 66.1,
+  "phase_current_sag_A": 67.06,
+  "phase_factor": 0.92,
+  "r12_nominal_A": 50.0,
+  "r13_burst_A": 60.0,
+  "over_r13_A": 1.7,
+  "over_r12_A": 10.81,
+  "r13_compliant": false,
+  "r12_compliant": false,
+  "p_r13_ceiling_W": 15984.0,
+  "p_r12_ceiling_W": 13320.0,
+  "p_r13_shaft_W": 13644.0,
+  "p_r13_compliant_per_stage_W": 2636.7,
+  "p_r12_compliant_per_stage_W": 2251.0,
+  "p_r13_compliant_at_44p4V_W": 2664.0,
+  "p_r12_compliant_at_44p4V_W": 2220.0,
+  "thrust_at_r13_ceiling": {
+   "D_mm": 81.0,
+   "eta090_N": 78.87,
+   "eta085_N": 74.96
+  },
+  "thrust_at_r12_ceiling": {
+   "D_mm": 81.0,
+   "eta090_N": 67.01
+  },
+  "thrust_at_r13_compliant": {
+   "D_mm": 81.0,
+   "eta090_N": 78.15,
+   "eta085_N": 74.27
+  },
+  "thrust_at_r12_compliant": {
+   "D_mm": 81.0,
+   "eta090_N": 67.85
+  },
+  "note": "R-12/R-13 cap per-stage current at 50 A nominal / 60 A burst. At 2.7 kW the stage draws 60.81 A at 44.4 V and 61.70 A at pack sag (66.10 / 67.06 A ESC phase at 0.92 phase factor); the nominal value is over R-12 and the sag value is over R-13. Upsizing the ESC does not make the aircraft compliant. The design must either keep 2.7 kW as an owner-accepted exception (revise R-12/R-13 via tools/requirements-lock/accept.ps1) or size the sustained point at <= 60 A (~2628 W/motor on the loaded 12S model, 2664 W at 44.4 V), which still clears C1 at eta 0.90. electrical_solver.json independently reports burst_cap i_motor 60.73 A with within_60A=false and deliverable_cap 2636.8 W/motor."
+ },
+ "verdict": {
+  "duct": "With a 2 mm wall + 2 mm web the largest constant 3-stage duct that fits the compliant body is 81.0 mm, not 85.97 mm (corridor x -0.12..0.02, yc -0.0590). At eta 0.90 it still clears the +20 % requirement: T=79.81 N vs 67.57 N needed (margin +41.7 % over drag). The round-59 'max fitting pair 85.97 mm' is a zero-wall width bound and the new duct station must be sized to the walled fit.",
+  "compliance": "At 2.7 kW/motor the per-stage DC current is 60.8 A nominal / 61.7 A at sag, above the locked R-12 50 A nominal cap and R-13 60 A burst cap. That is a requirements question, not an ESC-selection question. At the R-13-compliant point (2637 W/motor loaded, 2664 W at 44.4 V) the D=81.0 duct still makes 78.15 N at eta 0.90 (need 67.57 N)."
+ },
+ "provenance": {
+  "stl_sha256": "22eec584f5b7c1bf13d265cdfa86185de48923b3fb5731eeb9fdb7c73fd5f574",
+  "inputs": [
+   "master_requirements.md R-12/R-13",
+   "round59_drag_basis.json",
+   "round59_direction_trade.json",
+   "airframe/gripen_print_v24_r01compliant.stl"
+  ],
+  "method": "binary STL parse; largest connected shell; convex-hull cross-section; circle-in-hull clearance; 10 mm station grid"
+ },
+ "limits": [
+  "2-D cross-section screen only; inlet lip, exhaust nozzle and wing/canard carry-through are not cleared",
+  "constant circular duct assumed between stage stations; no CAD rebuild",
+  "wall/web allowances are design choices (1-3 mm), not measured",
+  "thrust is the validated actuator-disk model at eta 0.85-0.92; stage eta is unmeasured",
+  "drag basis 56.31 N is build-up + measured duct, not CFD force"
+ ]
+}

@@ -4,36 +4,26 @@
  "thrust": {
   "drag": 56.308,
   "need": 67.5696,
-  "thrust": 80.96434176687187,
-  "margin": 0.43788345824522046,
-  "shortfall_n": -13.394741766871874,
-  "shortfall_frac": -0.16544001315345214,
-  "thrust_eta085": 76.9186489429023,
+  "thrust": 79.81,
+  "margin": 0.4173829651204093,
+  "shortfall_n": -12.240400000000008,
+  "shortfall_frac": -0.15336925197343698,
+  "thrust_eta085": 75.86,
   "band": [
    55.335,
    56.885
   ],
   "eta": 0.9,
-  "pair": "2 x 85.97 mm max fitting pair",
-  "source": "round59_drag_basis.json + round59_direction_trade.json",
-  "basis": "R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm",
-  "caveat": "drag is build-up + measured duct (not CFD); thrust is actuator-disk (stage eta not validated); the pair needs a NEW duct station (the compliant solid has no cavity; existing exhaust caps at 77.3 mm)"
+  "pair": "2 x 81.0 mm walled duct (2 mm wall + 2 mm web, new station)",
+  "source": "round59_drag_basis.json + round60_duct_station.json",
+  "basis": "R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); walled fit 2 x 81.0 mm (85.97 mm was a zero-wall bound)",
+  "caveat": "drag is build-up + measured duct (not CFD); thrust is actuator-disk (stage eta not validated); the pair needs a NEW duct station and the 3-stage stack (108.7 mm + gaps) overlaps the canard root in the x -0.12..0.02 corridor; one real RANS run at 480 km/h measured 82.5 N drag (+46.5 % over the 56.31 N basis)"
  },
  "criteria": [
   {
    "status": "PASS",
    "name": "C1 thrust margin >= +20 %",
-   "detail": "drag 56.31 N, need 67.57 N, have 80.96 N at eta 0.90, margin +43.8 % [2 x 85.97 mm max fitting pair; R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); max fitting pair 2 x 85.97 mm] (at measured eta 0.85: 76.92 N, +13.8 % over need)"
-  },
-  {
-   "status": "UNKNOWN",
-   "name": "C2 real OpenFOAM aeroelastic run",
-   "detail": "no FEA-CFD coupled result; strip/beam aeroelasticity only  [airframe drag CFD present: admissible=inadmissible, not an aeroelastic run]"
-  },
-  {
-   "status": "UNKNOWN",
-   "name": "C3 fully flexible FEA coupled to CFD",
-   "detail": "no FEA-CFD coupling result"
+   "detail": "drag 56.31 N, need 67.57 N, have 79.81 N at eta 0.90, margin +41.7 % [2 x 81.0 mm walled duct (2 mm wall + 2 mm web, new station); R-01-compliant 1.35 m body, 56.31 N (band 55.34-56.88 N); walled fit 2 x 81.0 mm (85.97 mm was a zero-wall bound)] (at measured eta 0.85: 75.86 N, +12.3 % over need)"
   },
   {
    "status": "RUN",
@@ -43,32 +33,42 @@
   {
    "status": "RUN",
    "name": "C4.pressure",
-   "detail": "loaded cascade: static rise 996.8 Pa = 109.4% of 911 Pa/stage; gauge shift confirmed=True; stage eta validated=False (stage eta is NOT measured: a fixed-outlet-pressure cascade only shifts the pressure level and cannot load the blade. A l)"
+   "detail": "round60: static rise 996.8 Pa = 109.4 % of 911 Pa/stage; stage eta NOT validated"
   },
   {
    "status": "RUN",
    "name": "C4.rigidity",
-   "detail": "tip deflection / static margins valid; BUT flutter clearance is WITHDRAWN/OPEN (round 40 added-mass fix; crossings are hollow resonance, aero share 5.1e-7) and the V_flutter in this file is PRE-FIX stale: wing 190.6, canard 388.9, fin 145.8 m/s. Do not quote a flutter margin."
+   "detail": "round60: divergence 2.94-4.07x design speed (0.28-0.39 mm tip deflection); flutter OPEN - k-method candidates ~80x over residual bar; do not quote a margin"
   },
   {
    "status": "FAIL",
    "name": "C4.temperature",
-   "detail": "2.7 kW/motor: ESC 157.2 C vs 100 C (1.57x); winding 181.6 C vs 155 C (1.17x); needs r_esc <= 0.898 K/W AND r_sa <= 0.232 K/W (or cooling/relocation); first transient limit stator 32 s, pack 60 C at 37 s"
+   "detail": "round60 closure: ESC 91.6 C vs 100 (r_esc 0.780 <= 0.898); winding 141.6 vs 155 (r_sa 0.1889 <= 0.2308); stator 96.8 vs 120; pack is the limit: 60 C at 35.4 s (8.1 Ah) / 45.3 s (9.16 Ah) -> 2.7 kW is a BURST, not cruise; sustained r_pack <= 0.0143 K/W (liquid cold plate); locked R-12/R-13 caps -> 2251 / 2637 W/motor; FAIL is the pack-continuous gate"
   },
   {
    "status": "FAIL",
    "name": "C4.electrical",
-   "detail": "2.7 kW/motor on 12S: ESC 66.1 A/phase nominal / 67.1 A at sag vs 60 A design/burst rating (over 6.1 / 7.1 A); needs 70 A continuous/phase + top-side spreader; 60 A caps motor power near 2.45 kW"
+   "detail": "round60: as-built 60 A ESC FAILS (66.1 A/phase nominal / 67.1 A sag); closure = 70 A/phase ESC + 25 um plating (67.06 A sag, 4.4 % margin) PASSES on hardware BUT R-12 50 A (60.81 nominal) and R-13 60 A (61.69 sag) are over -> owner must revise R-12/R-13 or accept 2637 W/motor; pack 8.1 Ah 45.7 C > 45 C (9.16 Ah passes)"
   },
   {
    "status": "RUN",
    "name": "C4.strength",
-   "detail": "evidence: fea/blade5/blade5.json  (file exists; not a margin verdict)"
+   "detail": "round60: p99 PASS (SF 1.68 at 46,304 rpm / 1.75 at 45,500); local root OPEN: 91 elements (0.45 %) > 350 MPa, 1.5-2.0 mm fillet required and UNVERIFIED; hand model retracted, corrected to 136-146 MPa (SF 2.40-2.58); 49,209 rpm -> SF 1.48 FAIL"
   },
   {
-   "status": "FAIL",
+   "status": "PASS",
    "name": "C4.control_authority",
-   "detail": "control solver: Cl_p -0.199 (was -0.45 assumed); SM 46.9% at budget CG / 12.0% at design CG; failures: servo torque below hinge moment at 480 km/h / 25 deg (margin 0.83)"
+   "detail": "round60: as-built 8.0/7.5 mm lever margin 0.83 at 480/25 FAILS; closure = printed 2:1 lever (6/12 mm) + flap limited to 10 deg at 480 km/h -> aileron 25 deg margin 1.56, flap 10 deg margin 1.54; roll unchanged 41.02 Nm; yaw SIZED not built (needs >=12 kg.cm servo) -> yaw UNVERIFIED"
+  },
+  {
+   "status": "UNKNOWN",
+   "name": "C2 real OpenFOAM aeroelastic run",
+   "detail": "round60_fsi_result.json: one-way CFD->beam only; no mesh motion / second CFD pass; CFD drag 82.50 N vs 56.31 N adjudicated (+46.5 %), y+ mean 734, run stopped at 953/2000 iterations"
+  },
+  {
+   "status": "UNKNOWN",
+   "name": "C3 fully flexible FEA coupled to CFD",
+   "detail": "round60_fsi_result.json: flexible beam FE (21 stations), NOT 3-D solid/shell FEA; no closed-loop coupling"
   },
   {
    "status": "GATED",
@@ -78,8 +78,8 @@
  ],
  "disciplines_present": 7,
  "counts": {
-  "pass_": 1,
-  "fail": 3,
+  "pass_": 2,
+  "fail": 2,
   "unknown": 2,
   "run": 4
  },

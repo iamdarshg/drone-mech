@@ -1,0 +1,546 @@
+{
+ "round": 60,
+ "title": "Thermal and electrical closure at 2.7 kW/motor",
+ "design": {
+  "esc": {
+   "rating_A_continuous_per_phase": 70.0,
+   "fet": "6 x IPTC014N10NM5 TOLT per channel (unchanged)",
+   "sink_area_m2": 0.037,
+   "sink_h_eff_W_m2K": 300.0,
+   "theta_tim_spreader_K_W": 0.04,
+   "theta_board_K_W": 0.1301,
+   "r_esc_K_W": 0.7805,
+   "Tj_C": 96.4,
+   "copper_plating_um": 25.0,
+   "copper_capacity_A": 90.4
+  },
+  "motor": {
+   "can": "36 mm x 60 mm + 14-fin aluminium collar (6 mm fins, 60 mm long)",
+   "h_can_W_m2K": 359.7,
+   "h_fin_W_m2K": 215.8,
+   "fin_efficiency": 0.975,
+   "a_can_m2": 0.00882,
+   "a_fin_m2": 0.01008,
+   "conductance_W_K": 5.293,
+   "r_sa_K_W": 0.1889
+  },
+  "pack": {
+   "burst": "12S 8.1 Ah (45.7 C <= 90 C burst)",
+   "continuous": "12S 9.16 Ah (39.8 C <= 45 C), +0.325 kg"
+  },
+  "added_mass_kg": {
+   "collars": 0.19,
+   "esc_sink": 0.3,
+   "pack_9p16_extra": 0.325
+  }
+ },
+ "electrical": {
+  "design_point_W_motor": 2700.0,
+  "design_point_W_total": 16200.0,
+  "bus_current_nominal_A": 60.811,
+  "bus_current_sag_8p1Ah_A": 61.694,
+  "bus_current_sag_9p16Ah_A": 60.754,
+  "phase_current_nominal_A": 66.099,
+  "phase_current_sag_8p1Ah_A": 67.059,
+  "phase_current_sag_9p16Ah_A": 66.037,
+  "r12_A": 50.0,
+  "r13_A": 60.0,
+  "r12_over_by_A": 10.811,
+  "r12_over_pct": 21.62,
+  "r13_over_by_A_nominal": 0.811,
+  "r13_over_by_A_sag": 1.694,
+  "r13_over_pct_sag": 2.82,
+  "esc_rating_A": 60.0,
+  "esc_over_by_A_nominal": 6.099,
+  "esc_over_by_A_sag": 7.059,
+  "esc_required_A": 70.0,
+  "esc_required_margin_pct": 4.39,
+  "copper_worst_A_at_18um": 65.1,
+  "copper_short_A_nominal": 0.999,
+  "copper_short_A_sag": 1.959,
+  "copper_new_A_at_25um": 90.42,
+  "copper_new_margin_pct": 34.83,
+  "pack_c_rate_8p1Ah": 45.7,
+  "pack_c_rate_9p16Ah": 39.8,
+  "pack_c_cont": 45.0,
+  "pack_c_burst": 90.0,
+  "pack_8p1_within_45C_cont": false,
+  "pack_8p1_within_90C_burst": true,
+  "pack_9p16_within_45C_cont": true,
+  "bec_15A_rail": "FAIL as built (3.7 A worst / 8.4 A median); needs /5V trunk + stitching vias"
+ },
+ "thermal": {
+  "baseline": {
+   "name": "baseline_2700W",
+   "r_sa_K_W": 0.3152,
+   "r_esc_K_W": 1.7,
+   "steady_C": {
+    "winding": 181.85,
+    "stator": 137.05,
+    "esc": 157.16,
+    "pack": 10341.68,
+    "hub": 36.55,
+    "blade": 36.37,
+    "airframe": 34.13
+   },
+   "worst_node": "esc",
+   "worst_C": 157.16,
+   "worst_allowable_C": 100.0,
+   "worst_ratio": 1.572,
+   "design_pass": false,
+   "first_limit_node": "stator",
+   "first_limit_s": 32.02,
+   "pack_limit_s": 35.42,
+   "sources_W": {
+    "q_cu": 81.45,
+    "q_iron": 242.55,
+    "q_esc": 71.28,
+    "q_pack": 2456.35,
+    "total_nonpack_W": 2371.68
+   },
+   "air_model": {
+    "recovery": 0.85,
+    "ram_rise_K": 8.849,
+    "duct_rise_K": 2.134,
+    "fan_work_rise_K": 6.221,
+    "T_duct_air_C": 35.983,
+    "T_skin_air_C": 32.522
+   }
+  },
+  "design_8p1Ah": {
+   "name": "design_2700W_8p1Ah",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.7805,
+   "steady_C": {
+    "winding": 141.61,
+    "stator": 96.81,
+    "esc": 91.62,
+    "pack": 10341.68,
+    "hub": 36.09,
+    "blade": 36.05,
+    "airframe": 33.95
+   },
+   "worst_node": "esc",
+   "worst_C": 91.62,
+   "worst_allowable_C": 100.0,
+   "worst_ratio": 0.916,
+   "design_pass": false,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42,
+   "sources_W": {
+    "q_cu": 81.45,
+    "q_iron": 242.55,
+    "q_esc": 71.28,
+    "q_pack": 2456.35,
+    "total_nonpack_W": 2371.68
+   },
+   "air_model": {
+    "recovery": 0.85,
+    "ram_rise_K": 8.849,
+    "duct_rise_K": 2.134,
+    "fan_work_rise_K": 6.221,
+    "T_duct_air_C": 35.983,
+    "T_skin_air_C": 32.522
+   }
+  },
+  "design_9p16Ah": {
+   "name": "design_2700W_9p16Ah",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.7805,
+   "steady_C": {
+    "winding": 140.25,
+    "stator": 96.81,
+    "esc": 91.62,
+    "pack": 9147.35,
+    "hub": 36.09,
+    "blade": 36.05,
+    "airframe": 33.95
+   },
+   "worst_node": "esc",
+   "worst_C": 91.62,
+   "worst_allowable_C": 100.0,
+   "worst_ratio": 0.916,
+   "design_pass": false,
+   "first_limit_node": "pack",
+   "first_limit_s": 45.3,
+   "pack_limit_s": 45.3,
+   "sources_W": {
+    "q_cu": 78.99,
+    "q_iron": 245.01,
+    "q_esc": 71.28,
+    "q_pack": 2171.99,
+    "total_nonpack_W": 2371.68
+   },
+   "air_model": {
+    "recovery": 0.85,
+    "ram_rise_K": 8.849,
+    "duct_rise_K": 2.134,
+    "fan_work_rise_K": 6.221,
+    "T_duct_air_C": 35.983,
+    "T_skin_air_C": 32.522
+   }
+  },
+  "thresholds_8p1Ah": {
+   "r_sa_for_winding_155_C": 0.2308,
+   "r_sa_for_stator_120_C": 0.2616,
+   "r_esc_for_esc_100_C": 0.8981
+  },
+  "thresholds_9p16Ah": {
+   "r_sa_for_winding_155_C": 0.2351,
+   "r_sa_for_stator_120_C": 0.2616,
+   "r_esc_for_esc_100_C": 0.8981
+  },
+  "r13_compliant_point": {
+   "p_motor_W": 2636.7,
+   "bus_per_motor_A": 59.998,
+   "phase_A": 65.215,
+   "c_rate_8p1Ah": 44.4,
+   "steady_8p1Ah": {
+    "winding": 137.7,
+    "stator": 95.33,
+    "esc": 90.27,
+    "pack": 9782.08,
+    "hub": 36.03,
+    "blade": 36.0,
+    "airframe": 33.92
+   },
+   "steady_9p16Ah": {
+    "winding": 136.46,
+    "stator": 95.33,
+    "esc": 90.27,
+    "pack": 8662.07,
+    "hub": 36.03,
+    "blade": 36.0,
+    "airframe": 33.92
+   },
+   "pack_limit_s_8p1Ah": 37.44,
+   "pack_limit_s_9p16Ah": 47.84,
+   "first_limit_node": "pack",
+   "first_limit_s": 37.44,
+   "note": "R-13-compliant 60 A/stage = 2636.7 W/motor on the loaded model (2664 W at the 44.4 V convention). Fits the 70 A/phase ESC with 3.1 A margin; R-12 (50 A) is still over by 10.0 A."
+  }
+ },
+ "sensitivity": [
+  {
+   "case": "eta_motor 0.90",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 131.19,
+   "stator_C": 86.39,
+   "esc_C": 92.6,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "eta_motor 0.86",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 152.03,
+   "stator_C": 107.23,
+   "esc_C": 90.64,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "T_amb 35 C",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 151.61,
+   "stator_C": 106.81,
+   "esc_C": 101.62,
+   "first_limit_node": "pack",
+   "first_limit_s": 25.28,
+   "pack_limit_s": 25.28
+  },
+  {
+   "case": "r_sa +20 %",
+   "r_sa_K_W": 0.2267,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 153.68,
+   "stator_C": 108.88,
+   "esc_C": 91.62,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "r_esc +20 %",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 0.9366,
+   "winding_C": 141.61,
+   "stator_C": 96.81,
+   "esc_C": 102.75,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "can 50x70 (CB)",
+   "r_sa_K_W": 0.2015,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 145.63,
+   "stator_C": 100.83,
+   "esc_C": 91.62,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "can 45x70 (CB)",
+   "r_sa_K_W": 0.2244,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 152.95,
+   "stator_C": 108.15,
+   "esc_C": 91.62,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "r_sa baseline 0.3152",
+   "r_sa_K_W": 0.3152,
+   "r_esc_K_W": 0.7805,
+   "winding_C": 181.85,
+   "stator_C": 137.05,
+   "esc_C": 91.62,
+   "first_limit_node": "stator",
+   "first_limit_s": 32.02,
+   "pack_limit_s": 35.42
+  },
+  {
+   "case": "r_esc baseline 1.70",
+   "r_sa_K_W": 0.1889,
+   "r_esc_K_W": 1.7,
+   "winding_C": 141.61,
+   "stator_C": 96.81,
+   "esc_C": 157.16,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42,
+   "pack_limit_s": 35.42
+  }
+ ],
+ "pack_vs_power": [
+  {
+   "ah": 8.1,
+   "p_motor_W": 2700.0,
+   "c_rate": 45.7,
+   "pack_limit_s": 35.42,
+   "first_limit_node": "pack",
+   "first_limit_s": 35.42
+  },
+  {
+   "ah": 8.1,
+   "p_motor_W": 2636.7,
+   "c_rate": 44.4,
+   "pack_limit_s": 37.44,
+   "first_limit_node": "pack",
+   "first_limit_s": 37.44
+  },
+  {
+   "ah": 8.1,
+   "p_motor_W": 2400.0,
+   "c_rate": 39.8,
+   "pack_limit_s": 46.6,
+   "first_limit_node": "pack",
+   "first_limit_s": 46.6
+  },
+  {
+   "ah": 8.1,
+   "p_motor_W": 2220.0,
+   "c_rate": 36.5,
+   "pack_limit_s": 55.68,
+   "first_limit_node": "pack",
+   "first_limit_s": 55.68
+  },
+  {
+   "ah": 8.1,
+   "p_motor_W": 2000.0,
+   "c_rate": 32.4,
+   "pack_limit_s": 70.46,
+   "first_limit_node": "pack",
+   "first_limit_s": 70.46
+  },
+  {
+   "ah": 9.16,
+   "p_motor_W": 2700.0,
+   "c_rate": 39.8,
+   "pack_limit_s": 45.3,
+   "first_limit_node": "pack",
+   "first_limit_s": 45.3
+  },
+  {
+   "ah": 9.16,
+   "p_motor_W": 2636.7,
+   "c_rate": 38.7,
+   "pack_limit_s": 47.84,
+   "first_limit_node": "pack",
+   "first_limit_s": 47.84
+  },
+  {
+   "ah": 9.16,
+   "p_motor_W": 2400.0,
+   "c_rate": 34.8,
+   "pack_limit_s": 59.3,
+   "first_limit_node": "pack",
+   "first_limit_s": 59.3
+  },
+  {
+   "ah": 9.16,
+   "p_motor_W": 2220.0,
+   "c_rate": 31.9,
+   "pack_limit_s": 70.7,
+   "first_limit_node": "pack",
+   "first_limit_s": 70.7
+  },
+  {
+   "ah": 9.16,
+   "p_motor_W": 2000.0,
+   "c_rate": 28.4,
+   "pack_limit_s": 89.18,
+   "first_limit_node": "pack",
+   "first_limit_s": 89.18
+  }
+ ],
+ "mass_and_tw": {
+  "area_m2": 0.009244,
+  "static_thrust_power_closure_N": 201.52,
+  "static_thrust_actuator_disk_N": 151.94,
+  "r04_note": "power_closure basis stays >2.0 with the full package; the conservative actuator-disk bound at 81 mm drops below 2.0 even at baseline (2.046) - the closure accelerates that.",
+  "rows": [
+   {
+    "case": "baseline 8.1 Ah",
+    "auw_kg": 7.571,
+    "tw_power_closure_basis": 2.713,
+    "tw_actuator_disk_bound": 2.046
+   },
+   {
+    "case": "+ motor collars",
+    "auw_kg": 7.761,
+    "tw_power_closure_basis": 2.647,
+    "tw_actuator_disk_bound": 1.996
+   },
+   {
+    "case": "+ collars + ESC sink",
+    "auw_kg": 8.061,
+    "tw_power_closure_basis": 2.548,
+    "tw_actuator_disk_bound": 1.921
+   },
+   {
+    "case": "+ 9.16 Ah pack",
+    "auw_kg": 7.896,
+    "tw_power_closure_basis": 2.601,
+    "tw_actuator_disk_bound": 1.962
+   },
+   {
+    "case": "+ collars + sink + 9.16 Ah",
+    "auw_kg": 8.386,
+    "tw_power_closure_basis": 2.449,
+    "tw_actuator_disk_bound": 1.847
+   }
+  ]
+ },
+ "gates": [
+  {
+   "gate": "E-ESC-rating",
+   "status": "PASS",
+   "detail": "phase 67.06 A sag vs 70 A continuous/phase design (4.4 % margin); 60 A rating is over by 7.06 A"
+  },
+  {
+   "gate": "E-copper",
+   "status": "PASS",
+   "detail": "25 um plating -> 90.4 A worst phase vs 67.06 A sag (34.8 % margin); 18 um was 65.1 A, short 1.96 A"
+  },
+  {
+   "gate": "E-R12",
+   "status": "FAIL",
+   "detail": "2.7 kW = 60.81 A/stage at 44.4 V vs locked R-12 50 A (over 10.81 A, 21.6 %)"
+  },
+  {
+   "gate": "E-R13",
+   "status": "FAIL",
+   "detail": "2.7 kW = 61.69 A/stage at sag vs locked R-13 60 A (over 1.69 A, 2.8 %)"
+  },
+  {
+   "gate": "E-pack-C-rate-8p1Ah",
+   "status": "FAIL",
+   "detail": "8.1 Ah: 45.7 C at 2.7 kW vs 45 C continuous (within 90 C burst)"
+  },
+  {
+   "gate": "E-pack-C-rate-9p16Ah",
+   "status": "PASS",
+   "detail": "9.16 Ah: 39.8 C at 2.7 kW vs 45 C continuous"
+  },
+  {
+   "gate": "T-ESC",
+   "status": "PASS",
+   "detail": "ESC 91.6 C vs 100 C (r_esc 0.781 <= 0.8981 K/W); Tj 96.4 C vs 150 C"
+  },
+  {
+   "gate": "T-winding",
+   "status": "PASS",
+   "detail": "winding 141.6 C vs 155 C (r_sa 0.1889 <= 0.2308 K/W)"
+  },
+  {
+   "gate": "T-stator",
+   "status": "PASS",
+   "detail": "stator 96.8 C vs 120 C (r_sa 0.1889 <= 0.2616 K/W)"
+  },
+  {
+   "gate": "T-structure",
+   "status": "PASS",
+   "detail": "hub 36.1 / blade 36.0 / airframe 34.0 C vs 120 / 120 / 60 C"
+  },
+  {
+   "gate": "T-pack-transient-30s",
+   "status": "PASS",
+   "detail": "pack 60 C at 35.4 s (8.1 Ah) / 45.3 s (9.16 Ah); clears a 30 s burst and is now the first transient limit (round 59: stator 32.0 s). R-13 does not state a burst duration - this assumes <= 30 s."
+  },
+  {
+   "gate": "T-pack-continuous-2p7kW",
+   "status": "FAIL",
+   "detail": "pack cannot hold 2.7 kW beyond 35.4 s (8.1 Ah) / 45.3 s (9.16 Ah): 60 C reached; 2.7 kW is a burst, not a cruise point"
+  }
+ ],
+ "r12_r13_conflict": {
+  "flag": true,
+  "statement": "At 2.7 kW/motor on 12S the stage draws 60.81 A nominal / 61.69 A at sag, over the locked R-12 (50 A) and R-13 (60 A) ceilings. No ESC or cooling change can alter this; the owner must either revise R-12/R-13 (e.g. 65 A nominal / 70 A burst) or accept 2.7 kW as a dash exception. The R-13-compliant point is 2636.7 W/motor (60 A/stage) and still clears C1 at 81 mm."
+ },
+ "verdict": {
+  "thermal_steady": "PASS with the closure package (winding 141.6, stator 96.8, ESC 91.6 C at 2700 W, 8.1 Ah)",
+  "thermal_transient": "pack is the residual limit: 60 C at 35.4 s (8.1 Ah) / 45.3 s (9.16 Ah); 2.7 kW is a burst, not a cruise point",
+  "electrical_hardware": "PASS with 70 A/phase ESC + 25 um plating; BEC 15 A rail still FAIL as built",
+  "requirements": "R-12 and R-13 FAIL at 2.7 kW on 12S - owner decision required",
+  "mass": "closure adds ~0.82 kg (0.19 collars + 0.30 ESC sinks + 0.325 pack) -> AUW 7.571 -> 8.386 kg. T/W on power_closure's static basis 2.71 -> 2.45 (passes R-04); on the conservative actuator-disk bound at 81 mm/eta 0.90 it falls 2.046 -> 1.847 (R-04 risk on that basis)."
+ },
+ "assumptions": [
+  "eta_motor 0.88 and eta_esc 0.97 are assumed (round-59 convention); q_esc = 71.28 W/motor at 2700 W",
+  "Churchill-Bernstein crossflow over the can at Va = 164.34 m/s (duct air); h_fin = 0.6 x h_can assumed for the finned collar",
+  "ESC sink: 0.037 m2 finned Al per ESC (0.22 m2 total, ~0.30 kg), h_eff = 300 W/m2K (flat-plate correlation at 164 m/s gives ~450 W/m2K; 300 is conservative for a finned channel), TIM+spreader 0.04 K/W",
+  "T_duct = 35.95 C (25 C + ram 8.85 K + duct heat 2.13 K); ESC node limit 100 C is the solver's assumed headroom, Tj limit 150 C is the design target",
+  "pack thermal: lumped node, r_pack(thermal) = 4.20 K/W to ambient; 60 C limit; 8.1 Ah pack mass 2.4795 kg, 9.16 Ah 2.805 kg at 145 Wh/kg",
+  "can/pod geometry: a 48 mm pod (36 mm can + 2 x 6 mm fins) in an 81 mm duct blocks ~31 % of the fan annulus area at the pod station; not modelled in the thermal network and must be checked in the duct CFD",
+  "static T/W uses the actuator-disk bound at 81 mm pair, eta 0.90, rho 1.225"
+ ],
+ "limits": [
+  "2-D/1-D thermal network, not CFD; the pod blockage and the ESC sink drag are not modelled",
+  "the ESC sink mass and collar mass are estimates from geometry, not weighed parts",
+  "the 70 A continuous rating is a re-gate of the rev_b board with the spreader and sink; no 70 A continuous bench soak exists",
+  "the pack 60 C time is a lumped model; no pack cooling is modelled",
+  "R-12/R-13 conflict is a requirements issue, not a hardware one"
+ ],
+ "provenance": {
+  "thermal_solver.py": "4ac62f5047a6fca079e1436994c178922404d2265f3a940d4494f607a778aaae",
+  "thermal_solver.json": "536d2f423e5934dc4812b23226ac6a5c014ebdd5955f7da0ce97ba9fcb81a22b",
+  "electrical_solver.json": "f77673f9eabb89b1b0756693c51585868a47166b44d9f42440d4e26ddbbe9b53",
+  "round59_hardware_gates.json": "3c610e8ee25cbbbe2dce771bd27940345a1af1eb52d30251cf73c2b827d95755",
+  "round60_duct_station.json": "e9b50780e655b586d44d1df8748b98b560c70dca6f29789c147ff894e1980eca",
+  "power_closure.json": "764c2c44dee9975f98111880295638d2f73614764397415b874bf69562f01531",
+  "REPORT.md": "7fceb836f6e3cfdab4646209439417a4dd98400c1fa087d526e830b0c85e65a5",
+  "04_current.json": "3f4de79267b136fc900136d7135cc28514a4865568e4482c6b9a56124a8369be",
+  "ESC_CURRENT_CEILING.md": "0a92f81f8ce1f580b811e553843c0ca48a034ce4b3f7eb0c98aef2e18ba96924",
+  "DEFECTS.md": "8106400dc5a04198b1a713085ab9c5bd570f66d988e9e8a460f7875cfdea74fd"
+ }
+}

@@ -1,0 +1,261 @@
+{
+ "round": 60,
+ "title": "Blade-root strength adjudication for the 2.7 kW design",
+ "allowable_MPa": 350.0,
+ "sf_required": 1.5,
+ "adjudication": {
+  "owning_statistic": "p99 of the von Mises field (corrected spin axis)",
+  "peak_admissible": false,
+  "peak_status": "inadmissible as a design stress (singular wedge corner, mesh- and clamp-dependent)",
+  "peak_note": "The peak tracks the element size and the clamp edge, not the load: 1562.3 MPa (s0, 4527 tets) -> 3086.6 MPa (s1, 20378 tets) while the local element size halves; the clamp-depth sweep gives 3087 -> 5102 -> 11375 MPa as the clamp moves to 1.5 mm. A 12 deg TE wedge at the root is a sigma ~ r^-p singularity; no mesh can sign it off. The fix is geometric (fillet), not a refinement.",
+  "evidence": {
+   "p_implied": 1.0178145261872666,
+   "el_ratio": 1.9522684609847272,
+   "peak_s0": 1562.3235312138872,
+   "peak_s1": 3086.642534246862,
+   "peak_ratio": 1.975674354625265,
+   "p99_s0": 204.3861583992472,
+   "p99_s1": 200.54055918591752,
+   "p99_ratio": 0.9811846396867164,
+   "clamp_sweep": {
+    "0.6": {
+     "peak": 3086.642534246862,
+     "peak_xroot_mm": 1.3474843499999984,
+     "p99": 200.54055918591752,
+     "over350": 91
+    },
+    "1.0": {
+     "peak": 5102.2146292069465,
+     "peak_xroot_mm": 1.3474843499999984,
+     "p99": 218.38268500871845,
+     "over350": 100
+    },
+    "1.5": {
+     "peak": 11375.419279799338,
+     "peak_xroot_mm": 1.4974217500000009,
+     "p99": 217.5686734701175,
+     "over350": 73
+    },
+    "2.0": {
+     "peak": 691.167786395064,
+     "peak_xroot_mm": 3.254047625,
+     "p99": 102.09083020104984,
+     "over350": 8
+    },
+    "2.5": {
+     "peak": 778.7346789900657,
+     "peak_xroot_mm": 3.254047625,
+     "p99": 84.82794692430454,
+     "over350": 3
+    },
+    "3.0": {
+     "peak": 1111.6882455168266,
+     "peak_xroot_mm": 2.971762925,
+     "p99": 78.76664915173278,
+     "over350": 2
+    }
+   },
+   "te_wedge_deg": 11.993472154215421,
+   "over350_cluster": {
+    "te": 79,
+    "midspan": 11,
+    "le": 1
+   },
+   "over350_max_away_1p0_mm": 2320.803411640353,
+   "over350_max_away_1_5_mm": 2320.803411640353,
+   "over350_note": "91/20378 elements (0.45%) exceed 350 MPa; 79 sit at the TE corner, 11 at mid-span of the root transition and 1 at the LE corner. Even excluding d<1.5 mm from the TE line one element still reaches 2320.8 MPa, so the raiser is the whole root transition, not only the TE."
+  }
+ },
+ "fea": {
+  "solver": "CalculiX 2.21 (ccx), C3D4, CalculiX 2.21 C3D4, CENTRIF body load + GRAV + 25 N axial thrust (DOF 3) + 9.6 K thermal, clamp root x-root < 0.6 mm",
+  "spin_axis": "Z (rotor axis)",
+  "aero_dof": 3,
+  "mesh_s0_tets": 4527,
+  "mesh_s1_tets": 20378,
+  "s0": {
+   "peak": 1562.3235312138872,
+   "p99": 204.3861583992472,
+   "p95": 118.93371537148874,
+   "median": 27.118383873950595,
+   "sf_p99": 1.7124447308036939
+  },
+  "s1": {
+   "peak": 3086.642534246862,
+   "p99": 200.54055918591752,
+   "p95": 129.2267328635058,
+   "median": 25.80628634710572,
+   "sf_p99": 1.7452828565992047
+  },
+  "sf_p99_range": [
+   1.7124447308036939,
+   1.7452828565992047
+  ],
+  "own_sf_p99": 1.7452828565992047,
+  "own_sf_p99_s0": 1.7124447308036939
+ },
+ "design_case": {
+  "point": "6 x 2700 W electrical, 12S, 480 km/h, 3 stages/duct, 8 blades stage 1",
+  "rpm": 46304.0,
+  "fea_baseline_rpm": 45500.0,
+  "rpm_upper_bound": 49208.9,
+  "rpm_note": "The 2.7 kW, 480 km/h stage-1 rpm is 46,304 from the staged continuity solver (staged_duct.json: stage 1 rpm 46303.74, B=8, T=11.70 N/blade, local Va=168.69 m/s) and 46,299 from power_closure.json (46299.36). Round 59's 49,208.9 rpm comes from matching a measured tip Mach of 0.796 at D=87.6 mm with Va=149.77 m/s; the continuity-solved stage-1 inflow is 168.69 m/s, which puts the same 0.796 tip Mach at ~46,300 rpm. The FEA decks run at 45,500 rpm, which is neither the design point nor the upper bound -- it is the bench/mesh anchor. All three are solved on the s1 mesh so the status is not hidden behind an rpm choice.",
+  "staged_stage1": {
+   "rpm": 46303.74,
+   "B": 8,
+   "thrust_per_blade_N": 11.7,
+   "Va_local_m_s": 168.69
+  },
+  "power_closure_stage1_rpm": 46299.36,
+  "rpm_sensitivity": {
+   "45500": {
+    "rpm": 45500.0,
+    "label": "45,500 rpm: FEA / bench baseline",
+    "n": 20378,
+    "peak": 3086.642534246862,
+    "p99": 200.54055918591752,
+    "p95": 129.2267328635058,
+    "median": 25.80628634710572,
+    "over350": 91,
+    "sf_p99": 1.7452828565992047,
+    "sf_peak": 0.1133918152544994,
+    "pass_p99": true
+   },
+   "46304": {
+    "rpm": 46304.0,
+    "label": "46,304 rpm: 2.7 kW 480 km/h design point",
+    "n": 20378,
+    "peak": 3196.499909850803,
+    "p99": 207.97930829582273,
+    "p95": 133.8531087664377,
+    "median": 26.717798673588174,
+    "over350": 94,
+    "sf_p99": 1.6828597174781053,
+    "sf_peak": 0.10949476298165649,
+    "pass_p99": true
+   },
+   "49209": {
+    "rpm": 49209.0,
+    "label": "49,209 rpm: round-59 conservative upper bound",
+    "n": 20378,
+    "peak": 3609.5352613498744,
+    "p99": 236.1633058813648,
+    "p95": 150.59530974123146,
+    "median": 30.075780005262423,
+    "over350": 101,
+    "sf_p99": 1.4820253243567838,
+    "sf_peak": 0.09696539156930382,
+    "pass_p99": false
+   }
+  },
+  "aero_load_note": "The decks apply 25 N per blade (all blade nodes, DOF 3). The 480 km/h stage-1 blade thrust is 11.7 N, so 25 N is ~2.1x conservative. The attribution run drops aero: p99 231.5 -> 235.7 MPa (+3.4% on p99 vs centrifugal). Not decisive; retained as a conservative bound."
+ },
+ "hand_model": {
+  "retracted": {
+   "source": "blade_root_stress.json",
+   "combined_MPa": 203.46401082218117,
+   "bending_MPa": 188.64194548000768,
+   "tension_MPa": 14.822065342173486,
+   "section_mm": {
+    "chord": 21.9,
+    "thickness": 2.0147999999999997,
+    "area_mm2": 44.12412
+   },
+   "platform_t_req_mm": 3.0221999999999998,
+   "status": "RETRACTED",
+   "why": "Used the mid-span chord (21.9 mm) instead of the real root loop, treated the root moment as a scalar and applied a flat-plate offset; the 'root platform >= 3.02 mm' followed from a 44.1 mm2 rectangular section the blade does not have (real root loop A = 10.6 mm2). Do not quote either number."
+  },
+  "corrected": {
+   "method": "Linear axial-stress field on the real root loop, exact polygon moments (A, Cy, Cz, Iy, Iz, Iyz), moments taken about the cut centroid, solved in the global (y,z) frame and verified by integrating the stress back to N, My, Mz (residual 5.7e-14).",
+   "root_cut_max_MPa": 145.6436243150759,
+   "root_cut_min_MPa": 135.64366101047767,
+   "cuts": {
+    "12.00": {
+     "A_mm2": 10.568727645543426,
+     "N_N": 666.5267542701491,
+     "My_Nmm": 293.15079031442747,
+     "Mz_Nmm": -221.54034382035292,
+     "max_MPa": 135.64366101047767,
+     "at_yz": [
+      3.0604243299902203,
+      8.648859596247924
+     ]
+    },
+    "12.50": {
+     "A_mm2": 10.449769071039604,
+     "N_N": 664.6776721422556,
+     "My_Nmm": 299.3156793806582,
+     "Mz_Nmm": -237.75226898398674,
+     "max_MPa": 143.69459461401271,
+     "at_yz": [
+      3.040677762067364,
+      8.595552896229055
+     ]
+    },
+    "12.85": {
+     "A_mm2": 10.581851310805623,
+     "N_N": 662.5538579889859,
+     "My_Nmm": 291.18196443276355,
+     "Mz_Nmm": -247.50344077432615,
+     "max_MPa": 145.6436243150759,
+     "at_yz": [
+      3.0617770618486455,
+      8.652557100932787
+     ]
+    },
+    "13.00": {
+     "A_mm2": 10.752394206203855,
+     "N_N": 662.4193751668321,
+     "My_Nmm": 280.920129470376,
+     "Mz_Nmm": -250.5401777711611,
+     "max_MPa": 144.4882724205316,
+     "at_yz": [
+      3.0887851921965837,
+      8.725210285610427
+     ]
+    }
+   },
+   "sf_vs_350": {
+    "min": 2.4031261350845874,
+    "max": 2.5802901321939737
+   },
+   "consistency": "Agrees with the FEA p99 field (200-236 MPa) to within the root-transition concentration; the old 203.5 MPa was coincidentally close but built on the wrong section."
+  }
+ },
+ "fix": {
+  "status": "UNVERIFIED",
+  "requirement": "A root fillet is still required: p99 passes but a local cluster at the root transition exceeds 350 MPa.",
+  "fillet_radius_mm": [
+   1.5,
+   2.0
+  ],
+  "kt_budget": 1.6020840900563917,
+  "allowable_local_peak_MPa": 233.33333333333334,
+  "expected_kt_range_mm": [
+   1.1,
+   1.3
+  ],
+  "basis": "Kt budget = (350/1.5) / 145.6 MPa = 1.60 referenced to the corrected root-cut beam maximum. Inglis/Neuber for a 2 mm thick root with a 1.5-2.0 mm fillet gives Kt ~ 1.1-1.3, i.e. local peak 160-190 MPa, SF 1.85-2.20 against 350 MPa. The TE wedge is bounded by the same fillet radius (a rounded TE corner at the root is part of the mould change).",
+  "mass_impact_mm3": "Not quantified: no fillet solid was built, so no volume delta. A 1.5-2.0 mm fillet on a 2 mm thick root adds material at the root only; a full CAD mass check is part of the unverified work.",
+  "why_unverified": "The fillet/hub submodel did not converge in the time available: the ccx deck pipeline was debugged through the clamp sweep (round60_clamp, 6 solves OK) but the filleted local model was not built or solved, so no converged fillet stress exists. The recommendation is analytical, not FEA-verified.",
+  "next_step": "Build a local hub+blade+fillet submodel (1.5 and 2.0 mm), mesh it at two sizes, and show the fillet peak converges and clears 233 MPa; then re-run the s1 deck with the filleted root."
+ },
+ "verdict": {
+  "status": "RUN-WITH-CAVEAT",
+  "signed_off": false,
+  "p99_basis": "PASS",
+  "p99_statement": "At the 46,304 rpm design point the corrected-axis p99 is 208.0 MPa, SF 1.68 vs 350 MPa (requirement 1.5); at the 45,500 rpm baseline SF is 1.75.",
+  "local_root_stress": "OPEN",
+  "local_statement": "91 elements (0.45%) exceed 350 MPa at the root transition; a 1.5-2.0 mm root fillet is required and is UNVERIFIED. The peak (1562-3087 MPa) is not a design stress.",
+  "rpm_caveat": "If 49,209 rpm is the governing rpm the p99 SF falls to 1.48 and the blade FAILS; the 46,304 rpm design point is the adjudicated one, with 49,209 kept as the conservative upper bound.",
+  "summary": "p99 PASS (SF 1.68 design / 1.75 baseline), hand model corrected to 136-146 MPa (SF 2.4+), local root fillet OPEN and UNVERIFIED, rpm upper bound FAIL. Strength is RUN with caveats, not signed off."
+ },
+ "provenance": "CalculiX 2.21 (ccx) solves: s0/s1 corrected-axis decks refine2_validate/{s0,s1}_corrected (fea-audit validate.json), clamp sweep round60_clamp (6 ccx solves), rpm sweep round60_rpm (3 ccx solves at 45500/46304/49209 on the s1 mesh), all at 45,500-49,209 rpm with the s1 mesh; hand model from round60_beamcheck.py on stage1_blade.stl. Aero/design point from staged_duct.json and power_closure.json.",
+ "limits": [
+  "No filleted geometry was meshed: the fix is analytical, status UNVERIFIED.",
+  "Material is ASSUMED CFRP 1550 kg/m3; the mould receipt states no material or layup. 350 MPa allowable is the program's number.",
+  "The 25 N/blade aero load is ~2.1x the 480 km/h stage-1 blade thrust; the attribution run shows aero moves p99 by only +3.4%, so the conservatism is mild, but it is not a resolved aerodynamic load.",
+  "Peak stress is not a physical stress; no notch/fatigue rule has been applied to the root transition stress.",
+  "Thermal is a 9.6 K uniform step, not a transient; hub conduction and hinge moments are not modelled.",
+  "49,209 rpm remains an unresolved alternative design rpm; the status flips to FAIL there."
+ ]
+}

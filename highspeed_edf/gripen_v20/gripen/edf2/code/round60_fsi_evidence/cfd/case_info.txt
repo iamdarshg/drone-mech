@@ -1,0 +1,3 @@
+case_dir=/root/aero/wr480_sa (WSL Ubuntu2404)
+solver=simpleFoam, SpalartAllmaras
+cells=388414

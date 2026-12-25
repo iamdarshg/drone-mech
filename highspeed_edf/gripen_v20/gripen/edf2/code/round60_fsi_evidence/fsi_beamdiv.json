@@ -1,0 +1,20 @@
+{
+ "modes_hz": [
+  113.80629540063963,
+  190.68856731693654,
+  395.9931245666794,
+  499.8848585383557
+ ],
+ "divergence_mps": 392.30572886336677,
+ "divergence_ratio_vs_480": 2.9422929664752506,
+ "divergence_q_pa": 94266.0682506482,
+ "eaf": 0.45,
+ "b_ref": 0.1579648911537294,
+ "n_stations": 21,
+ "k_method_candidate_mps": 184.28495160207177,
+ "k_method_candidate_hz": 110.61498720894915,
+ "k_method_residual": 0.07961006794206442,
+ "residual_bar": 0.001,
+ "qualified_flutter": false,
+ "note": "steady divergence from the beam module's own steady_aero; k-method crossing is an unqualified diagnostic (residual far above 1e-3 bar) and must not be quoted as a flutter margin"
+}

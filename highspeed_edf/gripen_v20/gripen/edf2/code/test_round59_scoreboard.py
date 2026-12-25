@@ -54,17 +54,21 @@ def main():
     ck("85.97" in row["detail"], "C1 detail names the max fitting 2 x 85.97 mm pair")
     ck(t.get("thrust_eta085") is not None, "C1 reports the measured-eta 0.85 thrust")
     ck(t["thrust_eta085"] < t["thrust"], "eta 0.85 thrust is below the eta 0.90 thrust")
-    # the other gates must still fail honestly at the 2.7 kW point
+    # the other gates must still fail honestly at the 2.7 kW point.
+    # (Round 60 replaced the round-59 thermal/electrical figures with the closure
+    #  package's: ESC 91.6 C, winding 141.6 C, pack-limited burst; see
+    #  test_round60_scoreboard.py for the round-60 pins.)
     by = {c["name"]: c for c in d["criteria"]}
     temp = by["C4.temperature"]
     elec = by["C4.electrical"]
     ck(temp["status"] == "FAIL", "temperature still FAIL")
-    ck("157.2" in temp["detail"] and "100" in temp["detail"], "temperature cites ESC 157.2 vs 100 C")
-    ck("181.6" in temp["detail"] and "155" in temp["detail"], "temperature cites winding 181.6 vs 155 C")
+    ck("91.6" in temp["detail"] and "100" in temp["detail"], "temperature cites ESC 91.6 vs 100 C")
+    ck("141.6" in temp["detail"] and "155" in temp["detail"], "temperature cites winding 141.6 vs 155 C")
+    ck("pack" in temp["detail"], "temperature names the pack as the remaining limit")
     ck(elec["status"] == "FAIL", "electrical still FAIL")
     ck("66.1" in elec["detail"] and "60" in elec["detail"], "electrical cites 66.1 A vs 60 A")
     ck("70" in elec["detail"], "electrical names the 70 A ESC requirement")
-    ck(d["envelope_met"] is False, "envelope still NOT met (honesty: C2/C3 UNKNOWN, 3 FAIL)")
+    ck(d["envelope_met"] is False, "envelope still NOT met (honesty: C2/C3 UNKNOWN, 2 FAIL)")
     ck(p.returncode == 1, "scoreboard exit 1 while envelope not met")
 
     # mutant: put the 1.596 m drag back -> C1 must FAIL again
